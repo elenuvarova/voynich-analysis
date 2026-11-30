@@ -4,6 +4,7 @@
 
 - [docs/findings.md](docs/findings.md) — все проверки, таблицы и выводы
 - [docs/history.md](docs/history.md) — датировка рукописи и прежние попытки расшифровки, с источниками
+- [docs/session-2026-12-01.md](docs/session-2026-12-01.md) — полная расшифровка сессии, в которой всё это делалось (`scripts/export_session.py`)
 
 ## Как воспроизвести
 
