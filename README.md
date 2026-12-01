@@ -18,7 +18,20 @@ python3 -I scripts/codebook.py  data/pages.json data/ref/latin.words
 python3 -I scripts/genre.py     data/pages.json data/herbal/macer.raw data/herbal/apicius.raw data/ref/latin.words
 python3 -I scripts/redup.py     data/pages.json data/ref/latin.words data/redup
 python3 -I scripts/redup_baseline.py data/pages.json data/redup
+python3 -I scripts/cheshire.py  data/pages.json data/ref/latin.words data/herbal/macer.raw data/herbal/apicius.raw data/romance_lz
+# вторая часть (разделы 8–17); загрузка и метрики — в общем модуле scripts/voy.py
+python3 -I scripts/neighbors.py data/pages.json --selftest      # самопроверка теста 9 на тексте с известным ответом
+python3 -I scripts/neighbors.py data/pages.json data/herbal/macer.raw data/ref/latin.words data/redup/ms_wiki.txt
+python3 -I scripts/slotgen.py   data/pages.json data/ref/latin.words data/redup
+python3 -I scripts/edges.py     data/pages.json data/ref/latin.words data/herbal/macer.raw data/redup
+python3 -I scripts/spaces.py    data/pages.json data/ref/latin.words data/redup
+python3 -I scripts/labels.py    data/pages.json
+python3 -I scripts/numerals.py  data/pages.json data/ref/latin.words
+python3 -I scripts/dialects.py  data/pages.json
+python3 -I scripts/selfcopy.py  data/pages.json
 ```
+
+Все случайные числа идут с фиксированным зерном, повторный запуск даёт те же цифры. Исключение — тексты Википедии: каждый раз скачиваются случайные статьи.
 
 `compare.py` и `translit.py` также требуют русский текст из Википедии и чешскую «Хронику Далимила» с cs.wikisource. В этой сессии они скачивались вручную, см. [docs/findings.md](docs/findings.md).
 

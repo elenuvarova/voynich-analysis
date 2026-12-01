@@ -1,7 +1,8 @@
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voy
 import json, re, sys, math, random
 from collections import Counter
 pages=json.load(open(sys.argv[1])); lat=open(sys.argv[2]).read().split()
-V=[w for p in pages for l in p['lines'] if l['loc'].startswith('P') for w in l['words'] if '?' not in w and '*' not in w]
+V=voy.words(pages)
 L=lat[:len(V)]
 def stats(words_units):
     seq=[]; 

@@ -1,20 +1,17 @@
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voy
 """Do languages with grammatical reduplication repeat adjacent words as often as the Voynich text?
 usage: redup.py pages.json latin.words redup_dir"""
 import json, re, sys, os
 from collections import Counter
 pages=json.load(open(sys.argv[1]))
-V=[w for p in pages for l in p['lines'] if l['loc'].startswith('P') for w in l['words'] if '?' not in w and '*' not in w]
+V=voy.words(pages)
 N=len(V)
-def ed1(a,b):
-    if abs(len(a)-len(b))>1 or a==b: return False
-    if len(a)==len(b): return sum(x!=y for x,y in zip(a,b))==1
-    if len(a)>len(b): a,b=b,a
-    return any(b[:i]+b[i+1:]==a for i in range(len(b)))
+ed1=voy.ed1
 def fp(ws):
     n=len(ws); pairs=list(zip(ws,ws[1:]))
     reps=[a for a,b in pairs if a==b]
     trip=sum(1 for a,b,c in zip(ws,ws[1:],ws[2:]) if a==b==c)
-    near=sum(1 for a,b in pairs if len(a)>=3 and len(b)>=3 and ed1(a,b))
+    near=sum(1 for a,b in pairs if voy.near(a,b))
     rc=Counter(reps); top=sum(v for _,v in rc.most_common(10))/max(1,len(reps))
     return dict(n=n,types=len(set(ws))/n,reps=len(reps)/n*1000,trip=trip/n*1000,near=near/n*1000,top=top,ex=rc.most_common(6))
 rows=[('Войнич',V),('латынь (Цезарь)',open(sys.argv[2]).read().split()[:N])]

@@ -1,3 +1,4 @@
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voy
 import json, math, re, sys
 from collections import Counter
 pages=json.load(open(sys.argv[1])); lat=open(sys.argv[2]).read().split()
@@ -6,7 +7,7 @@ def voy_tokens(filt=lambda p,l:True, para_only=True):
     for p in pages:
         for l in p['lines']:
             if para_only and not l['loc'].startswith('P'): continue
-            if filt(p,l): out+= [w for w in l['words'] if '?' not in w and '*' not in w]
+            if filt(p,l): out+= [w for w in l['words'] if not voy.bad(w)]
     return out
 V=voy_tokens()
 GLY=['cth','ckh','cph','cfh','ch','sh']

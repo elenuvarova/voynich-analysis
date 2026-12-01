@@ -1,7 +1,8 @@
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voy
 import json, re, sys, math
 from collections import Counter
 pages=json.load(open(sys.argv[1]))
-V=[w for p in pages for l in p['lines'] if l['loc'].startswith('P') for w in l['words'] if '?' not in w and '*' not in w]
+V=voy.words(pages)
 N=len(V)
 def load(path,pat):
     t=open(path,encoding='utf-8',errors='ignore').read().lower()
@@ -20,16 +21,8 @@ def oldcz(w):
     for a,b in [('ch','ch'),('č','cz'),('ř','rz'),('š','ss'),('ž','z'),('ě','ie'),('ň','n'),('ť','t'),('ď','d'),('ů','o'),('á','a'),('é','e'),('í','i'),('ó','o'),('ú','u'),('ý','y')]: w=w.replace(a,b)
     return w
 def metr(ws):
-    seq=[]
-    for w in ws: seq+=['#']+list(w)
-    c2=Counter(zip(seq,seq[1:])); pr=Counter(a for a,_ in zip(seq,seq[1:])); n=len(seq)-1
-    h2=-sum(v/n*math.log2(v/pr[a]) for (a,b),v in c2.items())
-    ls=[len(w) for w in ws]; m=sum(ls)/len(ws); sd=(sum((x-m)**2 for x in ls)/len(ws))**.5
-    pos={}
-    for w in ws:
-        for i,ch in enumerate(w): pos.setdefault(ch,Counter())['s' if i==0 else ('e' if i==len(w)-1 else 'm')]+=1
-    locked=''.join(sorted(ch for ch,c in pos.items() if sum(c.values())>200 and max(c.values())/sum(c.values())>=0.95))
-    return len(set(seq))-1,h2,m,sd,locked
+    f=voy.fingerprint(ws)
+    return len(set(''.join(ws))),f['h2'],f['mean'],f['sd'],f['locked']
 print(f"{'текст':38s}{'букв':>5s}{'h2':>6s}{'ср.дл':>7s}{'σ':>6s}  привязанные")
 rows=[('Войнич (EVA)',V),('русский кириллицей',ru),('русский латиницей (shch, zh, kh)',tr(ru,M1)),
       ('русский латиницей по-польски (sz, cz, rz)',tr(ru,M2)),('древнечешский в старой орфографии',[oldcz(w) for w in cz])]

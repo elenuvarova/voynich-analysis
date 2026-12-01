@@ -1,8 +1,9 @@
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voy
 import json, re, sys, math, random
 from collections import Counter
 random.seed(7)
 pages=json.load(open(sys.argv[1]))
-V=[w for p in pages for l in p['lines'] if l['loc'].startswith('P') for w in l['words'] if '?' not in w and '*' not in w]
+V=voy.words(pages)
 N=len(V); LAT=open(sys.argv[2]).read().split()
 S1=['','o','qo','y','d','s','ch','sh']
 S2=['','k','t','ke','te','kee','ee','e','cth','ckh','p','l','a','cho','che','f']
@@ -32,23 +33,8 @@ def encode(splitter, four=False, homo=1):
     out=[code(rank[u]*homo+random.randrange(homo),four) for u in units][:N]
     return out
 def fp(ws):
-    seq=[]
-    for w in ws: seq+=['#']+list(w)
-    c2=Counter(zip(seq,seq[1:])); pr=Counter(a for a,_ in zip(seq,seq[1:])); n=len(seq)-1
-    h2=-sum(v/n*math.log2(v/pr[a]) for (a,b),v in c2.items())
-    ls=[len(w) for w in ws]; m=sum(ls)/len(ws); sd=(sum((x-m)**2 for x in ls)/len(ws))**.5
-    c=Counter(ws); fr=sorted(c.values(),reverse=True)
-    top=fr[9:min(1000,len(fr))]
-    if len(top)>20:
-        xs=[math.log(i+10) for i in range(len(top))]; ys=[math.log(f) for f in top]
-        mx=sum(xs)/len(xs); my=sum(ys)/len(ys); z=sum((x-mx)*(y-my) for x,y in zip(xs,ys))/sum((x-mx)**2 for x in xs)
-    else: z=float('nan')
-    reps=sum(1 for a,b in zip(ws,ws[1:]) if a==b)/len(ws)*1000
-    pos={}
-    for w in ws:
-        for i,ch in enumerate(w): pos.setdefault(ch,Counter())['s' if i==0 else ('e' if i==len(w)-1 else 'm')]+=1
-    lk=''.join(sorted(ch for ch,c in pos.items() if sum(c.values())>200 and max(c.values())/sum(c.values())>=0.95))
-    return len(c),h2,m,sd,z,reps,lk
+    f=voy.fingerprint(ws)
+    return f['types'],f['h2'],f['mean'],f['sd'],f['zipf'],f['reps'],f['locked']
 rows=[('ВОЙНИЧ (цель)',V),
  ('1. буква → слово',encode(list)),
  ('1h. буква → слово, 4 омофона',encode(list,homo=4)),

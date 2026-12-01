@@ -1,10 +1,10 @@
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import voy
 import json, re, sys, math, random, html
 from collections import Counter
-sys.path.insert(0,'')
 random.seed(7)
 pages=json.load(open(sys.argv[1]))
 def vsec(code):
-    return [w for p in pages if p['meta'].get('I')==code for l in p['lines'] if l['loc'].startswith('P') for w in l['words'] if '?' not in w and '*' not in w]
+    return voy.words(pages,section=code)
 def clean_wiki(t):
     t=re.sub(r'\{\{[^}]*\}\}|<[^>]+>|\[\[[^\]|]*\||==+[^=]+==+','',t); return re.findall(r'[a-z]+',t.lower())
 def clean_html(t):
