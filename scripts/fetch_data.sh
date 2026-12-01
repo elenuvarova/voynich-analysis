@@ -57,3 +57,9 @@ python3 -I scripts/fetch_ws.py it.wikisource.org "Divina Commedia/Inferno/Canto"
 python3 -I scripts/fetch_ws.py it.wikisource.org "Divina Commedia/Purgatorio/Canto" data/verse/dante_purg.txt
 cat data/verse/dante_purg.txt >> data/verse/dante.txt && rm data/verse/dante_purg.txt
 python3 -I scripts/fetch_ws.py it.wikisource.org "Decameron/" data/verse/decameron.txt 30
+# Part four (test 26): handwritten gibberish of Gaskell & Bowern 2022 (modified MIT, cite the paper) and the output of
+# the self-citation generator of Timm & Schinner (MIT)
+mkdir -p data/gibberish/ex
+curl -fsSL -o data/gibberish/gibberish_transcriptions.zip https://raw.githubusercontent.com/danielgaskell/voynich/main/data/gibberish_transcriptions.zip
+unzip -q -o data/gibberish/gibberish_transcriptions.zip -d data/gibberish/ex
+curl -fsSL -o data/gibberish/timm_generated.txt https://raw.githubusercontent.com/TorstenTimm/SelfCitationTextgenerator/master/executable/generate/generated_text.txt

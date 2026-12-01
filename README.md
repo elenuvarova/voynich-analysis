@@ -4,6 +4,7 @@
 
 - [docs/findings.md](docs/findings.md) — все проверки, таблицы и выводы
 - [docs/history.md](docs/history.md) — датировка рукописи и прежние попытки расшифровки, с источниками
+- [docs/outsource/](docs/outsource/) — промпты для Antigravity и Genspark, их отчёты и ответы (проверка — в разделе 25 findings.md)
 - [docs/session-2026-12-01.md](docs/session-2026-12-01.md) — полная расшифровка сессии, в которой всё это делалось (`scripts/export_session.py`)
 
 ## Как воспроизвести
@@ -35,6 +36,15 @@ python3 -I scripts/junction.py  data/pages.json data/herbal/macer.raw
 python3 -I scripts/units.py     data/pages.json data/ref/latin.words data/herbal/macer.raw data/verse/aeneid.txt data/verse/dante.txt data/verse/decameron.txt
 python3 -I scripts/burst.py     data/pages.json data/ref/latin.words data/herbal/macer.raw data/verse/dante.txt data/verse/decameron.txt
 python3 -I scripts/synth.py     data/pages.json
+# четвёртая часть (разделы 22–26)
+python3 -I scripts/scales.py    data/pages.json data/pages_rf.json data/ZL3b-n.txt data/ref/latin.words data/verse/decameron.txt data/herbal/macer.raw data/verse/dante.txt
+python3 -I scripts/selfcopy2.py data/pages.json      # около получаса; --quick — грубая сетка за 3 минуты
+python3 -I scripts/simple.py    data/pages.json data/ref/latin.words data/verse/dante.txt data/verse/decameron.txt data/slav/dalimil.txt
+python3 -I scripts/gibberish.py data/pages.json data/gibberish/ex data/gibberish/timm_generated.txt
+# раздел 25: задачи, сделанные в Antigravity (отчёты — в docs/outsource/)
+python3 -I recheck/recheck.py                        # независимая сверка, без кода из scripts/
+./scripts/fetch_agglut.sh && python3 -I scripts/agglut.py
+python3 -I scripts/qrule.py     data/pages.json
 # разделы 2–3: русский и древнечешский
 python3 -I scripts/compare.py   data/pages.json data/ref/latin.words data/slav/ru_wiki.txt data/slav/dalimil.txt
 python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/dalimil.txt
@@ -52,5 +62,7 @@ python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/
 - Языки с удвоением и романские языки: [Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de/)
 - Вергилий, «Энеида» — The Latin Library; Данте, «Ад» и «Чистилище», Боккаччо, «Декамерон» — it.wikisource
 - Русский — Википедия; «Хроника Далимила» — cs.wikisource
+- Финский — Leipzig Corpora Collection
+- Бессмыслица, написанная от руки, — Gaskell & Bowern 2022, [github.com/danielgaskell/voynich](https://github.com/danielgaskell/voynich) (лицензия MIT с условием ссылки на статью); текст генератора самокопирования — Timm & Schinner, [github.com/TorstenTimm/SelfCitationTextgenerator](https://github.com/TorstenTimm/SelfCitationTextgenerator) (MIT)
 
 Сторонние тексты в репозиторий не кладутся, только скрипт загрузки.
