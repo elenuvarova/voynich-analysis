@@ -54,6 +54,7 @@ python3 -I recheck/av_recheck.py                     # A4, независима�
 python3 -I scripts/pagerates.py                      # A5, колебание частот слов по страницам
 python3 -I scripts/pagerates_check.py                # проверка A5: писец, тетрадь, края строк
 python3 -I scripts/abbrevcombo.py data/pages.json data/ref/latin.words data/verse/dante.txt data/verse/decameron.txt   # A6
+python3 -I scripts/pagerates_units.py                 # раздел 31: σ частых единиц для слогов и морфем (страница 300; последним аргументом 150)
 # разделы 2–3: русский и древнечешский
 python3 -I scripts/compare.py   data/pages.json data/ref/latin.words data/slav/ru_wiki.txt data/slav/dalimil.txt
 python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/dalimil.txt
@@ -72,6 +73,7 @@ python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/
 - Вергилий, «Энеида» — The Latin Library; Данте, «Ад» и «Чистилище», Боккаччо, «Декамерон» — it.wikisource
 - Русский — Википедия; «Хроника Далимила» — cs.wikisource
 - Финский — Leipzig Corpora Collection
+- Турецкий связный текст: рассказы Ömer Seyfettin — tr.wikisource
 - Бессмыслица, написанная от руки, — Gaskell & Bowern 2022, [github.com/danielgaskell/voynich](https://github.com/danielgaskell/voynich) (лицензия MIT с условием ссылки на статью); текст генератора самокопирования — Timm & Schinner, [github.com/TorstenTimm/SelfCitationTextgenerator](https://github.com/TorstenTimm/SelfCitationTextgenerator) (MIT)
 
 Сторонние тексты в репозиторий не кладутся, только скрипт загрузки.

@@ -57,6 +57,9 @@ python3 -I scripts/fetch_ws.py it.wikisource.org "Divina Commedia/Inferno/Canto"
 python3 -I scripts/fetch_ws.py it.wikisource.org "Divina Commedia/Purgatorio/Canto" data/verse/dante_purg.txt
 cat data/verse/dante_purg.txt >> data/verse/dante.txt && rm data/verse/dante_purg.txt
 python3 -I scripts/fetch_ws.py it.wikisource.org "Decameron/" data/verse/decameron.txt 30
+# Section 31: continuous Turkish prose, the stories of Ömer Seyfettin (1910s) from tr.wikisource
+mkdir -p data/turkish
+python3 -I scripts/fetch_ws.py tr.wikisource.org "links:Kişi:Ömer Seyfettin" data/turkish/seyfettin.txt
 # Part four (test 26): handwritten gibberish of Gaskell & Bowern 2022 (modified MIT, cite the paper) and the output of
 # the self-citation generator of Timm & Schinner (MIT)
 mkdir -p data/gibberish/ex

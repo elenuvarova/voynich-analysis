@@ -39,7 +39,13 @@ def key(t):
 
 
 titles, cont = [], {}
-while True:
+if prefix.startswith('links:'):  # 'links:Kişi:Ömer Seyfettin' = every main-namespace page linked from that author page
+    while True:
+        d = api(action='query', prop='links', titles=prefix[6:], plnamespace=0, pllimit=500, **cont)
+        titles += [l['title'] for p in d['query']['pages'].values() for l in p.get('links', [])]
+        if 'continue' not in d: break
+        cont = {'plcontinue': d['continue']['plcontinue']}
+while not prefix.startswith('links:'):
     d = api(action='query', list='prefixsearch', pssearch=prefix, pslimit=200, **cont)
     titles += [x['title'] for x in d['query']['prefixsearch']]
     if 'continue' not in d: break
