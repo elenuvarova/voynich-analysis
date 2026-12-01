@@ -44,6 +44,7 @@ python3 -I scripts/gibberish.py data/pages.json data/gibberish/ex data/gibberish
 # пятая и шестая части (разделы 27–28)
 python3 -I scripts/activevocab.py data/pages.json            # около часа; --quick — 4 минуты; --posthoc — разбор после запуска
 python3 -I scripts/activevocab2.py data/pages.json           # около 40 минут; --signal — сигнал в точке самопроверки
+python3 -I scripts/neighbour_edits.py data/pages.json --inner  # раздел 29; без --inner — со словами краёв строки
 # раздел 25: задачи, сделанные в Antigravity (отчёты — в docs/outsource/)
 python3 -I recheck/recheck.py                        # независимая сверка, без кода из scripts/
 ./scripts/fetch_agglut.sh && python3 -I scripts/agglut.py
