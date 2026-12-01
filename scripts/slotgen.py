@@ -78,15 +78,21 @@ if __name__ == '__main__':
     # Fit an order-k letter model inside words on one half of the text, generate, compare with the other half.
     print("\n== буквенная цепочка порядка k внутри слова: обучение на первой половине, сравнение со второй")
     print(f"{'текст':22s}{'k':>3s}{'разных: реал.':>15s}{'модель':>8s}{'×':>6s}{'токенов модели — реальные слова':>34s}{'h2 реал/модель':>16s}")
-    texts = [('Войнич', V)]
-    if len(sys.argv) > 2: texts.append(('латынь (Цезарь)', open(sys.argv[2]).read().split()[:N]))
+    # Voynich: train and test on alternating pages, so both halves have the same mix of language A/B and sections
+    # (the first half of the book is mostly A, the second mostly B).
+    def alt(lang=None):
+        pg = voy.group(voy.lines(P, lang=lang)); tr = [w for p in pg[0::2] for w in p]; te = [w for p in pg[1::2] for w in p]
+        return tr + te, len(tr)
+    texts = [('Войнич, стр. через одну',) + alt(), ('Войнич A, стр. через одну',) + alt('A'),
+             ('Войнич B, стр. через одну',) + alt('B'), ('Войнич, половины книги', V, N // 2)]
+    if len(sys.argv) > 2: texts.append(('латынь (Цезарь)', open(sys.argv[2]).read().split()[:N], None))
     if len(sys.argv) > 3:  # languages with short, regular words: Vietnamese (one syllable each), Malay, Tagalog, Turkish
         for k, name in [('vi', 'вьетнамский'), ('ms', 'малайский'), ('tl', 'тагальский'), ('tr', 'турецкий')]:
             p = os.path.join(sys.argv[3], k + '.txt')
             if os.path.exists(p):
-                texts.append((name, re.findall(r'[^\W\d_]+', open(p, encoding='utf-8').read().lower())[:N]))
-    for name, ws in texts:
-        half = len(ws) // 2; train, test = ws[:half], ws[half:]
+                texts.append((name, re.findall(r'[^\W\d_]+', open(p, encoding='utf-8').read().lower())[:N], None))
+    for name, ws, half in texts:
+        half = half or len(ws) // 2; train, test = ws[:half], ws[half:]
         known = set(train) | set(test)
         for k in (1, 2, 3):
             m = defaultdict(Counter)

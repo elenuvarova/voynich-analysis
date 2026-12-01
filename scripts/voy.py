@@ -28,6 +28,19 @@ def split_raw(raw, commas='split'):
     return [w for w in parts if w]
 
 
+def split_seps(raw):
+    """'a.b,c' → [('a', ''), ('b', '.'), ('c', ',')]: each word with the separator before it
+    ('' for the first word of the line; ',' if any uncertain space is in the run, else '.')."""
+    out, sep = [], ''
+    for tok in re.split(r'([.,]+)', raw):
+        if not tok: continue
+        if tok[0] in '.,':
+            sep = ',' if ',' in tok else '.'
+        else:
+            out.append((tok, sep if out else '')); sep = ''
+    return out
+
+
 def load(path):
     return json.load(open(path))
 
@@ -46,9 +59,51 @@ def lines(pages, kind='P', lang=None, hand=None, section=None, commas='split', k
             if kind and not l['loc'].startswith(kind): continue
             ws = split_raw(l['raw'], commas) if 'raw' in l else l['words']
             ws = [None if bad(w) else w for w in ws] if keep_bad else [w for w in ws if not bad(w)]
-            out.append(dict(page=p['page'], lang=m.get('L'), hand=m.get('H'), section=m.get('I'),
-                            quire=m.get('Q'), loc=l['loc'], words=ws))
+            d = dict(page=p['page'], lang=m.get('L'), hand=m.get('H'), section=m.get('I'),
+                     quire=m.get('Q'), loc=l['loc'], words=ws, par=l.get('type', '') in ('@', '*'))
+            if commas == 'split' and 'raw' in l:
+                # separator before each kept word; after a dropped unreadable word the gap is marked '?'
+                seps, prev_bad = [], False
+                for w, s in split_seps(l['raw']):
+                    if bad(w) and not keep_bad: prev_bad = True; continue
+                    seps.append('?' if prev_bad and s else s); prev_bad = False
+                d['seps'] = seps
+            out.append(d)
     return out
+
+
+def unline(ls, mode='inner'):
+    """Remove the line rules of test 11 from line dicts (returns new word lists, one per line).
+    'inner' — drop the first and last word of every line (lines with < 3 words vanish);
+    'strip' — on the first word of a line (not of a paragraph), remove one added sign y/d/p/t/k before ch/sh."""
+    out = []
+    for l in ls:
+        ws = [w for w in l['words'] if w is not None]
+        if mode == 'inner':
+            if len(ws) >= 3: out.append(ws[1:-1])
+        elif mode == 'strip':
+            if ws and not l.get('par') and len(ws[0]) > 3 and ws[0][0] in 'ydptk' and ws[0][1:3] in ('ch', 'sh'):
+                ws = [ws[0][1:]] + ws[1:]
+            out.append(ws)
+        else:
+            raise ValueError(mode)
+    return out
+
+
+def syl(w):
+    """Crude Latin/Romance syllables: onset consonants + vowel nucleus; trailing consonants stay on the last one."""
+    p = re.findall(r'[^aeiouy]*(?:ae|au|oe|[aeiouy])', w)
+    if not p: return [w]
+    p[-1] += w[len(''.join(p)):]; return p
+
+
+def mi(pairs):
+    c = Counter(pairs); n = len(pairs); a = Counter(x for x, _ in pairs); b = Counter(y for _, y in pairs)
+    return sum(v / n * math.log2(v * n / (a[x] * b[y])) for (x, y), v in c.items())
+
+
+def entropy(xs):
+    c = Counter(xs); n = len(xs); return -sum(v / n * math.log2(v / n) for v in c.values())
 
 
 def words(pages, **kw):

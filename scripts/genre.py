@@ -15,10 +15,7 @@ S1=['','o','qo','y','d','s','ch','sh'];S2=['','k','t','ke','te','kee','ee','e','
 S3=['y','dy','ol','ar','aiin','ain','al','or','edy','ey','am','r','iin','s','l','in']
 def code(k):
     d3=k%16;k//=16;d2=k%16;k//=16;db=k%4;k//=4;return S1[k%8]+S2[d2]+S2b[db]+S3[d3]
-def syl(w):
-    p=re.findall(r'[^aeiouy]*(?:ae|au|oe|[aeiouy])',w)
-    if not p: return [w]
-    p[-1]+=w[len(''.join(p)):]; return p
+syl = voy.syl
 def enc(words,split,N):
     u=[x for w in words for x in split(w)]; r={x:i for i,(x,_) in enumerate(Counter(u).most_common())}
     return [code(r[x]) for x in u][:N]

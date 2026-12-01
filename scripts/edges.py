@@ -49,13 +49,7 @@ def stripping(L):
                   f" частое (≥5): {sum(1 for x in r if mid[x] >= 5) / len(c):4.0%}")
 
 
-def mi(pairs):
-    c = Counter(pairs); n = len(pairs); a = Counter(x for x, _ in pairs); b = Counter(y for _, y in pairs)
-    return sum(v / n * math.log2(v * n / (a[x] * b[y])) for (x, y), v in c.items())
-
-
-def entropy(xs):
-    c = Counter(xs); n = len(xs); return -sum(v / n * math.log2(v / n) for v in c.values())
+mi, entropy = voy.mi, voy.entropy
 
 
 def edge(lines_, rng, k=20):

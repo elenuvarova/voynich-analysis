@@ -29,17 +29,28 @@ python3 -I scripts/labels.py    data/pages.json
 python3 -I scripts/numerals.py  data/pages.json data/ref/latin.words
 python3 -I scripts/dialects.py  data/pages.json
 python3 -I scripts/selfcopy.py  data/pages.json
+# третья часть (разделы 18–21 и «Правила строки сняты»)
+python3 -I scripts/linerules.py data/pages.json
+python3 -I scripts/junction.py  data/pages.json data/herbal/macer.raw
+python3 -I scripts/units.py     data/pages.json data/ref/latin.words data/herbal/macer.raw data/verse/aeneid.txt data/verse/dante.txt data/verse/decameron.txt
+python3 -I scripts/burst.py     data/pages.json data/ref/latin.words data/herbal/macer.raw data/verse/dante.txt data/verse/decameron.txt
+python3 -I scripts/synth.py     data/pages.json
+# разделы 2–3: русский и древнечешский
+python3 -I scripts/compare.py   data/pages.json data/ref/latin.words data/slav/ru_wiki.txt data/slav/dalimil.txt
+python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/dalimil.txt
 ```
 
 Все случайные числа идут с фиксированным зерном, повторный запуск даёт те же цифры. Исключение — тексты Википедии: каждый раз скачиваются случайные статьи.
 
-`compare.py` и `translit.py` также требуют русский текст из Википедии и чешскую «Хронику Далимила» с cs.wikisource. В этой сессии они скачивались вручную, см. [docs/findings.md](docs/findings.md).
+Русский текст — вводные разделы случайных статей Википедии, поэтому цифры разделов 2–3 при повторной загрузке немного сдвигаются.
 
 ## Данные
 - Транскрипция: Zandbergen–Landini, ZL v3b (13.05.2025), IVTFF/EVA — [voynich.nu](https://www.voynich.nu/)
 - Латынь: Цезарь, *De bello Gallico* — [The Latin Library](https://www.thelatinlibrary.com/)
 - Травник: Одо из Мёна (Макер Флорид), *De viribus herbarum* — la.wikisource
 - Рецепты: Апиций, книги 1–5 — The Latin Library
-- Языки с удвоением: [Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de/)
+- Языки с удвоением и романские языки: [Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de/)
+- Вергилий, «Энеида» — The Latin Library; Данте, «Ад» и «Чистилище», Боккаччо, «Декамерон» — it.wikisource
+- Русский — Википедия; «Хроника Далимила» — cs.wikisource
 
 Сторонние тексты в репозиторий не кладутся, только скрипт загрузки.

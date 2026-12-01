@@ -15,10 +15,7 @@ def code(k,four=False):
     else: db=0
     d1=k%len(S1)
     return S1[d1]+S2[d2]+S2b[db]+S3[d3]
-def syl(w):
-    parts=re.findall(r'[^aeiouy]*(?:ae|au|oe|[aeiouy])',w)
-    if not parts: return [w]
-    parts[-1]+=w[len(''.join(parts)):]; return parts
+syl = voy.syl
 def chunk12(w):
     out=[];i=0
     while i<len(w):

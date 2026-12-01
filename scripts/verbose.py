@@ -35,10 +35,7 @@ def bpe(words, merges):
             segs[w]=out
     return segs, rules
 # latin syllables (crude: onset consonants + vowel nucleus; trailing consonants stay on last syllable)
-def syl(w):
-    parts=re.findall(r'[^aeiouy]*(?:ae|au|oe|[aeiouy])',w)
-    if not parts: return [w]
-    rest=w[len(''.join(parts)):]; parts[-1]+=rest; return parts
+syl = voy.syl
 random.seed(1)
 def chunk12(w):
     out=[];i=0

@@ -16,7 +16,10 @@ python3 -I -c "import re,html;t=open('data/ref/latin.html',errors='ignore').read
 curl -sS -A "$UA" -G https://la.wikisource.org/w/index.php --data-urlencode "title=De viribus herbarum" --data-urlencode action=raw -o data/herbal/macer.raw
 # Latin recipes: Apicius, books 1-5 (The Latin Library)
 : > data/herbal/apicius.raw; for i in 1 2 3 4 5; do curl -sS -A "$UA" "https://www.thelatinlibrary.com/apicius/apicius$i.shtml" >> data/herbal/apicius.raw; done
-# Russian (Wikipedia) and Old Czech (Dalimil chronicle, cs.wikisource): see docs/methods.md, fetched ad hoc
+# Russian (random Wikipedia lead sections) and Old Czech (Dalimil chronicle, cs.wikisource) for compare.py / translit.py
+mkdir -p data/slav
+python3 -I scripts/fetch_wiki.py ru data/slav/ru_wiki.txt 40000
+python3 -I scripts/fetch_ws.py cs.wikisource.org "Rýmovaná kronika česká tak řečeného Dalimila" data/slav/dalimil.txt
 # Reduplicating languages: Leipzig Corpora Collection (10K sentences each)
 for c in id:ind_news_2020_10K ms:msa_newscrawl_2016_10K tl:tgl_news_2020_10K vi:vie_news_2020_10K tr:tur_news_2020_10K; do
   k=${c%%:*}; n=${c#*:}; mkdir -p data/redup/ex/$n
@@ -35,3 +38,22 @@ for c in it:ita_wikipedia_2021_10K ca:cat_wikipedia_2021_10K pt:por_wikipedia_20
   tar -xzf data/romance_lz/$n.tar.gz -C data/romance_lz/ex/$n --include='*sentences.txt'
   cut -f2 "$(find data/romance_lz/ex/$n -name '*sentences.txt' | head -1)" > data/romance_lz/$k.txt
 done
+# Part three (tests 19-20): Latin and Italian verse and prose
+mkdir -p data/verse
+: > data/verse/aeneid.html; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do curl -fsSL -A "$UA" "https://www.thelatinlibrary.com/vergil/aen$i.shtml" >> data/verse/aeneid.html; done
+python3 -I - <<'PY'
+import re, html
+t = open('data/verse/aeneid.html', errors='ignore').read(); out = []
+for i, book in enumerate(re.split(r'(?i)<title>', t)[1:], 1):
+    b = re.sub(r'(?is)<head>.*?</head>|<title>.*?</title>', ' ', '<title>' + book)
+    b = html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'(?i)<br\s*/?>|</p>', '\n', b)))
+    ls = [re.sub(r'\s+', ' ', l).strip() for l in b.split('\n')]
+    out.append(f'\n==Aeneis {i}==\n' + '\n'.join(l for l in ls if len(re.findall(r'[a-zA-Z]+', l)) >= 3
+                                               and 'Latin Library' not in l and 'Vergil' not in l and 'VERGILI' not in l) + '\n')
+open('data/verse/aeneid.txt', 'w').write(''.join(out))
+PY
+# Dante (Inferno + Purgatorio) and Boccaccio (Decameron, first ~30 chapters) from it.wikisource; slow on purpose (rate limits)
+python3 -I scripts/fetch_ws.py it.wikisource.org "Divina Commedia/Inferno/Canto" data/verse/dante.txt
+python3 -I scripts/fetch_ws.py it.wikisource.org "Divina Commedia/Purgatorio/Canto" data/verse/dante_purg.txt
+cat data/verse/dante_purg.txt >> data/verse/dante.txt && rm data/verse/dante_purg.txt
+python3 -I scripts/fetch_ws.py it.wikisource.org "Decameron/" data/verse/decameron.txt 30
