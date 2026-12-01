@@ -41,6 +41,8 @@ python3 -I scripts/scales.py    data/pages.json data/pages_rf.json data/ZL3b-n.t
 python3 -I scripts/selfcopy2.py data/pages.json      # около получаса; --quick — грубая сетка за 3 минуты
 python3 -I scripts/simple.py    data/pages.json data/ref/latin.words data/verse/dante.txt data/verse/decameron.txt data/slav/dalimil.txt
 python3 -I scripts/gibberish.py data/pages.json data/gibberish/ex data/gibberish/timm_generated.txt
+# пятая часть (раздел 27)
+python3 -I scripts/activevocab.py data/pages.json            # около часа; --quick — 4 минуты; --posthoc — разбор после запуска
 # раздел 25: задачи, сделанные в Antigravity (отчёты — в docs/outsource/)
 python3 -I recheck/recheck.py                        # независимая сверка, без кода из scripts/
 ./scripts/fetch_agglut.sh && python3 -I scripts/agglut.py
