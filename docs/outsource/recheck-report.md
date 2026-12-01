@@ -1,6 +1,6 @@
 # Независимая перепроверка статистических показателей манускрипта Войнича
 
-Независимый пересчёт главных цифр из [findings.md](file:///Users/user/git%20projects/voynich-analysis/docs/findings.md) выполнен с нуля по сырой транскрипции Цандбергена–Ландини (`data/ZL3b-n.txt`, формат IVTFF 2.0, алфавит EVA) скриптом [recheck.py](file:///Users/user/git%20projects/voynich-analysis/recheck/recheck.py) без чтения, импорта или использования кода из `scripts/`.
+Независимый пересчёт главных цифр из [findings.md](../findings.md) выполнен с нуля по сырой транскрипции Цандбергена–Ландини (`data/ZL3b-n.txt`, формат IVTFF 2.0, алфавит EVA) скриптом [recheck.py](../../recheck/recheck.py) без чтения, импорта или использования кода из `scripts/`.
 
 - Используется только стандартная библиотека Python 3 (`argparse`, `collections`, `dataclasses`, `math`, `pathlib`, `random`, `re`).
 - Генераторы случайных чисел зафиксированы (`SEED_SHUFFLE = 42`, `SEED_SUBSAMPLE = 42`), все обходы словарей детерминированы; два последовательных запуска дают побайтно совпадающий вывод (5303 байта).

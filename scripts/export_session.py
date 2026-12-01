@@ -2,11 +2,12 @@
 Keeps: user messages (incl. ones sent mid-turn), assistant replies, tool calls with short outputs.
 Drops: system reminders, thinking, background-task notifications, bookkeeping records.
 usage: export_session.py session.jsonl out.md"""
-import json, re, sys
+import getpass, json, re, sys
 
 src, out = sys.argv[1], sys.argv[2]
 SCRATCH = re.compile(r'/private/tmp/claude-\d+/[^\s"\']*?/scratchpad')
 EMAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+')
+USER = getpass.getuser()
 MAX_LINES = 40
 
 
@@ -14,6 +15,9 @@ def scrub(t):
     t = re.sub(r'<system-reminder>.*?</system-reminder>', '', t, flags=re.S)
     t = re.sub(r'<system-reminder>.*', '<system-reminder…>', t)  # unclosed (clipped JSON dumps)
     t = SCRATCH.sub('<scratchpad>', t)
+    t = re.sub(r'(file://)?/Users/[^/\s"\']+/git(%20| )projects/voynich-analysis', '<repo>', t)
+    t = re.sub(r'/Users/[^/\s"\']+', '~', t)
+    t = t.replace(USER, 'user')  # ls -l owner column, ~/.claude/projects/-Users-<name>-… dir names
     t = re.sub(r'/private/tmp/claude-\d+/\S+?/tasks/', '<tasks>/', t)
     t = EMAIL.sub(lambda m: m.group(0) if m.group(0).endswith(('.py', '.md', '.txt')) else '<email>', t)
     t = '\n'.join(l for l in t.split('\n') if 'Token:' not in l)
