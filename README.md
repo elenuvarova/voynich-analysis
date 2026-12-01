@@ -49,6 +49,11 @@ python3 -I scripts/neighbour_edits.py data/pages.json --inner  # раздел 29
 python3 -I recheck/recheck.py                        # независимая сверка, без кода из scripts/
 ./scripts/fetch_agglut.sh && python3 -I scripts/agglut.py
 python3 -I scripts/qrule.py     data/pages.json
+# раздел 30: второй заход на стороне (отчёты — в docs/outsource/)
+python3 -I recheck/av_recheck.py                     # A4, независимая проверка активного словаря
+python3 -I scripts/pagerates.py                      # A5, колебание частот слов по страницам
+python3 -I scripts/pagerates_check.py                # проверка A5: писец, тетрадь, края строк
+python3 -I scripts/abbrevcombo.py data/pages.json data/ref/latin.words data/verse/dante.txt data/verse/decameron.txt   # A6
 # разделы 2–3: русский и древнечешский
 python3 -I scripts/compare.py   data/pages.json data/ref/latin.words data/slav/ru_wiki.txt data/slav/dalimil.txt
 python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/dalimil.txt
