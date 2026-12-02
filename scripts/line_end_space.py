@@ -182,13 +182,13 @@ def german(path, v):
     print(f'   {path} {v}: основ {len(ok)}; конец полной строки {100 * sh["full"][0]:4.1f} % ({sh["full"][1]}), '
           f'конец короткой {100 * sh["short"][0]:4.1f} % ({sh["short"][1]}), середина {100 * sh["mid"][0]:4.1f} % '
           f'({sh["mid"][1]})  -> {"видит нехватку места" if good else "не видит"}')
-    return good
+    return good, sh
 
 
 def main():
     args = sys.argv[1:]
     print('== калибровка на немецких писцах: доля сокращения в основах, где оно есть')
-    n = sum(german(p, v) for p, v in CALIB)
+    n = sum(german(p, v)[0] for p, v in CALIB)
     print(f'   калибровка: видит нехватку места у {n} из {len(CALIB)} -> {"годится" if n >= 3 else "НЕ ГОДИТСЯ"}')
     if '--real' in args:
         print('\n== рукопись: доля -m среди -m/-r/-l (F обычная строка, S короткая последняя строка абзаца, '
