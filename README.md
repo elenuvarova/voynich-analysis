@@ -62,6 +62,7 @@ python3 -I scripts/pagerates_leaf.py --real          # 32г: лист, разв�
 python3 -I scripts/pagerates_leaf.py --sides --real  # 33: стороны развёрнутого двойного листа
 python3 -I scripts/pagerates_leaf.py --sections --real  # 34: двойной лист в гербарии и без рисунков растений
 python3 -I scripts/pagerates_drawings.py --real     # 35: рисунки гербария (Gheuens/Rapaport) и двойной лист
+python3 -I scripts/pagerates_family.py --real       # 36: выбор внутри семьи похожих слов или частота семьи
 python3 -I scripts/period_ms.py; python3 -I scripts/period_ms.py --fair   # 32д: немецкие рукописи 1350–1450
 python3 -I scripts/scribal.py                        # 32е: привычки писца на текстах эпохи
 python3 -I recheck/pagecov_recheck.py                # 32: независимая реализация оценки
