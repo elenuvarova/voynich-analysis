@@ -69,6 +69,8 @@ python3 -I scripts/pagerates_family_de.py --real    # 39: выбор и част
 python3 -I scripts/choice_context.py --real          # 40: выбор варианта — правило окружения или привычка по страницам
 python3 -I scripts/choice_context.py --joint --real  # 41: окружение и страница вместе (около 3 минут)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
+python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
+python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
 python3 -I scripts/period_ms.py; python3 -I scripts/period_ms.py --fair   # 32д: немецкие рукописи 1350–1450
 python3 -I scripts/scribal.py                        # 32е: привычки писца на текстах эпохи
 python3 -I recheck/pagecov_recheck.py                # 32: независимая реализация оценки
