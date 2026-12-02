@@ -13,7 +13,7 @@ value is the median over words, contrasts are differences of class values; 95 % 
 (a pair of leaves drawn a and b times weighs a*b, the two sides of a leaf drawn a times weigh a).
 Known-answer texts (made from the manuscript's own strata and vocabulary): shuffled; a planted leaf effect; a planted
 sheet effect; a smooth drift along the book order (AR(1), rho 0.6). The real manuscript runs only with --real.
-usage: python3 -I scripts/pagerates_leaf.py [--real] [--nboot N]"""
+usage: python3 -I scripts/pagerates_leaf.py [--sides] [--real] [--nboot N]"""
 import math
 import os
 import random
@@ -29,7 +29,25 @@ CONTRASTS = [('лист', 'тетрадь'), ('разворот', 'тетрад�
              ('двойной лист', 'тетрадь, то же расстояние')]
 
 
-def classifier(pages_by_name):
+def sheet_face(name, pages_by_name, first_leaf):
+    """'внешняя' or 'внутренняя' side of the unfolded sheet: front leaf recto and back leaf verso are outer."""
+    f = pc.folio(name)
+    m = pages_by_name[name]['meta']
+    front = first_leaf.get((m.get('Q'), m.get('B'))) == f[0]
+    return 'внешняя' if (f[1] == 'r') == front else 'внутренняя'
+
+
+def first_leaves(pages):
+    out = {}
+    for p in pages:
+        f = pc.folio(p['name'])
+        if f and not f[2]:
+            k = (p['meta'].get('Q'), p['meta'].get('B'))
+            out[k] = min(out.get(k, f[0]), f[0])
+    return out
+
+
+def classifier(pages_by_name, sides=False, first_leaf=None):
     """Returns classify(stratum, i, j) -> list of classes of the pair (a pair can be in a class and in its
     distance-matched control)."""
     def info(name):
@@ -47,6 +65,10 @@ def classifier(pages_by_name):
         if lo[1] == 'v' and hi[1] == 'r' and hi[0] == lo[0] + 1:
             return 'разворот'
         if qa == qb and ba == bb and ba is not None:
+            if sides:
+                same = sheet_face(s['names'][i], pages_by_name, first_leaf) == \
+                    sheet_face(s['names'][j], pages_by_name, first_leaf)
+                return 'двойной лист, одна сторона' if same else 'двойной лист, разные стороны'
             return 'двойной лист'
         if qa == qb:
             return 'тетрадь'
@@ -59,11 +81,20 @@ def leaf_of(name):
     return f[0] if f else name
 
 
-def analyse(pages, n_boot=300, seed=3204, label=''):
+ORDER_S = ['лист', 'разворот', 'двойной лист, одна сторона', 'двойной лист, разные стороны', 'тетрадь']
+CONTRASTS_S = [('двойной лист, одна сторона', 'двойной лист, разные стороны'),
+               ('двойной лист, одна сторона', 'тетрадь'), ('двойной лист, разные стороны', 'тетрадь'),
+               ('лист', 'двойной лист, разные стороны')]
+
+
+def analyse(pages, n_boot=300, seed=3204, label='', sides=False):
+    global ORDER, CONTRASTS
+    if sides:
+        ORDER, CONTRASTS = ORDER_S, CONTRASTS_S
     T = pc.Text(pages)
     words = T.top(31)
     byname = {p['name']: p for p in T.pages}
-    cls_f = classifier(byname)
+    cls_f = classifier(byname, sides, first_leaves(T.pages))
     # all classified pairs per stratum, with reading-order distance (positions inside the stratum)
     pairs = []
     for si, s in enumerate(T.strata):
@@ -72,7 +103,7 @@ def analyse(pages, n_boot=300, seed=3204, label=''):
                 c = cls_f(s, i, j)
                 if c is not None:
                     pairs.append((si, i, j, c, j - i))
-    sheet_d = set(d for _, _, _, c, d in pairs if c == 'двойной лист')
+    sheet_d = set(d for _, _, _, c, d in pairs if c.startswith('двойной лист'))
     pairs += [(si, i, j, 'тетрадь, то же расстояние', d) for si, i, j, c, d in pairs if c == 'тетрадь' and d in sheet_d]
     n_by = defaultdict(int)
     for p in pairs:
@@ -193,6 +224,20 @@ def main():
     analyse(planted(V, sheet), n_boot, label='заложен двойной лист, σ 0,5 (ожидание: лист и двойной лист > тетрадь)')
     analyse(planted(V, None, rho=0.6), n_boot,
             label='дрейф по порядку страниц, ρ 0,6 (ожидание: лист ≈ разворот > тетрадь)')
+    if '--sides' in args:
+        fl = first_leaves(V)
+        face = lambda p: (meta[p['name']].get('Q'), meta[p['name']].get('B'),
+                          sheet_face(p['name'], {q['name']: q for q in V}, fl) if pc.folio(p['name']) else p['name'])
+        print('== стороны развёрнутого листа: проверки на известном ответе')
+        analyse(pc.shuffled(V, random.Random(5)), n_boot, label='перемешано (ожидание: всё 0)', sides=True)
+        analyse(planted(V, face), n_boot, label='заложена сторона двойного листа (ожидание: одна сторона > разные)',
+                sides=True)
+        analyse(planted(V, sheet), n_boot, label='заложен двойной лист целиком (ожидание: одна ≈ разные)', sides=True)
+        if '--real' in args:
+            print('\n== рукопись')
+            analyse(V, n_boot, label='рукопись, раздел + язык', sides=True)
+            analyse(pc.voynich_pages(key='slh'), n_boot, label='рукопись, раздел + язык + писец', sides=True)
+        return
     if '--real' in args:
         print('\n== рукопись')
         analyse(V, n_boot, label='рукопись, раздел + язык')
