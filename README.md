@@ -81,6 +81,8 @@ python3 -I scripts/line_lists_de.py --real           # 53: списки и ре�
 python3 -I scripts/same_position.py --real           # 54: копирование слова с того же места строки выше (механизм Тимма)
 python3 -I scripts/naibbe.py                         # 55: шифр Naibbe (шифротекст автора) на батарее; пишет data/naibbe/nathist_lines.txt
 python3 -I scripts/pagerates_timm.py data/naibbe/nathist_lines.txt   # 55: двойной лист и семьи у шифротекста Naibbe
+python3 -I scripts/timm_rules.py                     # 56: генератор Тимма + таблица стыков + формы края строки; пишет data/gibberish/timm_rules_s*.txt
+python3 -I scripts/pagerates_timm.py data/gibberish/timm_rules_s{19,55,7}.txt   # 56: двойной лист у генератора с правилами
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
