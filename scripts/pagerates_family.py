@@ -158,6 +158,8 @@ def analyse(pages, fam, n_boot, label, seed=3601):
         o = obs[k]
         print(f'   {k} ({len(terms[k])} ед.): ' + ', '.join(f'{c} {o.get(c, float("nan")):+.3f}' for c in CLS))
         for a, b in CONTR:
+            if a not in o or b not in o:
+                continue
             xs = boot[(k, a, b)]
             d = o[a] - o[b]
             res[(k, a, b)] = (d, q(xs, .025), q(xs, .975))
@@ -193,8 +195,8 @@ def planted(pages, fam, unit, mode, sd=0.5, seed=11):
                     for r, f in zip(raw, fams):
                         s[f] += r
                     G[g] = [r * cF[f] / s[f] for r, f in zip(raw, fams)]
-            out[p['name']] = dict(p, toks=rng.choices(vocab, weights=G[g], k=len(p['toks'])))
-    return [out[p['name']] for p in pages]
+            out[(k, p['name'])] = dict(p, toks=rng.choices(vocab, weights=G[g], k=len(p['toks'])))
+    return [out[(p['key'], p['name'])] for p in pages]
 
 
 def main():
