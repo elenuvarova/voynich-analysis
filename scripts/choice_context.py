@@ -11,7 +11,9 @@ Strata: section + language. Comparison: twelve German manuscripts of 1400-1450 (
 spelling inside one word form (lemma + POS + form), stratum = manuscript, no paragraph predictor.
 Known-answer texts (manuscript lines, the variants redrawn): choice driven by the previous word's last glyph; choice
 drifting by leaf. The real texts run only with --real.
-usage: python3 -I scripts/choice_context.py [--real] [--nperm N]"""
+Section 41 (--joint): the best context predictor and the page together: I(choice; page | base, stratum, context) and
+I(choice; context | base, stratum, page), the predictor permuted inside the (stratum, base, condition) cells.
+usage: python3 -I scripts/choice_context.py [--joint] [--real] [--nperm N]"""
 import math
 import os
 import random
@@ -139,6 +141,63 @@ def analyse(tokens, base, label, n_perm, preds=PRED, seed=4001):
     return out
 
 
+def cell_cmi(tokens, G, pred, cond, n_perm, rng, shuffle_cond=False):
+    """I(choice; pred | group, cond), pred and cond = tuples of predictor indices; null = pred permuted inside the
+    (group, cond) cells. shuffle_cond: the condition values permuted inside the group first, so the cells keep their
+    sizes but carry no information (the loss of power from small cells alone).
+    -> (excess, observed above 95 % of the null)."""
+    xs, ys = [], []
+    for g in G:
+        cv = [tuple(tokens[i]['p'][k] for k in cond) for i in g]
+        if shuffle_cond:
+            rng.shuffle(cv)
+        cells = defaultdict(list)
+        for i, c in zip(g, cv):
+            cells[c].append(i)
+        for c in cells.values():
+            if len(c) >= 2:
+                xs.append([tokens[i]['w'] for i in c]); ys.append([tuple(tokens[i]['p'][k] for k in pred) for i in c])
+    obs = cmi(xs, ys)
+    null = []
+    for _ in range(n_perm):
+        yp = []
+        for y in ys:
+            y = y[:]; rng.shuffle(y); yp.append(y)
+        null.append(cmi(xs, yp))
+    return obs - sum(null) / len(null), obs > sorted(null)[int(.95 * len(null))]
+
+
+def holds(alone, ref, joint):
+    """Section 41 rule: does a predictor hold once the other one is accounted for? ref = the excess with the other
+    predictor's values shuffled (same cell sizes, no information): the yardstick for the loss of power."""
+    if alone[0] <= 0 or not alone[1]:
+        return 'нечего объяснять'
+    if joint[0] >= .5 * ref[0] and joint[1]:
+        return 'держится'
+    if joint[0] < .25 * ref[0] or not joint[1]:
+        return 'объяснён вторым'
+    return 'частично'
+
+
+JOINT_CTX = {'q- или без q': (2,), 'ch / sh': (3,), 'k / t': (2,), 'e / ee': (2, 3)}
+
+
+def joint(tokens, base, label, ctx, n_perm, seed=4101):
+    G = groups(tokens, base)
+    rng = random.Random(seed)
+    page = (0,)
+    r = {k: cell_cmi(tokens, G, *k, n_perm, rng) for k in ((ctx, ()), (ctx, page), (page, ()), (page, ctx))}
+    for a, b in ((ctx, page), (page, ctx)):
+        r[(a, b, 'ref')] = cell_cmi(tokens, G, a, b, n_perm, rng, shuffle_cond=True)
+    f = lambda v: f'{v[0] * 1000:+6.1f}{"*" if v[1] else " "}'
+    cn = '+'.join(PRED[k].split(':')[0] for k in ctx)
+    print(f'-- {label} (окружение: {cn}); избыток, мбит на слово, * — выше 95 % перестановок')
+    for a, b, na, nb in ((ctx, page, 'окружение', 'странице'), (page, ctx, 'страница ', 'окружении')):
+        print(f'   {na}: одно {f(r[(a, ())])}, при перемешанном условии {f(r[(a, b, "ref")])}, '
+              f'при {nb} {f(r[(a, b)])} -> {holds(r[(a, ())], r[(a, b, "ref")], r[(a, b)])}')
+    return r
+
+
 def planted(tokens, base, mode, sd=1.0, seed=17):
     """Redraw every word of an eligible group among the group's variants with weights c_v exp(b[v, key]),
     key = previous word's last glyph ('rule') or leaf ('drift')."""
@@ -167,6 +226,22 @@ def main():
     args = sys.argv[1:]
     n_perm = int(args[args.index('--nperm') + 1]) if '--nperm' in args else 200
     V = voynich_tokens()
+    if '--joint' in args:
+        print('== проверки на известном ответе (текст рукописи, варианты переписаны заново)')
+        for name, f in ALT[:2]:
+            base = lambda t, f=f: f(t['w'])
+            for mode, ctx, lab in (('rule', (2,), 'выбор задан последним знаком предыдущего слова'),
+                                   ('drift', (2,), 'выбор плывёт по листам'),
+                                   ('drift', (3,), 'выбор плывёт по листам, предсказатель — следующее слово')):
+                for sd in (1.0, 0.5):
+                    joint(planted(V, base, mode, sd=sd), base, f'{name}: {lab}, σ {sd}', ctx, n_perm // 4)
+        if '--real' in args:
+            print('\n== рукопись Войнича')
+            for name, f in ALT:
+                joint(V, lambda t, f=f: f(t['w']), name, JOINT_CTX[name], n_perm)
+            print('\n== 12 немецких рукописей 1400–1450: написание внутри формы слова')
+            joint(german_tokens(), lambda t: t['base'], 'написание внутри формы', (3,), n_perm)
+        return
     print('== проверки на известном ответе (текст рукописи, варианты переписаны заново)')
     for name, f in ALT[:2]:
         base = lambda t, f=f: f(t['w'])
