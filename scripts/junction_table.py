@@ -18,6 +18,7 @@ import pagecov as pc
 import neighbors as nb
 import units
 import timm_rules as tr
+import junction_classes as jc
 
 PERM = 200
 SEED = 6101
@@ -164,6 +165,9 @@ def family(w, kind):
     if kind == 'gal':
         r = tr.gal_base(w)
         return r[0] if r else None
+    if kind == 'ao47':
+        r = jc.ch_ao(w)
+        return r[0] if r else None
     if kind == 'ao':
         r = tr.ao_base(w)
         return r[0] if r else None
@@ -174,7 +178,7 @@ def family(w, kind):
 def pools(rows, kind):
     out = defaultdict(Counter)
     for r in rows:
-        for w in r['words'][1:]:
+        for w in r['words']:
             if w:
                 b = family(w, kind)
                 if b is not None:
@@ -246,16 +250,43 @@ def wrap(lines, block=29):
     return [dict(words=ws, seps=['']+['.']*(len(ws)-1), page_index=i//block+1) for i, ws in enumerate(lines)]
 
 
+def supplement_ao47(rows):
+    """Section 47 includes vowel continuations; section 56's ao is narrower."""
+    print('METHOD ao=section56 (nonvowel continuation); ao47=section47 (all a/o variants)')
+    for mode in ('glyph', 'eva'):
+        full = analyse(rows, mode)
+        for label, kinds in [('ao47', ['ao47']), ('q+gal+ao47', ['q','gal','ao47'])]:
+            vals = []
+            for seed in REPEATS:
+                out = rows
+                coverage = []
+                for j, kind in enumerate(kinds):
+                    out, cov = redraw(out, kind, seed+j*100)
+                    coverage.append(cov)
+                r = analyse(out, mode)
+                vals.append(r['excess'])
+                print(f'ABLATION {mode}/{label} seed={seed} excess={r["excess"]:.6f} coverage={coverage}')
+            mean = statistics.mean(vals)
+            print(f'ABLATION_SUMMARY {mode}/{label} mean={mean:.6f} min={min(vals):.6f} max={max(vals):.6f} '
+                  f'drop={full["excess"]-mean:.6f} retained={mean/full["excess"]:.6f}')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--calibrate', action='store_true')
+    parser.add_argument('--ao47-only', action='store_true', help='recompute only the section-47 supplement')
     args = parser.parse_args()
     for path in ('data/pages.json', 'data/ref/latin.words', 'data/herbal/macer.raw', 'data/verse/dante.txt'):
         with open(path, 'rb') as f:
-            print('SHA256', path, hashlib.sha256(f.read()).hexdigest())
+            digest = hashlib.sha256(f.read()).hexdigest()
+            if not args.ao47_only:
+                print('SHA256', path, digest)
     pages = voy.load('data/pages.json')
     indices = {p['page']: i+1 for i, p in enumerate(pages)}
     rows = [dict(r, page_index=indices[r['page']]) for r in voy.lines(pages, keep_bad=True)]
+    if args.ao47_only:
+        supplement_ao47(rows)
+        return
     calibrate(rows)
     if args.calibrate:
         return
@@ -308,6 +339,7 @@ def main():
         r = analyse(rr, 'eva')
         table(name, r)
         halves(name, rr, 'eva', r)
+    supplement_ao47(rows)
 
 
 if __name__ == '__main__':
