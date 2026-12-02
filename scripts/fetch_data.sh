@@ -78,3 +78,6 @@ mkdir -p data/gibberish/timm_run; for f in conf.properties text-generator.jar; d
 for s in 19 55 7; do d=data/gibberish/timm_run/s$s; mkdir -p $d/generate; cp data/gibberish/timm_run/text-generator.jar $d/
   sed -e 's/^text.lines_to_create=.*/text.lines_to_create=4200/' -e "s/^method.random.pseudo.seed=.*/method.random.pseudo.seed=$s/" data/gibberish/timm_run/conf.properties > $d/conf.properties
   (cd $d && java -jar text-generator.jar >/dev/null) && cp $d/generate/generated_text.txt data/gibberish/timm_4200_s$s.txt; done
+# Section 55: the Naibbe cipher of Greshko 2025 (modified MIT, cite the paper); the author's own ciphertext of Pliny,
+# Natural History book 16, is used as is (the author's code is not run)
+git clone -q https://github.com/greshko/naibbe-cipher data/naibbe/repo && git -C data/naibbe/repo checkout -q 5145f526b52741a6dca14201147f687e62c7162e
