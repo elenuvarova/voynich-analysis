@@ -13,7 +13,8 @@ value is the median over words, contrasts are differences of class values; 95 % 
 (a pair of leaves drawn a and b times weighs a*b, the two sides of a leaf drawn a times weigh a).
 Known-answer texts (made from the manuscript's own strata and vocabulary): shuffled; a planted leaf effect; a planted
 sheet effect; a smooth drift along the book order (AR(1), rho 0.6). The real manuscript runs only with --real.
-usage: python3 -I scripts/pagerates_leaf.py [--sides] [--real] [--nboot N]"""
+--sections (section 34): the same classes separately for the parts with and without plant drawings.
+usage: python3 -I scripts/pagerates_leaf.py [--sides | --sections] [--real] [--nboot N]"""
 import math
 import os
 import random
@@ -87,7 +88,7 @@ CONTRASTS_S = [('двойной лист, одна сторона', 'двойн�
                ('лист', 'двойной лист, разные стороны')]
 
 
-def analyse(pages, n_boot=300, seed=3204, label='', sides=False):
+def analyse(pages, n_boot=300, seed=3204, label='', sides=False, want_boot=False):
     global ORDER, CONTRASTS
     if sides:
         ORDER, CONTRASTS = ORDER_S, CONTRASTS_S
@@ -175,6 +176,8 @@ def analyse(pages, n_boot=300, seed=3204, label='', sides=False):
             xs = boot[(a, b)]
             print(f'  {a + " − " + b:45s} {obs[a] - obs[b]:+9.3f}   [{q(xs, .025):+.3f}…{q(xs, .975):+.3f}]')
             out[(a, b)] = (obs[a] - obs[b], q(xs, .025), q(xs, .975))
+    if want_boot:
+        return obs, out, boot
     return obs, out
 
 
@@ -211,12 +214,49 @@ def planted(pages, unit, sd=0.5, rho=None, seed=1):
     return [out[p['name']] for p in pages]
 
 
+PARTS = [('бани + рецепты (без растений)', {'B', 'S'}), ('бани (тетрадь 13)', {'B'}), ('рецепты (тетрадь 20)', {'S'}),
+         ('гербарий, оба языка', {'H'}), ('гербарий A', {('H', 'A')}), ('гербарий B', {('H', 'B')})]
+SHEET_C = ('двойной лист', 'тетрадь, то же расстояние')
+
+
+def in_part(p, sel):
+    return p['key'][0] in sel or p['key'][:2] in sel
+
+
+def sections_run(V, sheet, n_boot, real):
+    q = lambda xs, p: sorted(xs)[min(len(xs) - 1, max(0, int(p * len(xs))))]
+    print('== части рукописи: проверка на известном ответе (заложен двойной лист, σ 0,5) и перемешанный текст')
+    P = planted(V, sheet)
+    S = pc.shuffled(V, random.Random(5))
+    for name, sel in PARTS:
+        analyse([p for p in S if in_part(p, sel)], n_boot, label=f'{name}: перемешано (ожидание: 0)')
+        analyse([p for p in P if in_part(p, sel)], n_boot, label=f'{name}: заложен двойной лист')
+    if not real:
+        return
+    for key in ('sl', 'slh'):
+        print(f'\n== рукопись, слои {"раздел + язык" if key == "sl" else "раздел + язык + писец"}')
+        R = V if key == 'sl' else pc.voynich_pages(key='slh')
+        boots = {}
+        for name, sel in PARTS:
+            obs, out, boot = analyse([p for p in R if in_part(p, sel)], n_boot, label=f'рукопись: {name}',
+                                     want_boot=True)
+            boots[name] = (obs, boot)
+        (oh, bh), (on, bn) = boots['гербарий, оба языка'], boots['бани + рецепты (без растений)']
+        for c in (('лист', 'тетрадь'), SHEET_C):
+            d = (oh[c[0]] - oh[c[1]]) - (on[c[0]] - on[c[1]])
+            xs = [a - b for a, b in zip(bh[c], bn[c])]
+            print(f'  гербарий − бани и рецепты, «{c[0]} − {c[1]}»: {d:+.3f} [{q(xs, .025):+.3f}…{q(xs, .975):+.3f}]')
+
+
 def main():
     args = sys.argv[1:]
     n_boot = int(args[args.index('--nboot') + 1]) if '--nboot' in args else 300
     V = pc.voynich_pages()
     meta = {p['name']: p['meta'] for p in V}
     sheet = lambda p: (meta[p['name']].get('Q'), meta[p['name']].get('B'))
+    if '--sections' in args:
+        sections_run(V, sheet, n_boot, '--real' in args)
+        return
     print('== проверки на известном ответе (тексты из слоёв и словаря рукописи)')
     analyse(pc.shuffled(V, random.Random(5)), n_boot, label='перемешано внутри слоёв (ожидание: всё 0)')
     analyse(planted(V, lambda p: leaf_of(p['name'])), n_boot,
