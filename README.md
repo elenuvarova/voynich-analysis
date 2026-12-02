@@ -66,6 +66,7 @@ python3 -I scripts/pagerates_family.py --real       # 36: выбор внутр�
 python3 -I scripts/pagerates_modes.py --real        # 37: режимы семей по двойным листам, ось A–B
 python3 -I scripts/pagerates_timm.py FILE...          # 38: генератор Тимма на мерах 32г, 36, 37
 python3 -I scripts/pagerates_family_de.py --real    # 39: выбор и частота у немецких рукописей 1400–1450
+python3 -I scripts/choice_context.py --real          # 40: выбор варианта — правило окружения или привычка по страницам
 python3 -I scripts/period_ms.py; python3 -I scripts/period_ms.py --fair   # 32д: немецкие рукописи 1350–1450
 python3 -I scripts/scribal.py                        # 32е: привычки писца на текстах эпохи
 python3 -I recheck/pagecov_recheck.py                # 32: независимая реализация оценки
