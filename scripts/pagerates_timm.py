@@ -4,7 +4,9 @@ The generator's pages (29 lines each, in writing order) are bound into a book: f
 written in one session (recto and verso of its first leaf, then of its second leaf); four bifolia = one quire of
 eight leaves, nested as in the manuscript, with the bifolia placed at random nesting positions. So, as in the
 manuscript, the two pages of an opening come from different sessions. One stratum. Measures unchanged.
-usage: python3 -I scripts/pagerates_timm.py [--nboot N] [--nshuf N] FILE [FILE ...]
+Section 42 (--context): also the measure of section 40 on the generator's lines (page = 29 lines, leaf = two pages
+in writing order): is the choice of each variant predicted by the neighbours or by the page.
+usage: python3 -I scripts/pagerates_timm.py [--context] [--nboot N] [--nshuf N] FILE [FILE ...]
        (default FILE: data/gibberish/timm_generated.txt, the generator's sample output, 1200 lines)"""
 import os
 import random
@@ -22,6 +24,21 @@ def gen_pages(path):
     ls = [l.split() for l in open(path, encoding='utf-8') if not l.startswith('#') and l.strip()]
     pages = [sum(ls[i:i + PER_PAGE], []) for i in range(0, len(ls), PER_PAGE)]
     return [p for p in pages if len(ls) and len(p) >= 50]
+
+
+def context_tokens(path):
+    """Generator lines -> section 40 tokens: one stratum, page = 29 lines, leaf = two consecutive pages."""
+    import pagecov as pc
+    ls = [l.split() for l in open(path, encoding='utf-8') if not l.startswith('#') and l.strip()]
+    out = []
+    for n, ws in enumerate(ls):
+        pg = n // PER_PAGE
+        for i, w in enumerate(ws):
+            prev = pc.glyphs(ws[i - 1])[-1] if i > 0 and pc.glyphs(ws[i - 1]) else '^'
+            nxt = pc.glyphs(ws[i + 1])[0] if i + 1 < len(ws) and pc.glyphs(ws[i + 1]) else '$'
+            pos = 'первое' if i == 0 else ('последнее' if i == len(ws) - 1 else 'середина')
+            out.append(dict(w=w, s='G', p=(pg, pg // 2, prev, nxt, pos, False)))
+    return out
 
 
 def bind(pages, seed=3801):
@@ -61,6 +78,11 @@ def main():
         print(f'   отношение «выбор / частота» по двойному листу: {a:+.3f} / {b:+.3f} = '
               f'{a / b if b else float("nan"):.2f} (рукопись 0,10; порог 0,25)')
         PM.analyse(P, P, meta, 'sheet', n_shuf, 'режимы (37)', fams=PM.families(P))
+        if '--context' in args:
+            import choice_context as CC
+            toks = context_tokens(f)
+            for name, fn in CC.ALT:
+                CC.analyse(toks, lambda t, fn=fn: fn(t['w']), f'выбор (40): {name}', 200, preds=CC.PRED[:5] + [None])
 
 
 if __name__ == '__main__':
