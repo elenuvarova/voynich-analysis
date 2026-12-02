@@ -76,6 +76,7 @@ python3 -I scripts/line_forms_de.py --real           # 48: формы края �
 python3 -I scripts/line_forms_de.py --verse --real   # 49: то же у стихотворных рукописей 1350–1450 (счёт в основах, где форма есть)
 python3 -I scripts/rhyme.py --real                   # 50: рифма на концах соседних строк (немецкие стихи, Данте, проза, Тимм для сравнения)
 python3 -I scripts/line_end_space.py --real          # 51: -m и нехватка места (короткие последние строки абзаца, разрыв рисунком; калибровка на немецких писцах)
+python3 -I scripts/junction_cuts.py --real           # 52: таблица стыков — правило или разрезанные слова (склейка, виды пробелов, RF1b, писцы)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
