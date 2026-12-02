@@ -79,6 +79,8 @@ python3 -I scripts/line_end_space.py --real          # 51: -m и нехватк�
 python3 -I scripts/junction_cuts.py --real           # 52: таблица стыков — правило или разрезанные слова (склейка, виды пробелов, RF1b, писцы)
 python3 -I scripts/line_lists_de.py --real           # 53: списки и реестры с короткими строками: края строки, калибровка -m
 python3 -I scripts/same_position.py --real           # 54: копирование слова с того же места строки выше (механизм Тимма)
+python3 -I scripts/naibbe.py                         # 55: шифр Naibbe (шифротекст автора) на батарее; пишет data/naibbe/nathist_lines.txt
+python3 -I scripts/pagerates_timm.py data/naibbe/nathist_lines.txt   # 55: двойной лист и семьи у шифротекста Naibbe
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
@@ -105,6 +107,7 @@ python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/
 - Финский — Leipzig Corpora Collection
 - Турецкий связный текст: рассказы Ömer Seyfettin — tr.wikisource
 - Немецкие рукописи 1350–1450 в дипломатической записи: Referenzkorpus Frühneuhochdeutsch (ReF 1.0.2, CC BY-SA 4.0), [Zenodo](https://doi.org/10.5281/zenodo.5704572)
+- Шифр Naibbe: шифротекст автора (Плиний, кн. 16) — Greshko 2025, [github.com/greshko/naibbe-cipher](https://github.com/greshko/naibbe-cipher) (модифицированная лицензия MIT с условием ссылки на статью: Greshko, M. A. (2025). The Naibbe cipher. *Cryptologia*, doi:10.1080/01611194.2025.2566408)
 - Бессмыслица, написанная от руки, — Gaskell & Bowern 2022, [github.com/danielgaskell/voynich](https://github.com/danielgaskell/voynich) (лицензия MIT с условием ссылки на статью); текст генератора самокопирования — Timm & Schinner, [github.com/TorstenTimm/SelfCitationTextgenerator](https://github.com/TorstenTimm/SelfCitationTextgenerator) (MIT)
 
 Сторонние тексты в репозиторий не кладутся, только скрипт загрузки.
