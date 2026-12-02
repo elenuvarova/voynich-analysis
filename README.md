@@ -72,6 +72,7 @@ python3 -I scripts/choice_context.py --qrule --real  # 44: правило q-: с
 python3 -I scripts/dante_junction.py --real          # 45: артикль у Данте и q- у рукописи — обрывает ли строка правило стыка
 python3 -I scripts/line_forms.py --real              # 46: формы края строки — позиция или окружение
 python3 -I scripts/junction_classes.py --real        # 47: одно правило стыка или несколько
+python3 -I scripts/line_forms_de.py --real           # 48: формы края строки у немецких писцов 1400–1450
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
