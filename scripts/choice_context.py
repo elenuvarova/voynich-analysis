@@ -13,7 +13,10 @@ Known-answer texts (manuscript lines, the variants redrawn): choice driven by th
 drifting by leaf. The real texts run only with --real.
 Section 41 (--joint): the best context predictor and the page together: I(choice; page | base, stratum, context) and
 I(choice; context | base, stratum, page), the predictor permuted inside the (stratum, base, condition) cells.
-usage: python3 -I scripts/choice_context.py [--joint] [--real] [--nperm N]"""
+Section 44 (--qrule): the q- choice against the previous word's last glyph, whether the previous word starts with q,
+its last two glyphs and the whole previous word, each given the other; and across the line break (line-initial words,
+the last glyph of the previous line of the same paragraph).
+usage: python3 -I scripts/choice_context.py [--joint | --qrule] [--real] [--nperm N]"""
 import math
 import os
 import random
@@ -36,15 +39,60 @@ MIN_GROUP = 50
 def voynich_tokens(path='data/pages.json'):
     """-> list of token dicts with word, stratum and predictor values (paragraph lines)."""
     out = []
+    last_line = None
     for l in voy.lines(voy.load(path)):
         ws = l['words']
+        cross = None
+        if last_line is not None and last_line['page'] == l['page'] and not l['par'] and last_line['words'] \
+                and pc.glyphs(last_line['words'][-1]):
+            cross = pc.glyphs(last_line['words'][-1])[-1]
+        last_line = l
         for i, w in enumerate(ws):
-            prev = pc.glyphs(ws[i - 1])[-1] if i > 0 and pc.glyphs(ws[i - 1]) else '^'
+            g = pc.glyphs(ws[i - 1]) if i > 0 else []
+            prev = g[-1] if g else '^'
             nxt = pc.glyphs(ws[i + 1])[0] if i + 1 < len(ws) and pc.glyphs(ws[i + 1]) else '$'
             pos = 'первое' if i == 0 else ('последнее' if i == len(ws) - 1 else 'середина')
-            out.append(dict(w=w, s=(l['section'], l['lang']), p=(l['page'], l['page'], prev, nxt, pos, l['par'])))
+            extra = (('q' if ws[i - 1].startswith('q') else '-') if g else '^', ''.join(g[-2:]) if g else '^',
+                     ws[i - 1] if g else '^', cross if i == 0 else None)
+            out.append(dict(w=w, s=(l['section'], l['lang']), p=(l['page'], l['page'], prev, nxt, pos, l['par']) + extra))
     for t in out:
         t['p'] = (t['p'][0], L.leaf_of(t['p'][1])) + t['p'][2:]
+    return out
+
+
+Q_PRED = {2: 'последний знак', 6: 'предыдущее на q', 7: 'два последних знака', 8: 'предыдущее слово целиком',
+          9: 'последний знак предыдущей строки'}
+
+
+def refines(alone, ref, joint):
+    """Section 44 rule (2): does a finer predictor add anything beyond the coarser one?"""
+    return 'добавляет' if joint[1] and joint[0] >= .25 * ref[0] else 'не добавляет'
+
+
+def qrule(tokens, label, n_perm, seed=4401):
+    base = lambda t: ALT[0][1](t['w'])
+    G = groups(tokens, base)
+    rng = random.Random(seed)
+    f = lambda v: f'{v[0] * 1000:+6.1f}{"*" if v[1] else " "}'
+    print(f'-- {label}; избыток, мбит на слово, * — выше 95 % перестановок')
+    out = {}
+    for a, b, rule in (((2,), (6,), holds), ((6,), (2,), holds), ((7,), (2,), refines), ((8,), (2,), refines)):
+        alone = cell_cmi(tokens, G, a, (), n_perm, rng)
+        ref = cell_cmi(tokens, G, a, b, n_perm, rng, shuffle_cond=True)
+        jt = cell_cmi(tokens, G, a, b, n_perm, rng)
+        v = rule(alone, ref, jt)
+        out[(a, b)] = (alone, ref, jt, v)
+        print(f'   {Q_PRED[a[0]]:26s} одно {f(alone)}, при перемешанном «{Q_PRED[b[0]]}» {f(ref)}, '
+              f'при «{Q_PRED[b[0]]}» {f(jt)} -> {v}')
+    # across the line break: line-initial words with a previous line in the same paragraph
+    idx = {i for i, t in enumerate(tokens) if t['p'][9] is not None}
+    Gx = [[i for i in g if i in idx] for g in G]
+    Gx = [g for g in Gx if len(g) >= 2]
+    n = sum(map(len, Gx))
+    x = cell_cmi(tokens, Gx, (9,), (), n_perm, rng)
+    v = ('переходит' if x[1] and x[0] >= .018 else 'не переходит' if not x[1] or x[0] < .009 else 'частично')
+    out['cross'] = (x, n, v)
+    print(f'   через перенос (первых слов строки {n}): последний знак предыдущей строки {f(x)} -> {v}')
     return out
 
 
@@ -212,7 +260,8 @@ def planted(tokens, base, mode, sd=1.0, seed=17):
         b = base(t)
         if b not in ok:
             out.append(t); continue
-        key = t['p'][2] if mode == 'rule' else (t['s'], t['p'][1])
+        key = {'rule': t['p'][2], 'prevq': t['p'][6],
+               'cross': t['p'][9] if len(t['p']) > 9 and t['p'][9] is not None else t['p'][2]}.get(mode, (t['s'], t['p'][1]))
         wts = []
         for v in ok[b]:
             if (v, key) not in beta:
@@ -226,6 +275,18 @@ def main():
     args = sys.argv[1:]
     n_perm = int(args[args.index('--nperm') + 1]) if '--nperm' in args else 200
     V = voynich_tokens()
+    if '--qrule' in args:
+        print('== проверки на известном ответе (текст рукописи, выбор q- переписан заново)')
+        base = lambda t: ALT[0][1](t['w'])
+        for mode, lab in (('rule', 'выбор задан последним знаком предыдущего слова'),
+                          ('prevq', 'выбор задан тем, начинается ли предыдущее слово с q'),
+                          ('cross', 'выбор задан последним знаком предыдущего слова, и через перенос строки')):
+            for sd in (1.0, 0.5):
+                qrule(planted(V, base, mode, sd=sd), f'{lab}, σ {sd}', n_perm // 4)
+        if '--real' in args:
+            print('\n== рукопись Войнича')
+            qrule(V, 'q- или без q', n_perm)
+        return
     if '--joint' in args:
         print('== проверки на известном ответе (текст рукописи, варианты переписаны заново)')
         for name, f in ALT[:2]:
