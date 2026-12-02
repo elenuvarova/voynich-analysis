@@ -8,7 +8,10 @@ among mid-line words, inside the eligible bases. Rule: a line-edge form like the
 words of eligible bases, E >= 15 % and E >= 5 M. Counted per manuscript, start and end.
 Known-answer: (a) a form planted at the edges (feature replaced by a dummy sign with p 0.3 at the edge, 0.01
 mid-line); (b) positions shuffled inside each base. The real texts run only with --real.
-usage: python3 -I scripts/line_forms_de.py [--real]"""
+Section 49 (--verse): the thirteen verse manuscripts of 1350-1450 (genre V), with the count fixed after section 48:
+E and M of a value v only inside the eligible bases where v occurs at least once, and v at the line edge in 3+ bases.
+The same count is repeated on the prose pool for comparison.
+usage: python3 -I scripts/line_forms_de.py [--verse] [--real]"""
 import os
 import random
 import re
@@ -22,6 +25,10 @@ import period_ms as pm
 STRIP = re.compile(r'[\s·.,:;!?/()\[\]=\-–—‍"“”„\'’|¶]+')
 EDGE = {'start': 'first', 'end': 'last'}
 MIN_BASE, MIN_EDGE, E_MIN, RATIO = 20, 30, .15, 5
+MIN_EDGE_BASES = 3
+VERSE = ['ref-mlu/F021', 'ref-mlu/F240', 'ref-rub/F216', 'ref-mlu/F306', 'ref-rub/F219', 'ref-mlu/F024',
+         'ref-rub/F201', 'ref-mlu/F069', 'ref-rub/F159', 'ref-mlu/F045', 'ref-mlu/F264', 'ref-mlu/F309',
+         'ref-mlu/F243']
 
 
 def records(path):
@@ -89,6 +96,47 @@ def report(R, label):
     return res
 
 
+def find_in_bases(R, kind, min_base=MIN_BASE):
+    """Section 49 count: for each value v, E and M only inside the eligible bases where v occurs at least once.
+    -> rows (v, bases with v, edge bases with v, edge words, E, M, E/M) and the rows that pass the rule."""
+    var = defaultdict(Counter)
+    for r in R:
+        var[r['base']][r[kind]] += 1
+    ok = {b for b, c in var.items() if len(c) >= 2 and sum(c.values()) >= min_base}
+    edge, mid = defaultdict(Counter), defaultdict(Counter)
+    for r in R:
+        if r['base'] in ok:
+            if r['where'] == EDGE[kind]:
+                edge[r['base']][r[kind]] += 1
+            elif r['where'] == 'mid':
+                mid[r['base']][r[kind]] += 1
+    rows = []
+    for v in {v for b in ok for v in var[b]}:
+        bs = [b for b in ok if var[b][v]]
+        ne = sum(sum(edge[b].values()) for b in bs)
+        nm = sum(sum(mid[b].values()) for b in bs)
+        if not ne:
+            continue
+        E = sum(edge[b][v] for b in bs) / ne
+        M = sum(mid[b][v] for b in bs) / nm if nm else 0
+        rows.append((v, len(bs), sum(1 for b in bs if edge[b][v]), ne, E, M, E / M if M else float('inf')))
+    rows.sort(key=lambda r: -r[6] if r[4] >= .05 and r[3] >= MIN_EDGE else 0)
+    hits = [r for r in rows if r[3] >= MIN_EDGE and r[4] >= E_MIN and r[4] >= RATIO * r[5] and r[2] >= MIN_EDGE_BASES]
+    return rows, hits
+
+
+def report_in_bases(R, label):
+    res = {}
+    for kind, name in (('start', 'начало'), ('end', 'конец')):
+        rows, hits = find_in_bases(R, kind)
+        top = [r for r in rows if r[4] >= .05 and r[3] >= MIN_EDGE][:3]
+        print(f'   {label:40s} {name:6s}: ' + '; '.join(
+            f'{v} осн {nb}/{nbe} край {E:.0%} ({ne}) серед {M:.1%} ×{x:.1f}' for v, nb, nbe, ne, E, M, x in top) +
+              (f'  -> ФОРМА КРАЯ: {", ".join(r[0] for r in hits)}' if hits else ''))
+        res[kind] = hits
+    return res
+
+
 def planted(R, seed=4801):
     rng = random.Random(seed)
     out = []
@@ -131,8 +179,33 @@ def voynich():
               )
 
 
+def verse_main(args):
+    print('Раздел 49. Счёт в основах, где значение встречается: осн — основ со значением / из них на краю строки; '
+          'край — E (слов края в этих основах); серед — M; ×E/M')
+    print('проверка регистра: первая графема «Vnd» =', pm.graphemes('Vnd')[0])
+    data = [(path,) + records(path) for path in VERSE]
+    print('\n== проверки на известном ответе (стихотворные рукописи)')
+    for path, head, R in data[:4]:
+        report_in_bases(planted(R), f'{path}: заложена форма края')
+        report_in_bases(shuffled(R), f'{path}: положение перемешано')
+    if '--real' in args:
+        print('\n== рукопись Войнича (как в разделе 48)')
+        voynich()
+        for group, items_ in (('стихи', data), ('проза', [(p,) + records(p) for p in pm.POOL])):
+            print(f'\n== {group}')
+            n = Counter()
+            for path, head, R in items_:
+                res = report_in_bases(R, f'{path} ({head.get("date", "")[:12]})')
+                for k, h in res.items():
+                    n[k] += bool(h)
+            print(f'   {group}: рукописей с формой края — в начале строки {n["start"]} из {len(items_)}, '
+                  f'в конце {n["end"]} из {len(items_)}')
+
+
 def main():
     args = sys.argv[1:]
+    if '--verse' in args:
+        return verse_main(args)
     print('доли E/M: E — среди слов края строки, M — среди слов середины, в пределах подходящих основ')
     data = [(path,) + records(path) for path in pm.POOL]
     print('\n== проверки на известном ответе')
