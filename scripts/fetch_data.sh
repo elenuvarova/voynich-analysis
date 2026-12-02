@@ -73,3 +73,8 @@ curl -fsSL -o data/gibberish/timm_generated.txt https://raw.githubusercontent.co
 # Herbal drawing features (Gheuens/Rapaport 2024) from the voynich.nu quire pages, section 35
 mkdir -p data/vnu; for q in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 17 19 20; do curl -sSL -o data/vnu/q$q.html "https://voynich.nu/q$q/index.html"; done
 python3 -I scripts/fetch_drawings.py data/vnu data/drawings_gr.json
+# Section 38: Timm's generator (needs Java: brew install openjdk), author's defaults, 4200 lines, seeds 19 55 7
+mkdir -p data/gibberish/timm_run; for f in conf.properties text-generator.jar; do curl -fsSL -o data/gibberish/timm_run/$f "https://raw.githubusercontent.com/TorstenTimm/SelfCitationTextgenerator/master/executable/$f"; done
+for s in 19 55 7; do d=data/gibberish/timm_run/s$s; mkdir -p $d/generate; cp data/gibberish/timm_run/text-generator.jar $d/
+  sed -e 's/^text.lines_to_create=.*/text.lines_to_create=4200/' -e "s/^method.random.pseudo.seed=.*/method.random.pseudo.seed=$s/" data/gibberish/timm_run/conf.properties > $d/conf.properties
+  (cd $d && java -jar text-generator.jar >/dev/null) && cp $d/generate/generated_text.txt data/gibberish/timm_4200_s$s.txt; done
