@@ -70,3 +70,6 @@ mkdir -p data/gibberish/ex
 curl -fsSL -o data/gibberish/gibberish_transcriptions.zip https://raw.githubusercontent.com/danielgaskell/voynich/main/data/gibberish_transcriptions.zip
 unzip -q -o data/gibberish/gibberish_transcriptions.zip -d data/gibberish/ex
 curl -fsSL -o data/gibberish/timm_generated.txt https://raw.githubusercontent.com/TorstenTimm/SelfCitationTextgenerator/master/executable/generate/generated_text.txt
+# Herbal drawing features (Gheuens/Rapaport 2024) from the voynich.nu quire pages, section 35
+mkdir -p data/vnu; for q in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 17 19 20; do curl -sSL -o data/vnu/q$q.html "https://voynich.nu/q$q/index.html"; done
+python3 -I scripts/fetch_drawings.py data/vnu data/drawings_gr.json
