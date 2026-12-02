@@ -55,6 +55,13 @@ python3 -I scripts/pagerates.py                      # A5, колебание ч
 python3 -I scripts/pagerates_check.py                # проверка A5: писец, тетрадь, края строк
 python3 -I scripts/abbrevcombo.py data/pages.json data/ref/latin.words data/verse/dante.txt data/verse/decameron.txt   # A6
 python3 -I scripts/pagerates_units.py                 # раздел 31: σ частых единиц для слогов и морфем (страница 300; последним аргументом 150)
+python3 -I scripts/pagecov.py --selftest             # раздел 32: самопроверка новой оценки
+python3 -I scripts/flatcore.py                       # 32а: ровные частые слова, счёт через перемешивание
+python3 -I scripts/pagerates_comove.py --merges      # 32б–в: что колеблется вместе, слияние похожих знаков (--selftest — известный ответ)
+python3 -I scripts/pagerates_leaf.py --real          # 32г: лист, разворот, двойной лист
+python3 -I scripts/period_ms.py; python3 -I scripts/period_ms.py --fair   # 32д: немецкие рукописи 1350–1450
+python3 -I scripts/scribal.py                        # 32е: привычки писца на текстах эпохи
+python3 -I recheck/pagecov_recheck.py                # 32: независимая реализация оценки
 # разделы 2–3: русский и древнечешский
 python3 -I scripts/compare.py   data/pages.json data/ref/latin.words data/slav/ru_wiki.txt data/slav/dalimil.txt
 python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/dalimil.txt
@@ -74,6 +81,7 @@ python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/
 - Русский — Википедия; «Хроника Далимила» — cs.wikisource
 - Финский — Leipzig Corpora Collection
 - Турецкий связный текст: рассказы Ömer Seyfettin — tr.wikisource
+- Немецкие рукописи 1350–1450 в дипломатической записи: Referenzkorpus Frühneuhochdeutsch (ReF 1.0.2, CC BY-SA 4.0), [Zenodo](https://doi.org/10.5281/zenodo.5704572)
 - Бессмыслица, написанная от руки, — Gaskell & Bowern 2022, [github.com/danielgaskell/voynich](https://github.com/danielgaskell/voynich) (лицензия MIT с условием ссылки на статью); текст генератора самокопирования — Timm & Schinner, [github.com/TorstenTimm/SelfCitationTextgenerator](https://github.com/TorstenTimm/SelfCitationTextgenerator) (MIT)
 
 Сторонние тексты в репозиторий не кладутся, только скрипт загрузки.

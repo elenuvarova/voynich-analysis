@@ -60,6 +60,10 @@ python3 -I scripts/fetch_ws.py it.wikisource.org "Decameron/" data/verse/decamer
 # Section 31: continuous Turkish prose, the stories of Ömer Seyfettin (1910s) from tr.wikisource
 mkdir -p data/turkish
 python3 -I scripts/fetch_ws.py tr.wikisource.org "links:Kişi:Ömer Seyfettin" data/turkish/seyfettin.txt
+# Section 32: Referenzkorpus Fruehneuhochdeutsch (ReF 1.0.2, CC BY-SA 4.0), diplomatic transcriptions with pages and lines
+mkdir -p data/ref_de/ex
+curl -fsSL -o data/ref_de/ReF-v1.0.2.tar.gz "https://zenodo.org/api/records/5793616/files/ReF-v1.0.2.tar.gz/content"
+tar xzf data/ref_de/ReF-v1.0.2.tar.gz -C data/ref_de/ex
 # Part four (test 26): handwritten gibberish of Gaskell & Bowern 2022 (modified MIT, cite the paper) and the output of
 # the self-citation generator of Timm & Schinner (MIT)
 mkdir -p data/gibberish/ex
