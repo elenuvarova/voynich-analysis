@@ -36,7 +36,7 @@ def cosine(left, right, omit_first=False):
 
 
 def boundary_scores(rows, labels, k):
-    """Score boundaries against unique same-page controls nearest in edge distance."""
+    """Score boundaries against unique same-page controls at the same edge distance."""
     by_page = defaultdict(list)
     for row in rows:
         by_page[row['page']].append(row)
@@ -119,10 +119,6 @@ def summarize_pairs(pairs):
     return para, inner, para - inner
 
 
-def stratified_rows(rows, field, value):
-    return [r for r in rows if r[field] == value]
-
-
 def randomized_labels(rows, rng):
     labels = {}
     for page, group in group_pages(rows).items():
@@ -174,17 +170,6 @@ def replace_paragraphs(rows):
                 source = donor[(j + len(para)) % len(donor)]['words'] if donor else []
                 out.append(dict(row, words=source[:]))
     return out
-
-
-def boundary_analysis(rows, labels, category):
-    selected = [r for r in rows if category(r)]
-    selected_labels = {key: val for key, val in labels.items()
-                       if any(r['page'] == key[0] and category(r) for r in selected)}
-    for k in KS:
-        pairs, exact = boundary_scores(selected, selected_labels, k)
-        p, c, delta = summarize_pairs(pairs)
-        print(f'BOUNDARY {k=} {len(pairs)=} exact_distance={exact} '
-              f'paragraph={fmt(p)} control={fmt(c)} delta={fmt(delta)}')
 
 
 def fmt(value):
