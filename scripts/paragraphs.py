@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pagecov
 import units
 import voy
+import line_end_space
 
 SEED = 5731
 CALIBRATIONS = 100
@@ -90,6 +91,17 @@ def labels_from_rows(rows):
     return {(r['page'], i): True
             for page, group in group_pages(rows).items()
             for i, r in enumerate(group) if i and r['par']}
+
+
+def add_paragraph_ends(rows):
+    marked = line_end_space.zl_lines()
+    if len(marked) != len(rows) or any(a['page'] != b['page'] for a, b in zip(rows, marked)):
+        raise ValueError('IVTFF line-end records do not align with pages.json')
+    out = []
+    for i, row in enumerate(rows):
+        after_end = (i > 0 and rows[i - 1]['page'] == row['page'] and marked[i - 1]['par_end'])
+        out.append(dict(row, par=row['par'] or after_end))
+    return out, sum(r['par_end'] for r in marked)
 
 
 def group_pages(rows):
@@ -217,7 +229,7 @@ def percentile(values, p):
 
 def manuscript_boundary_table(rows, labels):
     print('\n== словарь по обе стороны границы: косинус частот слов')
-    print('Сопоставление: та же страница, ближайшее расстояние до края; контроль без повторного использования.')
+    print('Сопоставление: та же страница и точное расстояние до края; контроль без повторного использования.')
     for key, predicate in [
         ('все', lambda r: True),
         *[(f'раздел {s}', lambda r, s=s: r['section'] == s) for s in sorted(voy.SECTIONS)],
@@ -428,10 +440,12 @@ def main():
     pages = voy.load('data/pages.json')
     rows = voy.lines(pages)
     rows = [r for r in rows if r['loc'].startswith('P')]
+    rows, paragraph_ends = add_paragraph_ends(rows)
     labels = labels_from_rows(rows)
     print(f'CONFIG seed={SEED} calibration_runs={CALIBRATIONS} junction_shuffles={JUNCTION_SHUFFLES}')
     print(f'MANUSCRIPT pages={len({r["page"] for r in rows})} lines={len(rows)} '
-          f'paragraph_starts={len(labels)} words={sum(len(r["words"]) for r in rows)}')
+          f'paragraph_ends={paragraph_ends} internal_boundaries={len(labels)} '
+          f'words={sum(len(r["words"]) for r in rows)}')
     calibration(rows, labels)
     manuscript_boundary_table(rows, labels)
     paragraphs = paragraph_records(rows)
