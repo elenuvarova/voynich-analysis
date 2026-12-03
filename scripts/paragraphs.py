@@ -57,7 +57,8 @@ def boundary_scores(rows, labels, k):
             if control[0] != page:
                 continue
             cdist = min(control[1], n - control[1])
-            possible.append((abs(distance - cdist), boundary, control[1], target, control))
+            if distance == cdist:
+                possible.append((0, boundary, control[1], target, control))
     used_t, used_c, pairs = set(), set(), []
     for _, _, _, target, control in sorted(possible):
         tkey, ckey = (target[0], target[1]), (control[0], control[1])
@@ -181,6 +182,7 @@ def fmt(value):
 def calibration(rows, actual_labels):
     print('== известный ответ: калибровки границ')
     rng = random.Random(SEED)
+    passed = []
     for k in KS:
         vals = []
         for _ in range(CALIBRATIONS):
@@ -190,15 +192,20 @@ def calibration(rows, actual_labels):
             if delta is not None:
                 vals.append(delta)
         lo, hi = percentile(vals, .05), percentile(vals, .95)
+        ok = bool(vals) and lo <= 0 <= hi
+        passed.append(ok)
         print(f'RANDOM_BOUNDARY k={k} runs={len(vals)} mean_delta={fmt(statistics.mean(vals) if vals else None)} '
-              f'p05={fmt(lo)} p95={fmt(hi)} PASS={bool(vals) and lo <= 0 <= hi}')
+              f'p05={fmt(lo)} p95={fmt(hi)} PASS={ok}')
 
     replaced = replace_paragraphs(rows)
     for k in KS:
         pairs, _ = boundary_scores(replaced, actual_labels, k)
         _, _, delta = summarize_pairs(pairs)
-        print(f'REPLACED_PARAGRAPHS k={k} matched={len(pairs)} delta={fmt(delta)} '
-              f'PASS={delta is not None and delta < 0}')
+        ok = delta is not None and delta < 0
+        passed.append(ok)
+        print(f'REPLACED_PARAGRAPHS k={k} matched={len(pairs)} delta={fmt(delta)} PASS={ok}')
+    if not all(passed):
+        raise SystemExit('Калибровка известного ответа не пройдена; основной анализ остановлен.')
 
 
 def percentile(values, p):
