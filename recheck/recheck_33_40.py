@@ -5,7 +5,6 @@ Run from any directory with: python3 -I recheck/recheck_33_40.py
 This file reads only the documented data files and docs/findings.md.
 """
 from collections import Counter, defaultdict
-from itertools import combinations
 from pathlib import Path
 import hashlib
 import json
@@ -13,6 +12,7 @@ import math
 import random
 import re
 import statistics
+import unicodedata as U
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +37,7 @@ def read_pages():
         m = re.fullmatch(r"f(\d+)([rv])(\d+)?", page["page"])
         page["_folio_num"] = int(m.group(1)) if m else None
         page["_folio"] = (int(m.group(1)), m.group(3) or "") if m else None
+        page["_physical"] = bool(m and not m.group(3))
         page["_side"] = m.group(2) if m else None
         page["_layer"] = (page["meta"].get("I"), page["meta"].get("L"))
     return pages
@@ -98,10 +99,14 @@ def category_pairs(strata):
         categories = defaultdict(list)
         pages = s.pages
         for i, a in enumerate(pages):
+            if not a.get("_physical", True):
+                continue
             ma = a["meta"]
             fa, sa = a["_folio"], a["_side"]
             for j in range(i + 1, len(pages)):
                 b = pages[j]
+                if not b.get("_physical", True):
+                    continue
                 mb = b["meta"]
                 if ma.get("Q") != mb.get("Q"):
                     continue
@@ -214,57 +219,19 @@ def exact_sections_33_36(pages):
         rate = class_g1(family_pairs, family_units, kind)
         choice = choice_class_g1(strata, pair_data, kind)
         print(f"  {kind}: pairs={n} family={rate:+.4f} choice={choice:+.4f}")
+    family_delta = class_g1(family_pairs, family_units, "bifolium") - class_g1(family_pairs, family_units, "quire")
+    choice_delta = choice_class_g1(strata, pair_data, "bifolium") - choice_class_g1(strata, pair_data, "quire")
+    print(f"  bifolium-minus-quire: family={family_delta:+.4f} choice={choice_delta:+.4f}")
 
 
 def family(word):
     """Canonicalize the narrow section-36 spelling families."""
     word = re.sub(r"^q", "", word)
-    word = re.sub(r"c(?:kh|th|ph|fh)", "C", word)
-    word = word.replace("sh", "C")
+    word = re.sub(r"c(?:kh|th|ph|fh)", "cth", word)
+    word = word.replace("sh", "ch")
     word = re.sub(r"[tpf]", "k", word)
     word = re.sub(r"e{2,}", "e", word)
     return word
-
-
-def feature_pairs(pages):
-    by_quire_bifolium = defaultdict(list)
-    by_quire_folio = defaultdict(list)
-    for page in pages:
-        meta = page["meta"]
-        if page["_folio"] is None:
-            continue
-        q, b = meta.get("Q"), meta.get("B")
-        by_quire_folio[(q, page["_folio"])].append(page)
-        if q is not None and b is not None:
-            by_quire_bifolium[(q, b)].append(page)
-
-    labels = {}
-    for group in by_quire_folio.values():
-        if len(group) == 2:
-            labels[frozenset(p["_index"] for p in group)] = "leaf"
-    for group in by_quire_bifolium.values():
-        for a, b in combinations(group, 2):
-            key = frozenset((a["_index"], b["_index"]))
-            if key not in labels:
-                labels[key] = "bifolium-same" if a["_side"] == b["_side"] else "bifolium-opposite"
-
-    # A current spread is the verso of a folio and the recto of the next one.
-    for i, a in enumerate(pages[:-1]):
-        b = pages[i + 1]
-        if (a["_side"], b["_side"]) == ("v", "r") and a["meta"].get("Q") == b["meta"].get("Q"):
-            key = frozenset((a["_index"], b["_index"]))
-            labels.setdefault(key, "spread")
-
-    pairs = []
-    for i, a in enumerate(pages):
-        if a["_folio"] is None or a["meta"].get("Q") is None:
-            continue
-        for b in pages[i + 1:]:
-            if b["meta"].get("Q") != a["meta"].get("Q") or b["_layer"] != a["_layer"]:
-                continue
-            key = frozenset((a["_index"], b["_index"]))
-            pairs.append((a, b, labels.get(key, "quire")))
-    return pairs
 
 
 def pearson(xs, ys):
@@ -274,71 +241,6 @@ def pearson(xs, ys):
     dx, dy = [x - mx for x in xs], [y - my for y in ys]
     den = math.sqrt(sum(x * x for x in dx) * sum(y * y for y in dy))
     return sum(x * y for x, y in zip(dx, dy)) / den if den else 0.0
-
-
-def top_by_layer(pages, transform=lambda x: x, limit=31):
-    totals = defaultdict(Counter)
-    for page in pages:
-        if page["_layer"][1] is None:
-            continue
-        totals[page["_layer"]].update(transform(w) for w in page["_tokens"])
-    return {layer: [w for w, _ in counts.most_common(limit)] for layer, counts in totals.items()}
-
-
-def pair_profile(pair, vocab_by_layer, transform=lambda x: x):
-    a, b, _ = pair
-    vocab = vocab_by_layer.get(a["_layer"], [])
-    ca, cb = Counter(map(transform, a["_tokens"])), Counter(map(transform, b["_tokens"]))
-    xa = [ca[w] / max(1, len(a["_tokens"])) for w in vocab]
-    xb = [cb[w] / max(1, len(b["_tokens"])) for w in vocab]
-    return pearson(xa, xb)
-
-
-def pair_summary(pairs, pages, vocab_by_layer, label):
-    selected = [(a, b, kind) for a, b, kind in pairs
-                if label(a, b, kind)]
-    result = defaultdict(list)
-    for pair in selected:
-        result[pair[2]].append(pair_profile(pair, vocab_by_layer))
-    return {k: (len(v), statistics.mean(v) if v else 0.0) for k, v in result.items()}
-
-
-def family_choice_score(a, b, layer, variant_pages, family_counts, variants):
-    scores = []
-    for base, forms in variants[layer].items():
-        if len(forms) < 2 or sum(forms.values()) < 50:
-            continue
-        for variant, total in forms.items():
-            if total < 50:
-                continue
-            pi = total / sum(forms.values())
-            fa = family_counts[layer, base]
-            na, nb = fa[a["_index"]], fa[b["_index"]]
-            va = variant_pages[layer, base, variant][a["_index"]]
-            vb = variant_pages[layer, base, variant][b["_index"]]
-            den = na * nb * pi * (1 - pi)
-            if den > 0:
-                scores.append(((va - na * pi) * (vb - nb * pi)) / den)
-    return statistics.median(scores) if scores else 0.0
-
-
-def get_variant_data(pages):
-    totals = defaultdict(Counter)
-    family_pages = defaultdict(Counter)
-    variant_pages = defaultdict(Counter)
-    variants = defaultdict(lambda: defaultdict(Counter))
-    for page in pages:
-        layer = page["_layer"]
-        if layer[1] is None:
-            continue
-        local = Counter(page["_tokens"])
-        for word, count in local.items():
-            base = family(word)
-            totals[layer][base] += count
-            family_pages[layer, base][page["_index"]] += count
-            variant_pages[layer, base, word][page["_index"]] += count
-            variants[layer][base][word] += count
-    return totals, family_pages, variant_pages, variants
 
 
 def jaccard(a, b):
@@ -377,68 +279,6 @@ def covariance(rows):
     means = [sum(row[j] for row in rows) / n for j in range(m)]
     return [[sum((r[i]-means[i]) * (r[j]-means[j]) for r in rows) / max(1, n-1)
              for j in range(m)] for i in range(m)]
-
-
-def section_33_36(pages, pairs):
-    vocab = top_by_layer(pages)
-    relation = defaultdict(list)
-    for pair in pairs:
-        relation[pair[2]].append(pair_profile(pair, vocab))
-    print("S33 page-pair rate-profile Pearson proxy (pairs, mean)")
-    for kind in ("leaf", "bifolium-same", "bifolium-opposite", "spread", "quire"):
-        vals = relation[kind]
-        print(f"  {kind}: {len(vals)}, {statistics.mean(vals):+.4f}" if vals else f"  {kind}: 0, n/a")
-    same = relation["bifolium-same"]
-    opposite = relation["bifolium-opposite"]
-    if same and opposite:
-        print(f"  same-side minus opposite-side: {statistics.mean(same)-statistics.mean(opposite):+.4f}")
-    no_plant = [p for p in pages if p["meta"].get("Q") in ("M", "T")]
-    herb = [p for p in pages if p["meta"].get("I") == "H" and p["meta"].get("L") in ("A", "B")]
-    print("S34 strata (raw rate-profile means, subset pairs)")
-    for name, subset in (("bath+recipes Q=M,T", no_plant), ("herbarium", herb),
-                         ("herbarium hand 1", [p for p in herb if p["meta"].get("H") == "1"])):
-        ids = {p["_index"] for p in subset}
-        by = defaultdict(list)
-        for a, b, kind in pairs:
-            if a["_index"] in ids and b["_index"] in ids and kind in ("leaf", "bifolium-same", "bifolium-opposite", "spread", "quire"):
-                by[kind].append(pair_profile((a, b, kind), vocab))
-        mean = lambda k: statistics.mean(by[k]) if by[k] else 0.0
-        bif = by["bifolium-same"] + by["bifolium-opposite"]
-        print(f"  {name}: pages={len(subset)}, bifolium={statistics.mean(bif) if bif else 0:+.4f}, "
-              f"quire={mean('quire'):+.4f}, spread={mean('spread'):+.4f}")
-
-    drawings = json.loads((ROOT / "data/drawings_gr.json").read_text(encoding="utf-8"))
-    feature = {k: set(v) for k, v in drawings.items()}
-    d_by = defaultdict(list)
-    for a, b, kind in pairs:
-        if a["page"] in feature and b["page"] in feature and feature[a["page"]] and feature[b["page"]]:
-            d_by[kind].append(jaccard(feature[a["page"]], feature[b["page"]]))
-    print("S35 drawing-feature Jaccard (pages with nonempty annotations; mean)")
-    for kind in ("leaf", "bifolium-same", "bifolium-opposite", "spread", "quire"):
-        vals = d_by[kind]
-        print(f"  {kind}: {len(vals)}, {statistics.mean(vals):.4f}" if vals else f"  {kind}: 0, n/a")
-    print(f"  annotated pages: {sum(bool(v) for v in feature.values())}; keys: {len(feature)}")
-
-    totals, family_pages, variant_pages, variants = get_variant_data(pages)
-    freq_layer = defaultdict(list)
-    selected = {}
-    for layer, counter in totals.items():
-        selected[layer] = [f for f, _ in counter.most_common(31)]
-    family_vocab = top_by_layer(pages, family)
-    for a, b, kind in pairs:
-        freq_layer[kind].append(pair_profile((a, b, kind), family_vocab, family))
-    print("S36 narrow-family scores (custom rate-profile proxy, mean by pair class)")
-    for kind in ("leaf", "bifolium-same", "bifolium-opposite", "spread", "quire"):
-        values = freq_layer[kind]
-        print(f"  family frequency {kind}: {len(values)}, {statistics.mean(values):+.4f}" if values else f"  family frequency {kind}: 0, n/a")
-    choice_by = defaultdict(list)
-    for a, b, kind in pairs:
-        choice_by[kind].append(family_choice_score(
-            a, b, a["_layer"], variant_pages, family_pages, variants))
-    for kind in ("leaf", "bifolium-same", "bifolium-opposite", "spread", "quire"):
-        vals = choice_by[kind]
-        print(f"  within-family choice {kind}: {len(vals)}, {statistics.mean(vals):+.4f}" if vals else f"  within-family choice {kind}: 0, n/a")
-    return totals, family_pages, variant_pages, variants, selected
 
 
 def section_37(pages, *_):
@@ -623,6 +463,7 @@ def section_38():
                 else:
                     kind = "quire"
                 cats[kind].append((i, j))
+        cats["bifolium"] = cats["same-side"] + cats["opposite-side"]
         pair_data = [(s, cats)]
         units = top_units(strata)
         leaf = class_g1(pair_data, units, "leaf")
@@ -630,11 +471,13 @@ def section_38():
         opposite = class_g1(pair_data, units, "opposite-side")
         spread = class_g1(pair_data, units, "spread")
         other = class_g1(pair_data, units, "quire")
+        bifolium = class_g1(pair_data, units, "bifolium")
         line_count = sum(1 for x in path.read_text(encoding="utf-8").splitlines()
                          if x.strip() and not x.startswith("#"))
         print(f"  seed={seed} lines={line_count} pages={len(pages)} bifolia={len(pages)//4} "
               f"leaf={leaf:+.4f} same/opposite={same:+.4f}/{opposite:+.4f} "
-              f"spread={spread:+.4f} quire={other:+.4f}")
+              f"bifolium={bifolium:+.4f} quire={other:+.4f} delta={bifolium-other:+.4f} "
+              f"spread={spread:+.4f}")
 
 
 def german_files():
@@ -656,7 +499,6 @@ def german_headers(path):
 
 def german_page_tokens(root):
     tokens = root.findall("./token/tok_dipl")
-    token_line = {}
     lines = root.findall("./layoutinfo/line")
     ix = {t.get("id"): i for i, t in enumerate(tokens)}
     line_ids = {}
@@ -691,18 +533,33 @@ def german_page_tokens(root):
         if not dipl or len(locs) != 1 or None in locs:
             continue
         page = line_page.get(next(iter(locs)))
-        form = "".join(x.get("utf", "") for x in dipl).lower()
+        raw_form = "".join(x.get("utf", "") for x in dipl)
+        graphemes = []
+        for char in U.normalize("NFD", raw_form):
+            if U.category(char).startswith("L"):
+                graphemes.append(char)
+            elif U.category(char).startswith("M") and graphemes:
+                graphemes[-1] += char
+        form = tuple(graphemes)
         if page is None or not form:
             continue
-        anno = annos[0] if annos else None
         tags = []
-        if anno is not None:
-            for name in ("lemma", "pos", "morph"):
-                node = anno.find(name)
-                tags.append(node.get("tag", "") if node is not None else "")
-        if not any(tags):
-            tags = [re.sub(r"[^a-z]", "", form)]
-        rows[page].append((tuple(tags), form))
+        if annos:
+            analyses = []
+            for anno in annos:
+                one = []
+                for name in ("lemma", "pos", "morph"):
+                    node = anno.find(name)
+                    one.append(node.get("tag", "") if node is not None else "")
+                analyses.append(tuple(one))
+            tags = tuple(analyses)
+        else:
+            tags = ()
+        if not any(any(tag for tag in analysis) for analysis in tags):
+            tags = ()
+        if not tags:
+            tags = (("fallback", "".join(form), ""),)
+        rows[page].append((tags, form))
     return rows
 
 
@@ -745,8 +602,11 @@ def section_39():
     units = top_units(strata)
     frequency_leaf = class_g1(pair_data, units, "leaf")
     frequency_other = class_g1(pair_data, units, "other")
+    pair_counts = {kind: sum(len(c.get(kind, ())) for _, c in pair_data)
+                   for kind in ("leaf", "spread", "quire", "other")}
 
     choice_values = {"leaf": [], "other": []}
+    eligible_family_count = eligible_variant_count = 0
     for s, categories in pair_data:
         forms = defaultdict(Counter)
         family_pages = defaultdict(Counter)
@@ -758,6 +618,8 @@ def section_39():
             eligible = [form for form, count in choices.items() if count >= 50]
             if len(eligible) < 2:
                 continue
+            eligible_family_count += 1
+            eligible_variant_count += len(eligible)
             total = sum(choices.values())
             for form in eligible:
                 pi = choices[form] / total
@@ -777,7 +639,10 @@ def section_39():
     choice_delta = choice_leaf - choice_other
     ratio = choice_delta / freq_delta if math.isfinite(choice_delta) and abs(freq_delta) > 1e-12 else float("nan")
     print(f"S39 ReF selected XMLs={len(documents)} pages={sum(n for _, _, n in documents)} "
-          f"family leaf-other={freq_delta:+.4f} choice leaf-other={choice_delta:+.4f} "
+          f"usable-pages={sum(s.T for s in strata)} pairs={pair_counts} "
+          f"eligible families/forms={eligible_family_count}/{eligible_variant_count}")
+    print(f"  family leaf/other={frequency_leaf:+.4f}/{frequency_other:+.4f} delta={freq_delta:+.4f} "
+          f"choice leaf/other={choice_leaf:+.4f}/{choice_other:+.4f} delta={choice_delta:+.4f} "
           f"choice/frequency={ratio:.3f}")
     print("  selected:", ", ".join(f"{code}({date})" for code, date, _ in documents))
 
@@ -792,6 +657,23 @@ def normalized_alternation(word, mode):
         return re.sub(r"[kt]", "k", word), tuple(c for c in word if c in "kt")
     # The canonical base collapses each e-run; the signature retains run lengths.
     return re.sub(r"e+", "e", word), tuple(len(x) for x in re.findall(r"e+", word))
+
+
+def conditional_mi(data, ix):
+    by = defaultdict(Counter)
+    for row in data:
+        by[(row[0], row[2])][(row[1], row[ix])] += 1
+    total = sum(sum(c.values()) for c in by.values())
+    result = 0.0
+    for c in by.values():
+        n = sum(c.values())
+        x, y = Counter(), Counter()
+        for (a, b), v in c.items():
+            x[a] += v
+            y[b] += v
+        mi = sum(v / n * math.log2(v*n/(x[a]*y[b])) for (a, b), v in c.items())
+        result += n / max(1, total) * mi
+    return result
 
 
 def section_40(pages):
@@ -829,24 +711,9 @@ def section_40(pages):
         observations = [row for row in observations if (row[0], row[2]) in eligible]
         predictors = (("page", 3), ("leaf", 4), ("previous", 5), ("next", 6),
                       ("position", 7), ("first-paragraph-line", 8))
-        def cond_mi(data, ix):
-            by = defaultdict(Counter)
-            for row in data:
-                by[(row[0], row[2])][(row[1], row[ix])] += 1
-            total = sum(sum(c.values()) for c in by.values())
-            result = 0.0
-            for c in by.values():
-                n = sum(c.values())
-                x, y = Counter(), Counter()
-                for (a, b), v in c.items():
-                    x[a] += v
-                    y[b] += v
-                mi = sum(v / n * math.log2(v*n/(x[a]*y[b])) for (a, b), v in c.items())
-                result += n / max(1, total) * mi
-            return result
         result = []
         for name, ix in predictors:
-            obs = cond_mi(observations, ix)
+            obs = conditional_mi(observations, ix)
             null = []
             for _ in range(PERMUTATIONS):
                 shuffled = list(observations)
@@ -860,13 +727,48 @@ def section_40(pages):
                         row = list(shuffled[i])
                         row[ix] = value
                         shuffled[i] = tuple(row)
-                null.append(cond_mi(shuffled, ix))
+                null.append(conditional_mi(shuffled, ix))
             result.append((name, (obs - statistics.mean(null)) * 1000))
         print(f"  {mode}: tokens={len(observations)} " + " ".join(f"{n}={v:+.1f}" for n, v in result))
+        if mode == "q":
+            for ending in ("y", "r", "n", "l", "s"):
+                selected = [row for row in observations if row[5] == ending]
+                rate = sum(row[1] == "q" for row in selected) / len(selected) if selected else 0
+                print(f"    q-choice after -{ending}: {rate:.3f} (n={len(selected)})")
+
+
+def selftest():
+    test_pages = []
+    for i, (a, q) in enumerate(((80, 80), (80, 80), (20, 20), (20, 20))):
+        tokens = ["a"] * a + ["b"] * (100-a) + ["qokeedy"] * q + ["okeedy"] * (100-q)
+        test_pages.append({
+            "page": f"test{i}", "meta": {"Q": "test", "B": str(i // 2)},
+            "_index": i, "_folio": (i // 2, ""), "_folio_num": i // 2,
+            "_physical": True, "_side": "r" if i % 2 == 0 else "v",
+            "_layer": ("test", "A"), "_tokens": tokens,
+        })
+    s = Stratum(("test", "A"), test_pages)
+    pairs = [(s, {"signal": [(0, 1), (2, 3)], "crossed": [(0, 2), (1, 3)]})]
+    word_signal, _ = g1_pair(s, "a", pairs[0][1]["signal"])
+    word_crossed, _ = g1_pair(s, "a", pairs[0][1]["crossed"])
+    assert word_signal > word_crossed
+    choice_signal = choice_class_g1([s], pairs, "signal")
+    choice_crossed = choice_class_g1([s], pairs, "crossed")
+    assert choice_signal > choice_crossed
+    linked = [("base", c, "layer", c) for c in ("a", "a", "b", "b")]
+    independent = [("base", c, "layer", p) for c, p in (("a", "a"), ("a", "b"),
+                                                          ("b", "a"), ("b", "b"))]
+    assert conditional_mi(linked, 3) > .99
+    assert abs(conditional_mi(independent, 3)) < 1e-12
+    regression = [(2 + 3*x, x) for x in range(5)]
+    assert all(abs(a-b) < 1e-10 for a, b in zip(ols(regression, (1,)), [2.0, 3.0]))
+    assert eigenvalues([[2, 0], [0, 1]]) == [2, 1]
+    print("SELFTEST planted page/family association, conditional MI, OLS, eigensolver: PASS")
 
 
 def main():
     print(f"Independent sections 33–40 audit; seed={SEED}; permutations={PERMUTATIONS}; PCA={PCA_PERMUTATIONS}")
+    selftest()
     for name in ("data/pages.json", "data/ZL3b-n.txt", "data/drawings_gr.json"):
         path = ROOT / name
         print(f"SHA256 {name} {hashlib.sha256(path.read_bytes()).hexdigest()}")
@@ -879,8 +781,7 @@ def main():
     section_38()
     section_39()
     section_40(pages)
-    print("Definitions note: pair-profile Pearson and German page-variance figures are independent proxies,")
-    print("not the undocumented g1/selection pipeline; see report for comparability limits.")
+    print("Caveat: no leaf-bootstrap intervals; PCA null uses 30 shuffles, other MI nulls use 200.")
 
 
 if __name__ == "__main__":
