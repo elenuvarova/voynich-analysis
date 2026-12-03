@@ -121,19 +121,28 @@ def randomized_labels(rows, rng):
     return labels
 
 
-def replace_paragraphs(rows, rng):
+def replace_paragraphs(rows):
     pages = group_pages(rows)
     meta = {r['page']: (r['section'], r['lang']) for r in rows}
     by_section = defaultdict(list)
     for page, values in pages.items():
         by_section[meta[page][0]].append(page)
+    vectors = {page: Counter(w for row in values for w in row['words'])
+               for page, values in pages.items()}
+
+    def page_similarity(a, b):
+        x, y = vectors[a], vectors[b]
+        nx = math.sqrt(sum(v * v for v in x.values()))
+        ny = math.sqrt(sum(v * v for v in y.values()))
+        return sum(v * y[w] for w, v in x.items()) / (nx * ny) if nx and ny else 0.0
+
     out = []
+    previous_donor = {}
     for page, values in pages.items():
         donors = [p for p in by_section[meta[page][0]] if p != page]
         if not donors:
             out.extend(values)
             continue
-        donor_lines = pages[rng.choice(sorted(donors))]
         paragraphs, current = [], []
         for i, line in enumerate(values):
             if line['par'] and current:
@@ -143,7 +152,11 @@ def replace_paragraphs(rows, rng):
         if current:
             paragraphs.append(current)
         for para in paragraphs:
-            donor = pages[rng.choice(sorted(donors))]
+            section = meta[page][0]
+            prior = previous_donor.get(section)
+            donor_page = min(donors, key=lambda p: (page_similarity(p, prior) if prior else 0.0, p))
+            previous_donor[section] = donor_page
+            donor = pages[donor_page]
             for j, row in enumerate(para):
                 source = donor[(j + len(para)) % len(donor)]['words'] if donor else []
                 out.append(dict(row, words=source[:]))
@@ -180,7 +193,7 @@ def calibration(rows, actual_labels):
         print(f'RANDOM_BOUNDARY k={k} runs={len(vals)} mean_delta={fmt(statistics.mean(vals) if vals else None)} '
               f'p05={fmt(lo)} p95={fmt(hi)} PASS={bool(vals) and lo <= 0 <= hi}')
 
-    replaced = replace_paragraphs(rows, random.Random(SEED + 1))
+    replaced = replace_paragraphs(rows)
     for k in KS:
         pairs, _ = boundary_scores(replaced, actual_labels, k)
         _, _, delta = summarize_pairs(pairs)
@@ -356,15 +369,14 @@ def apicius_recipes(path):
 def blocks_to_rows(blocks):
     rows = []
     for bi, block in enumerate(blocks):
-        for line in units.chop([block], 9):
-            rows.append(dict(page='corpus', words=line, par=not any(r['block'] == bi for r in rows),
-                             block=bi))
+        for i, line in enumerate(units.chop([block], 9)):
+            rows.append(dict(page='corpus', words=line, par=i == 0, block=bi))
     return rows
 
 
 def external_similarity(name, blocks):
     rows = blocks_to_rows(blocks)
-    labels = {('corpus', i): True for i, r in enumerate(rows) if i and r['par']}
+    labels = {i for i, r in enumerate(rows) if i and r['par']}
     print(f'EXTERNAL {name} blocks={len(blocks)} nine_word_lines={len(rows)}')
     for k in KS:
         boundary_values, inner_values = [], []
@@ -391,6 +403,8 @@ def external_texts():
         lines = []
         for line in chapter.split('\n'):
             if line.lstrip().startswith('<'):
+                continue
+            if re.search(r'fonte del testo|Citazioni di questo|Decameron|Indice', line):
                 continue
             words = units.norm(re.sub(r'\[p\.[^\]]*\]', ' ', line))
             if words:
