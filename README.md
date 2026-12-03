@@ -4,7 +4,7 @@
 
 - [docs/findings.md](docs/findings.md) — все проверки, таблицы и выводы
 - [docs/history.md](docs/history.md) — датировка рукописи и прежние попытки расшифровки, с источниками
-- [docs/outsource/](docs/outsource/) — промпты для Antigravity, Genspark и Codex, их отчёты и ответы (проверка — в разделе 25 findings.md)
+- [docs/outsource/](docs/outsource/) — промпты для Antigravity, Genspark, Codex и GitHub Copilot, их отчёты и ответы (проверка — в разделе 25 findings.md)
 - [docs/session-2026-12-01.md](docs/session-2026-12-01.md) — полная расшифровка сессии, в которой всё это делалось (`scripts/export_session.py`)
 
 ## Как воспроизвести

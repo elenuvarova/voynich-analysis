@@ -1,0 +1,44 @@
+# Runs before the Copilot cloud agent starts (outside its firewall): downloads every corpus into data/.
+# fetch_data.sh needs Java (Timm's generator) and bsdtar (it uses tar --include).
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 59
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Use bsdtar as tar
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libarchive-tools
+          mkdir -p "$HOME/bin" && ln -sf "$(command -v bsdtar)" "$HOME/bin/tar"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Cache data
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: voynich-data-${{ hashFiles('scripts/fetch_data.sh', 'scripts/parse.py', 'scripts/fetch_ws.py', 'scripts/fetch_wiki.py', 'scripts/fetch_drawings.py') }}
+      - name: Fetch data
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: ./scripts/fetch_data.sh
+      - name: Show what is there
+        if: always()
+        run: |
+          du -sh data/* || true
+          python3 -I -c "import json; print('pages', len(json.load(open('data/pages.json'))))"
+          ls data/ref_de/ex data/gibberish | head -40
