@@ -315,7 +315,7 @@ def line_position_stats(paragraphs):
     print('\n== строка по номеру в абзаце')
     print('позиция строк пар_стыка стык_бит избыток_бит начало_y/d_перед_ch/sh конец_-m')
     rng = random.Random(SEED + 2)
-    all_positions = list(range(1, 11)) + ['last']
+    all_positions = list(range(1, max(len(p['lines']) for p in paragraphs) + 1)) + ['last']
     for pos in all_positions:
         rows = []
         for para in paragraphs:
@@ -415,11 +415,12 @@ def external_texts():
     apicius = apicius_recipes('data/herbal/apicius.raw')
     macer_lines = units.chapters('data/herbal/macer.raw')
     macer_blocks = []
-    # Each chapter header separates one plant; `chapters` returns its word-bearing lines.
+    # Split chapters to retain units.chapters' word-bearing lines by plant.
     raw = open('data/herbal/macer.raw', encoding='utf-8').read()
     chapters = re.split(r'\n==[^=\n]+==\n', raw)[1:]
+    cursor = 0
     for chapter in chapters:
-        lines = []
+        count = 0
         for line in chapter.split('\n'):
             if line.lstrip().startswith('<'):
                 continue
@@ -427,9 +428,13 @@ def external_texts():
                 continue
             words = units.norm(re.sub(r'\[p\.[^\]]*\]', ' ', line))
             if words:
-                lines.extend(words)
-        if lines:
-            macer_blocks.append(lines)
+                count += 1
+        if count:
+            lines = macer_lines[cursor:cursor + count]
+            cursor += count
+            macer_blocks.append([word for line in lines for word in line])
+    if cursor != len(macer_lines):
+        raise ValueError('Macer chapter split does not match units.chapters')
     external_similarity('Апиций/рецепт', apicius)
     external_similarity('Макер/глава-трава', macer_blocks)
     print(f'EXTERNAL_CHECK Macer_units_chapters_words={sum(map(len, macer_lines))} '
