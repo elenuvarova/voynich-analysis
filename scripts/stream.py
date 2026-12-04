@@ -1,6 +1,6 @@
 """Section 60. Ciphers with a running key (the Enigma family) as a hypothesis, and the one-time pad.
 
-Plaintexts: Caesar (lines of 9 words) and Dante (verse lines), 34 857 words each, letters a-z (j -> i, accents dropped),
+Plaintexts: Caesar (lines of 9 words) and Dante (verse lines, interlanguage links removed), 34 857 words each, letters a-z (j -> i, accents dropped),
 word spaces kept (the most favourable setting: word lengths and boundaries survive the cipher).
 Ciphers, each a substitution that changes along the text:
   Alberti   — a mixed alphabet on a disk, turned to a new setting every 3-4 words (c. 1467);
@@ -24,6 +24,7 @@ Every text is written to data/stream/ (one line per line) for section 61.
 usage: python3 -I scripts/stream.py [--selftest]"""
 import os
 import random
+import re
 import string
 import sys
 from collections import Counter
@@ -55,7 +56,13 @@ def caesar():
 
 
 def dante():
-    return take(un.chapters('data/verse/dante.txt', True))
+    """Dante without the Wikisource interlanguage links ('fr:La Divine Comédie...', 443 lines, 4.6 % of the words),
+    which the loader of the earlier sections keeps."""
+    os.makedirs(OUT, exist_ok=True)
+    clean = f'{OUT}/dante_clean.txt'
+    with open('data/verse/dante.txt', encoding='utf-8') as f, open(clean, 'w', encoding='utf-8') as g:
+        g.writelines(l for l in f if not re.match(r'[a-z]{2,3}:', l))
+    return take(un.chapters(clean, True))
 
 
 def aeneid_letters():
