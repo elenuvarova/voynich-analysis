@@ -1,6 +1,6 @@
 # Независимая сверка разделов 33–40
 
-Скрипт `/home/runner/work/voynich-analysis/voynich-analysis/recheck/recheck_33_40.py` написан отдельно, только на стандартной библиотеке. Он не читает и не импортирует каталог `scripts/`. Для сравнения использованы определения и опубликованные числа из `/home/runner/work/voynich-analysis/voynich-analysis/docs/findings.md`; входные данные — `/home/runner/work/voynich-analysis/voynich-analysis/data/pages.json`, `/home/runner/work/voynich-analysis/voynich-analysis/data/ZL3b-n.txt`, `/home/runner/work/voynich-analysis/voynich-analysis/data/drawings_gr.json`, три указанных файла Тимма и XML из ReF v1.0.2. Все восемь проверок выполнены. Два запуска `python3 -I recheck/recheck_33_40.py` дали побайтно одинаковый вывод.
+Скрипт `recheck/recheck_33_40.py` написан отдельно, только на стандартной библиотеке. Он не читает и не импортирует каталог `scripts/`. Для сравнения использованы определения и опубликованные числа из `docs/findings.md`; входные данные — `data/pages.json`, `data/ZL3b-n.txt`, `data/drawings_gr.json`, три указанных файла Тимма и XML из ReF v1.0.2. Все восемь проверок выполнены. Два запуска `python3 -I recheck/recheck_33_40.py` дали побайтно одинаковый вывод.
 
 ## Сравнение
 
@@ -33,7 +33,7 @@
 
 ## Оговорки и доступность данных
 
-- Все требуемые файлы есть: `/home/runner/work/voynich-analysis/voynich-analysis/data/pages.json`, `/home/runner/work/voynich-analysis/voynich-analysis/data/ZL3b-n.txt`, `/home/runner/work/voynich-analysis/voynich-analysis/data/drawings_gr.json`, файлы `/home/runner/work/voynich-analysis/voynich-analysis/data/gibberish/timm_4200_s19.txt`, `_s55.txt`, `_s7.txt`, а также XML-корпус `/home/runner/work/voynich-analysis/voynich-analysis/data/ref_de/ex/ReF-v1.0.2/` (216 XML-файлов). Файл с буквальным именем `CorA.xml` не обнаружен; для пункта 39 использованы XML-файлы ReF из указанной папки.
+- Все требуемые файлы есть: `data/pages.json`, `data/ZL3b-n.txt`, `data/drawings_gr.json`, файлы `data/gibberish/timm_4200_s19.txt`, `_s55.txt`, `_s7.txt`, а также XML-корпус `data/ref_de/ex/ReF-v1.0.2/` (216 XML-файлов). Файл с буквальным именем `CorA.xml` не обнаружен; для пункта 39 использованы XML-файлы ReF из указанной папки.
 - Код сам реализует оценку g1, регрессию и условную взаимную информацию; синтетическая проверка ключевых вычислительных частей проходит. Используется стандартная библиотека Python и фиксированное зерно 3340.
 - Доверительные интервалы листового бутстрепа из findings.md здесь не пересчитаны. Для PCA используется 30 перестановок; для других MI-оценок — 200. Не следует трактовать малые различия как статистически значимые.
 - Пункт 34 и 35 интерпретируются по опубликованным определениям, но для рисунков вычислены описательные средние, а не полный исходный бутстреп. Пункт 39 наиболее чувствителен к сегментации страниц и графической нормализации.

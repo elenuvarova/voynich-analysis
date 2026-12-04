@@ -89,6 +89,10 @@ python3 -I recheck/recheck_49_56.py                  # 57д (Codex C2): неза
 python3 -I scripts/junction_table.py                 # 57е (Codex C1): полная таблица стыка и что остаётся без выбора начал
 python3 -I scripts/order_junction.py --full          # 58а (A9): стык через порядок слов без изменения словаря (около 25 минут, нужна Java)
 ./scripts/fetch_catmus.sh && python3 -I scripts/line_forms_catmus.py --real   # 58б (A10): края строки в 84 рукописях CATMuS Medieval
+python3 -I scripts/word_order.py --calibrate; python3 -I scripts/word_order.py   # 59а (Codex C3): порядок слов сверх крайних глифов
+python3 -I recheck/recheck_41_48.py                  # 59б (Codex C4): независимая сверка разделов 41, 44–48
+python3 -I recheck/recheck_33_40.py                  # 59б (Copilot P1): независимая сверка разделов 33–40
+python3 -I scripts/paragraphs.py                     # 59в (Copilot P2): абзац как единица
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
