@@ -19,7 +19,7 @@ and at least half the effect planted in the manuscript's own lines (planted valu
 (c) on those lines the last glyph of the last word becomes 'm' with probability 0.3.
 Known answers (--selftest): the section 60 ciphers in depth / with an indicator / with a running key; plain texts.
 Comparisons with --real: plain Caesar and Dante, German verse and prose of 1350-1450 (ReF), Timm, Naibbe.
-usage: python3 -I scripts/line_message.py [--selftest] [--real] [--nperm N]"""
+usage: python3 -I scripts/line_message.py [--selftest] [--real] [--explore] [--nperm N]"""
 import math
 import os
 import random
@@ -311,11 +311,50 @@ def selftest(n_perm):
             run(f'{t}: {what}', lines_file(f'{S}{t}_{f}.txt'), n_perm)
 
 
+GALLOWS = {'p', 't', 'k', 'f', 'cth', 'ckh', 'cph', 'cfh'}
+
+
+def explore(n_perm=100):
+    """After the run: where the first-sign link of (b) lives. Lines split by the first glyph (gallows or not); for
+    lines starting with p/f, t/k and others, how long the previous line is (share of the page median)."""
+    import statistics as st
+    V = voynich()
+    print('== (б) после запуска: строки с виселицей в начале и без неё')
+    for label, keep in (('все строки', lambda ws: True), ('без виселицы в начале', lambda ws: ws[0][0] not in GALLOWS),
+                        ('только с виселицей в начале', lambda ws: ws[0][0] in GALLOWS)):
+        T = [[(ws, par) for ws, par in p if par or len(ws) < MIN_WORDS or keep(ws)] for p in V]
+        rb, n = test_bc(T, n_perm)
+        print(f'  {label:30s} строк {n:5d}  первый знак → знаки {1000 * rb[("первый знак", "знаки")][0]:+.1f} '
+              f'(контроль {1000 * rb[("контроль: второе слово", "знаки")][0]:+.1f}), → слова '
+              f'{1000 * rb[("первый знак", "слова")][0]:+.1f} (контроль {1000 * rb[("контроль: второе слово", "слова")][0]:+.1f})')
+    L = [[ws for ws, par in p if len(ws) >= MIN_WORDS and not par] for p in V]
+    P = pairs_b(L, lambda ws: ws[0][0], 'знаки', None)
+    cc = Counter(P); a = Counter(k for k, _ in P); b = Counter(g for _, g in P); n = len(P)
+    print('  внутренние знаки строки по её первому глифу, во сколько раз чаще, чем в среднем:')
+    for k in ('p', 'f', 't', 'k', 'y', 'd', 'o', 'q', 's'):
+        if a[k]:
+            print(f'    первый {k}: ' + ' '.join(f'{g} ×{cc[(k, g)] / a[k] / (b[g] / n):.2f}' for g in ('p', 'f', 't', 'k')))
+    rows = defaultdict(list)
+    for pg in V:
+        lens = [len(ws) for ws, _ in pg]
+        med = st.median(lens)
+        for i, (ws, par) in enumerate(pg):
+            if i == 0 or par: continue
+            g = ws[0][0]
+            cls = 'p/f' if g in ('p', 'f') else 't/k' if g in ('t', 'k') else 'прочие'
+            rows[cls].append(lens[i - 1] / med)
+    print('  длина предыдущей строки (доля медианы страницы), строки не первые в абзаце:')
+    for cls, v in rows.items():
+        print(f'    первый глиф {cls:7s} строк {len(v):5d}: в среднем {st.mean(v):.2f}; короче 0,75 — {100 * sum(x < .75 for x in v) / len(v):.0f} %')
+
+
 def main():
     args = sys.argv[1:]
     n_perm = int(args[args.index('--nperm') + 1]) if '--nperm' in args else 200
     if '--selftest' in args:
         selftest(min(n_perm, 100)); return
+    if '--explore' in args:
+        explore(); return
     if '--real' not in args:
         print(__doc__); return
     V = voynich()

@@ -94,6 +94,7 @@ python3 -I recheck/recheck_41_48.py                  # 59б (Codex C4): неза
 python3 -I recheck/recheck_33_40.py                  # 59б (Copilot P1): независимая сверка разделов 33–40
 python3 -I scripts/paragraphs.py                     # 59в (Copilot P2): абзац как единица
 python3 -I scripts/stream.py                         # 60: шифры с бегущим ключом (семья «Энигмы») и одноразовый блокнот; пишет data/stream/ (--selftest — расшифровка обратно)
+python3 -I scripts/line_message.py --real              # 61: строка как сообщение (около 10 минут; --selftest — шифры раздела 60, --explore — разбор после запуска)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
