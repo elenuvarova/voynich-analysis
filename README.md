@@ -83,6 +83,12 @@ python3 -I scripts/naibbe.py                         # 55: шифр Naibbe (ши
 python3 -I scripts/pagerates_timm.py data/naibbe/nathist_lines.txt   # 55: двойной лист и семьи у шифротекста Naibbe
 python3 -I scripts/timm_rules.py                     # 56: генератор Тимма + таблица стыков + формы края строки; пишет data/gibberish/timm_rules_s*.txt
 python3 -I scripts/pagerates_timm.py data/gibberish/timm_rules_s{19,55,7}.txt   # 56: двойной лист у генератора с правилами
+./scripts/fetch_timm_full.sh && python3 -I scripts/timm_full.py --sweep; python3 -I scripts/timm_full.py --eval C19_stat_err10   # 57а (A7): генератор Тимма, 30 настроек и полная таблица стыков (нужна Java)
+python3 -I scripts/naibbe_context.py                 # 57б (A8): шифр Naibbe с выбором слова по предыдущему
+python3 -I recheck/recheck_49_56.py                  # 57д (Codex C2): независимая сверка разделов 49–56
+python3 -I scripts/junction_table.py                 # 57е (Codex C1): полная таблица стыка и что остаётся без выбора начал
+python3 -I scripts/order_junction.py --full          # 58а (A9): стык через порядок слов без изменения словаря (около 25 минут, нужна Java)
+./scripts/fetch_catmus.sh && python3 -I scripts/line_forms_catmus.py --real   # 58б (A10): края строки в 84 рукописях CATMuS Medieval
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
