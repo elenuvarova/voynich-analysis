@@ -96,6 +96,7 @@ python3 -I scripts/paragraphs.py                     # 59в (Copilot P2): абз
 python3 -I scripts/stream.py                         # 60: шифры с бегущим ключом (семья «Энигмы») и одноразовый блокнот; пишет data/stream/ (--selftest — расшифровка обратно)
 python3 -I scripts/line_message.py --real              # 61: строка как сообщение (около 10 минут; --selftest — шифры раздела 60, --explore — разбор после запуска)
 python3 -I scripts/cribs.py --real                     # 62: вероятные слова на страницах зодиака (около 3 минут; --selftest — известный ответ)
+python3 -I scripts/bans.py --real                      # 63: единый счёт в децибанах на слово (около 30 секунд; --selftest — нормировка и известный ответ)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
