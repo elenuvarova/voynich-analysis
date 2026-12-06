@@ -24,7 +24,7 @@ The weights come from the unified score of section 63: how much each property im
 
 1. **The junction between words**: 51 % of the weight (+0.60 dB). A word's ending sets the start of the next word (`-y` → `qo-`, `-o` → gallows). 80 % of the link sits in 15 end → start pairs (57e, 64). The link breaks at the end of a line, as in verse (44–45, 64).
 2. **The page's vocabulary**: 21 % (+0.25). The frequency of families of similar words swings from page to page more than in prose (28, 30b).
-3. **The bifolium**: 14 % (+0.16; +0.12 beyond the control). The two halves of one sheet of parchment share vocabulary, the present opening does not (32g, 33–36). Plant drawings do not explain it (34–35).
+3. **The bifolium**: 14 % (+0.16; +0.12 beyond the control). The two halves of one sheet of parchment share vocabulary, the present opening does not (32g, 33–36); Layfield and Davis (2026) and Dominik (2026) showed this before us. Pairs on the same side of the sheet are linked no more strongly than pairs on different sides (33). The link holds within one hand and one language, and plant drawings do not explain it (34–35).
 4. **Line edges**: 8 % (+0.10). Both edges are marked: the start by `y-`/`d-` and an extra sign before `ch`/`sh`, the end by `-m`. None of 118 manuscripts of the period (German, Latin, Italian, French) marks both edges (46, 49, 53, 58b).
 5. **Editing a recent word**: 5 % (+0.06). Neighbours that differ in one sign are more frequent than in languages, mostly in language A (28–29).
 
@@ -34,24 +34,36 @@ Beyond these five, almost nothing is left between words: +0.11 dB per word, 8–
 
 The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). What is exceptional is its shape. In the manuscript the link is concentrated in 15 pairs; in every language tested it is spread over 29–91 pairs. A sound rule of a language touches many pairs; the manuscript has a short table.
 
-## What seems new here
+## What is confirmed, what is added, where we disagree
 
-The lists of earlier work are in history.md. They come with a caveat: the forums were not read in full, so "nobody has done this" cannot be claimed. We found no work that tested the following:
-- a vocabulary link across the bifolium, the same on both sides of the opened sheet, within one hand and one language, not explained by the drawings (33–36);
-- that the frequency of whole word families changes, not the spelling within a family, unlike German scribes of 1400–1450 (36, 39);
-- the line-start and line-end forms as forms of the edge only, and the marking of both edges, found in none of 118 manuscripts of the period (46, 49, 53, 58b);
-- rhyme at line ends: there is none (50);
-- a unified score of all properties in decibans, with weights (63);
-- a comparison of the junction with languages where it is written: as strong as theirs, but not with as many pairs (64);
-- what remains beyond all named properties (65), and a philosophical language tested on the same measures (66).
+Earlier work was searched twice, most recently on 6 December 2026 (section 67, reports G9 and A11; the lists are in history.md). Only sources whose quotes were checked against the text itself are named below. Replies on the voynich.ninja forum are hidden from unregistered readers, and the full texts in *Cryptologia* and the Zenodo archives were not read, so "nobody has done this" cannot be claimed.
 
-The table of combinations across a space has been known since 2019 (Smith and Ponzi), and the junction breaking at the line since 2026 (Zhang and Sheng); here both are repeated and extended (57c).
+**Confirms published work:**
+- the bifolium is linked more strongly than the opening: Layfield and Davis (*Digital Medievalist* 19, 2026, LSA), Dominik (Zenodo, 2026: the partner page comes first in 33 of 54 queries);
+- both line edges have their own forms in the manuscript itself: Currier (1976), Timm (2014), `tavie` (voynich.ninja, 2024: for all three scribes `y`, `d`, `s` at the line start, `-m` at the line end);
+- the junction is strong, and its main pair is `y` → `q`: Smith and Ponzi (2019), Parisel (2026: 0.181 bits in A, 0.165 in B), Rozanova and Temerev (2026: nearly half of the junction is the single pair `y` → `q`);
+- the junction breaks at the end of a line: Zhang and Sheng (2026);
+- all models can be measured on one scale, the prediction of held-out pages in bits per word (Schwartz, 2026).
+
+**Found in no earlier work:**
+- the bifolium link within one hand and one language, not explained by the drawings (34–35);
+- the frequency of word families changes, not the spelling within a family, unlike German scribes of 1400–1450 (36, 39);
+- both edges at once are marked in none of 118 manuscripts of the period, 34 of them German (48–49, 53, 58b); the edges taken one at a time were also compared with 50 CATMuS books on artwaste.land (2026);
+- there is no rhyme at line ends (50);
+- a ladder of the five properties with weights, and the +0.11 dB left above it (63, 65);
+- the number of pairs carrying the junction compared with Sanskrit, Welsh and Irish (15 against 29–91), and the junction breaking in four verse traditions but not in prose (64);
+- a philosophical language on the same measures (66).
+
+**Disagreements:**
+- `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side. We did not test this: we compared only pairs on the same side with pairs on different sides (33).
+- Schwartz (2026): the words at line edges are distinct words, not ordinary words with a sign added; we read the initial `y`-/`d`- as an addition (46).
+- A report on academia.edu (p = 0.60 against a bifolium link) is known only from a search snippet; it was not opened.
 
 ## Open questions
 
 - What mechanism gives a junction of 15 pairs together with a rich vocabulary? No generator, cipher or language has yet given both (57a, 58a, 64).
 - Why are both edges of the line marked? No verse, prose or list of the period works this way (49, 53, 58b).
-- What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)?
+- What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)? And is the inner side of the sheet linked more strongly than the outer side (33, 67)?
 - What does the predictor of section 65 know about the first word of a line and the first line of a paragraph that the unified score does not?
 
 ## How to reproduce

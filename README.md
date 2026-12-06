@@ -8,6 +8,7 @@
 - [docs/history.md](docs/history.md) — датировка рукописи и прежние попытки расшифровки, с источниками
 - [docs/outsource/forum-post.en.md](docs/outsource/forum-post.en.md) — черновик сообщения для voynich.ninja (не опубликован)
 - [docs/outsource/](docs/outsource/) — промпты для Antigravity, Genspark, Codex и GitHub Copilot, их отчёты и ответы (проверка — в разделе 25 findings.md)
+- [docs/outsource/g9-prior-work-report.md](docs/outsource/g9-prior-work-report.md), [docs/outsource/prior-work-2026-report.md](docs/outsource/prior-work-2026-report.md) — пятый заход: кто сделал то же до нас (G9, A11; сверка — в разделе 67 findings.md)
 - [docs/session-2026-12-01.md](docs/session-2026-12-01.md) — полная расшифровка сессии, в которой всё это делалось (`scripts/export_session.py`)
 
 ## Как воспроизвести
