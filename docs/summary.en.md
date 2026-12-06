@@ -20,7 +20,7 @@ This page sums up 66 tests in a few pages. The full record, with the rules writt
 
 ## Five properties any explanation must produce
 
-The weights come from the unified score of section 63: how much each property improves the prediction of the next word (decibans per word, 95 % interval over pages). Together they add +1.17 dB per word.
+The weights come from the unified score of section 63: how much each property improves the prediction of the next word (decibans per word, 95 % interval over pages). Together they add +1.17 dB per word. These are the weights of our model: they hardly depend on the order of the steps, but an independent simplified model (section 68) gives the junction 66–74 % and the line edges nothing. The ranking (the junction first, the page's vocabulary second) holds in both.
 
 1. **The junction between words**: 51 % of the weight (+0.60 dB). A word's ending sets the start of the next word (`-y` → `qo-`, `-o` → gallows). 80 % of the link sits in 15 end → start pairs (57e, 64). The link breaks at the end of a line, as in verse (44–45, 64).
 2. **The page's vocabulary**: 21 % (+0.25). The frequency of families of similar words swings from page to page more than in prose (28, 30b).
@@ -36,17 +36,17 @@ The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and 
 
 ## What is confirmed, what is added, where we disagree
 
-Earlier work was searched twice, most recently on 6 December 2026 (section 67, reports G9 and A11; the lists are in history.md). Only sources whose quotes were checked against the text itself are named below. Replies on the voynich.ninja forum are hidden from unregistered readers, and the full texts in *Cryptologia* and the Zenodo archives were not read, so "nobody has done this" cannot be claimed.
+Earlier work was searched twice, most recently on 6 December 2026 (section 67, reports G9 and A11; the lists are in history.md). Only sources whose quotes were checked against the text itself are named below. On the voynich.ninja forum the replies were read in the five main threads, not in all; the full texts in *Cryptologia* and the Zenodo archives were not read, so "nobody has done this" cannot be claimed.
 
 **Confirms published work:**
-- the bifolium is linked more strongly than the opening: Layfield and Davis (*Digital Medievalist* 19, 2026, LSA), Dominik (Zenodo, 2026: the partner page comes first in 33 of 54 queries);
+- the bifolium is linked more strongly than the opening: Layfield and Davis (*Digital Medievalist* 19, 2026, LSA), Dominik (Zenodo, 2026: the partner page comes first in 33 of 54 queries); quires 13 and 20 were written sheet by sheet: `dashstofsk` (voynich.ninja, 2026);
 - both line edges have their own forms in the manuscript itself: Currier (1976), Timm (2014), `tavie` (voynich.ninja, 2024: for all three scribes `y`, `d`, `s` at the line start, `-m` at the line end);
 - the junction is strong, and its main pair is `y` → `q`: Smith and Ponzi (2019), Parisel (2026: 0.181 bits in A, 0.165 in B), Rozanova and Temerev (2026: nearly half of the junction is the single pair `y` → `q`);
 - the junction breaks at the end of a line: Zhang and Sheng (2026);
 - all models can be measured on one scale, the prediction of held-out pages in bits per word (Schwartz, 2026).
 
 **Found in no earlier work:**
-- the bifolium link within one hand and one language, not explained by the drawings (34–35);
+- the bifolium link within one hand and one language, in herbal A, not explained by the drawings (34–35); Davis writes on the forum that she found no such link in the herbal section;
 - the frequency of word families changes, not the spelling within a family, unlike German scribes of 1400–1450 (36, 39);
 - both edges at once are marked in none of 118 manuscripts of the period, 34 of them German (48–49, 53, 58b); the edges taken one at a time were also compared with 50 CATMuS books on artwaste.land (2026);
 - there is no rhyme at line ends (50);
@@ -55,8 +55,9 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - a philosophical language on the same measures (66).
 
 **Disagreements:**
-- `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side. We did not test this: we compared only pairs on the same side with pairs on different sides (33).
+- `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side (5–6 pairs per quire, no significance test; weaker in language A, by his account). We did not test this: we compared only pairs on the same side with pairs on different sides (33). But in our data the recto and verso of one leaf are linked more strongly than any pair on the same side, so "the scribe saw the pages together" does not explain everything.
 - Schwartz (2026): the words at line edges are distinct words, not ordinary words with a sign added; we read the initial `y`-/`d`- as an addition (46).
+- Davis (thread 5131, 2025): no bifolium link in the herbal section; we find one within herbal A (34), though with a different measure.
 - A report on academia.edu (p = 0.60 against a bifolium link) is known only from a search snippet; it was not opened.
 
 ## Open questions
