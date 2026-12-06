@@ -462,8 +462,9 @@ def main():
               "(findings: 29 at 80%)")
     else:
         print("  Dante unavailable")
-    if not (ROOT / "data/sandhi").exists():
-        print("  Sanskrit with sandhi unavailable: data/sandhi/ is absent; findings value 52 not independently checked")
+    sandhi_files = list((ROOT / "data/sandhi").rglob("*.conllu")) if (ROOT / "data/sandhi").exists() else []
+    if not sandhi_files:
+        print("  Sanskrit with sandhi unavailable: no data/sandhi/**/*.conllu; findings value 52 not independently checked")
 
     # A character-chain comparison estimates what cross-word context adds over a
     # word-reset chain; it is deliberately not called the section-65 full model.
