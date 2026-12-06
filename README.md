@@ -108,6 +108,7 @@ python3 -I scripts/ceiling.py --real                   # 65: потолок пр
 ./scripts/fetch_philosophical.sh && python3 -I scripts/philosophical.py --real   # 66: философский язык по Уилкинсу на травнике Калпепера (--selftest — известный ответ)
 python3 -I scripts/bans_order.py                       # 68: лестница раздела 63 в трёх порядках ступеней (доля стыка от порядка не зависит)
 python3 -I recheck/recheck_63_65.py                    # 68: независимая сверка разделов 63–65 (Copilot P3, около минуты)
+python3 -I recheck/recheck_60_74.py                    # 79: независимая сверка разделов 60–62, 69, 71, 73–74 (Copilot P4, около минуты)
 python3 -I recheck/recheck_64_sanskrit.py              # 70: свой пересчёт 52 пар санскрита (раздел 64), около 10 секунд
 python3 -I scripts/sides_inout.py --real                # 69: внутренняя сторона листа против внешней, по языкам A и B (около 3 минут)
 python3 -I scripts/labels_otal.py                       # 71: подписи o[tk]…al у нимф и у звёзд, ZL3b и RF1b (--selftest — проверка на известном ответе)
