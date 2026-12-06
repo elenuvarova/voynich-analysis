@@ -1,4 +1,5 @@
-# Runs before the Copilot cloud agent starts (outside its firewall): downloads every corpus into data/.
+# Runs before the Copilot cloud agent starts (outside its firewall): downloads every corpus into data/,
+# including data/sandhi/ (fetch_sandhi.sh, section 64) — without it the agent has no sandhi texts.
 # fetch_data.sh needs Java (Timm's generator) and bsdtar (it uses tar --include).
 name: Copilot Setup Steps
 
@@ -36,9 +37,20 @@ jobs:
       - name: Fetch data
         if: steps.cache.outputs.cache-hit != 'true'
         run: ./scripts/fetch_data.sh
+      - name: Cache sandhi texts
+        id: cache-sandhi
+        uses: actions/cache@v4
+        with:
+          path: data/sandhi
+          key: voynich-sandhi-${{ hashFiles('scripts/fetch_sandhi.sh', 'scripts/fetch_ws.py') }}
+      - name: Fetch sandhi texts
+        if: steps.cache-sandhi.outputs.cache-hit != 'true'
+        run: ./scripts/fetch_sandhi.sh
       - name: Show what is there
         if: always()
         run: |
           du -sh data/* || true
           python3 -I -c "import json; print('pages', len(json.load(open('data/pages.json'))))"
           ls data/ref_de/ex data/gibberish | head -40
+          echo "data/sandhi/dcs: $(ls data/sandhi/dcs | wc -l) files"
+          ls -l data/sandhi data/sandhi/wlc
