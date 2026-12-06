@@ -2,8 +2,11 @@
 
 Статистическая проверка гипотез о манускрипте Войнича (Йель, Beinecke MS 408): на что текст похож и на что точно не похож. Это не расшифровка, а последовательная проверка гипотез на реальных данных.
 
+- [docs/summary.md](docs/summary.md) / [docs/summary.en.md](docs/summary.en.md) — короткий итог на 2–3 страницы (по-русски и по-английски)
+- [docs/expectations.md](docs/expectations.md) — все ожидания, записанные до запуска, и как они сбылись
 - [docs/findings.md](docs/findings.md) — все проверки, таблицы и выводы
 - [docs/history.md](docs/history.md) — датировка рукописи и прежние попытки расшифровки, с источниками
+- [docs/outsource/forum-post.en.md](docs/outsource/forum-post.en.md) — черновик сообщения для voynich.ninja (не опубликован)
 - [docs/outsource/](docs/outsource/) — промпты для Antigravity, Genspark, Codex и GitHub Copilot, их отчёты и ответы (проверка — в разделе 25 findings.md)
 - [docs/session-2026-12-01.md](docs/session-2026-12-01.md) — полная расшифровка сессии, в которой всё это делалось (`scripts/export_session.py`)
 
