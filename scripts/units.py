@@ -27,6 +27,8 @@ def chapters(path, glue_apostrophe=False):
     for ch in re.split(r'\n==[^=\n]+==\n', t)[1:]:
         for l in ch.split('\n'):
             if l.lstrip().startswith('<'): continue
+            # Wikisource interlanguage links ('fr:La Divine Comédie…', 443 lines in Dante, 1 in Dalimil): section 72
+            if re.match(r'[a-z]{2,3}:', l): continue
             # Wikisource boilerplate: scan page markers '[p. 12 modifica]', source notes, navigation
             l = re.sub(r'\[p\.[^\]]*\]', ' ', l)
             if re.search(r'fonte del testo|Citazioni di questo|Decameron|Indice', l): continue
