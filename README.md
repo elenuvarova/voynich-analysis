@@ -106,6 +106,7 @@ python3 -I scripts/ceiling.py --real                   # 65: потолок пр
 ./scripts/fetch_philosophical.sh && python3 -I scripts/philosophical.py --real   # 66: философский язык по Уилкинсу на травнике Калпепера (--selftest — известный ответ)
 python3 -I scripts/bans_order.py                       # 68: лестница раздела 63 в трёх порядках ступеней (доля стыка от порядка не зависит)
 python3 -I recheck/recheck_63_65.py                    # 68: независимая сверка разделов 63–65 (Copilot P3, около минуты)
+python3 -I scripts/sides_inout.py --real                # 69: внутренняя сторона листа против внешней, по языкам A и B (около 3 минут)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich

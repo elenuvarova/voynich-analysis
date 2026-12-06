@@ -55,7 +55,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - a philosophical language on the same measures (66).
 
 **Disagreements:**
-- `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side (5–6 pairs per quire, no significance test; weaker in language A, by his account). We did not test this: we compared only pairs on the same side with pairs on different sides (33). But in our data the recto and verso of one leaf are linked more strongly than any pair on the same side, so "the scribe saw the pages together" does not explain everything.
+- `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side (5–6 pairs per quire, no significance test; weaker in language A, by his account). Our test (69) points the same way: in language B +0.18 [−0.01…+0.28], but under the pre-registered rule it does not count: with 16 pairs an effect of this size is not detected even when planted; in language A there is no answer.
 - Schwartz (2026): the words at line edges are distinct words, not ordinary words with a sign added; we read the initial `y`-/`d`- as an addition (46).
 - Davis (thread 5131, 2025): no bifolium link in the herbal section; we find one within herbal A (34), though with a different measure.
 - A report on academia.edu (p = 0.60 against a bifolium link) is known only from a search snippet; it was not opened.
@@ -64,7 +64,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 
 - What mechanism gives a junction of 15 pairs together with a rich vocabulary? No generator, cipher or language has yet given both (57a, 58a, 64).
 - Why are both edges of the line marked? No verse, prose or list of the period works this way (49, 53, 58b).
-- What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)? And is the inner side of the sheet linked more strongly than the outer side (33, 67)?
+- What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)? And is the inner side of the sheet linked more strongly than the outer side? In language B it looks so, but there are too few pairs (69).
 - What does the predictor of section 65 know about the first word of a line and the first line of a paragraph that the unified score does not?
 
 ## How to reproduce
