@@ -99,6 +99,7 @@ python3 -I scripts/cribs.py --real                     # 62: вероятные 
 python3 -I scripts/bans.py --real                      # 63: единый счёт в децибанах на слово (около 30 секунд; --selftest — нормировка и известный ответ)
 ./scripts/fetch_sandhi.sh && python3 -I scripts/sandhi.py --real   # 64: стык у санскрита, иврита, валлийского и ирландского (--selftest — известный ответ)
 python3 -I scripts/ceiling.py --real                   # 65: потолок предсказуемости сверх лестницы раздела 63 (около 10 минут; --selftest — нормировка и известный ответ)
+./scripts/fetch_philosophical.sh && python3 -I scripts/philosophical.py --real   # 66: философский язык по Уилкинсу на травнике Калпепера (--selftest — известный ответ)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
@@ -125,6 +126,7 @@ python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/
 - Финский — Leipzig Corpora Collection
 - Турецкий связный текст: рассказы Ömer Seyfettin — tr.wikisource
 - Санскрит: «Рамаяна» из Digital Corpus of Sanskrit (O. Hellwig), [github.com/OliverHellwig/sanskrit](https://github.com/OliverHellwig/sanskrit); иврит: Тора по Westminster Leningrad Codex, [Open Scriptures Hebrew Bible](https://github.com/openscriptures/morphhb); валлийские стихи XIV в. — cy.wikisource; валлийская и ирландская проза — Leipzig Corpora Collection
+- Травник Калпепера (1653) и тезаурус Роже (1911): [Project Gutenberg](https://www.gutenberg.org/) № 49513 и № 10681
 - Немецкие рукописи 1350–1450 в дипломатической записи: Referenzkorpus Frühneuhochdeutsch (ReF 1.0.2, CC BY-SA 4.0), [Zenodo](https://doi.org/10.5281/zenodo.5704572)
 - Шифр Naibbe: шифротекст автора (Плиний, кн. 16) — Greshko 2025, [github.com/greshko/naibbe-cipher](https://github.com/greshko/naibbe-cipher) (модифицированная лицензия MIT с условием ссылки на статью: Greshko, M. A. (2025). The Naibbe cipher. *Cryptologia*, doi:10.1080/01611194.2025.2566408)
 - Бессмыслица, написанная от руки, — Gaskell & Bowern 2022, [github.com/danielgaskell/voynich](https://github.com/danielgaskell/voynich) (лицензия MIT с условием ссылки на статью); текст генератора самокопирования — Timm & Schinner, [github.com/TorstenTimm/SelfCitationTextgenerator](https://github.com/TorstenTimm/SelfCitationTextgenerator) (MIT)
