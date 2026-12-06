@@ -108,6 +108,7 @@ python3 -I scripts/bans_order.py                       # 68: лестница р
 python3 -I recheck/recheck_63_65.py                    # 68: независимая сверка разделов 63–65 (Copilot P3, около минуты)
 python3 -I recheck/recheck_64_sanskrit.py              # 70: свой пересчёт 52 пар санскрита (раздел 64), около 10 секунд
 python3 -I scripts/sides_inout.py --real                # 69: внутренняя сторона листа против внешней, по языкам A и B (около 3 минут)
+python3 -I scripts/labels_otal.py                       # 71: подписи o[tk]…al у нимф и у звёзд, ZL3b и RF1b (--selftest — проверка на известном ответе)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
