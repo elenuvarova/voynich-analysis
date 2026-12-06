@@ -115,6 +115,7 @@ python3 -I scripts/labels_otal.py                       # 71: подписи o[t
 python3 -I scripts/alphabet_pairs.py --selftest          # 73: K80 на заложенных правилах (не проходит: правило на 29 пар даёт 13), около 10 минут
 python3 -I scripts/rule_size.py --selftest; python3 -I scripts/rule_size.py --real   # 74: сколько клеток «конец → начало» задевает правило стыка, около 10 секунд
 python3 -I scripts/rule_alphabet.py --selftest; python3 -I scripts/rule_alphabet.py --real   # 75: ширина правила при алфавите краёв рукописи (23 × 22), около 1 минуты
+python3 -I scripts/rule_stability.py --selftest; python3 -I scripts/rule_stability.py --real   # 76: интервалы K по подвыборкам строк, штраф BIC ×0,5/1/2, 200 перемешиваний, объём; около 4 минут
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
