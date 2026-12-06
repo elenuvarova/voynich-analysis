@@ -474,21 +474,45 @@ def wlc_lines(vocalized):
             words = []
             for node in verse.iter():
                 if node.tag.rsplit("}", 1)[-1] == "w":
-                    text = "".join(node.itertext())
-                    if vocalized:
-                        text = "".join(
-                            c for c in U.normalize("NFD", text)
-                            if not ("\u0591" <= c <= "\u05af")
-                        )
-                    else:
-                        text = "".join(c for c in U.normalize("NFD", text)
-                                       if not U.category(c).startswith("M"))
-                    signs = graphemes(text)
+                    if node.attrib.get("type") == "x-ketiv":
+                        continue
+                    text = "".join(node.itertext()).replace("/", "")
+                    signs = hebrew_signs(text, vocalized)
                     if signs:
                         words.append(signs)
             if words:
                 result.append(words)
     return result
+
+
+def hebrew_signs(text, vocalized):
+    letters = []
+    current_letter = None
+    attached = []
+    vowels = []
+
+    def finish_letter():
+        if current_letter is not None:
+            marks = "".join(sorted(attached, key=U.combining))
+            letters.append(U.normalize("NFC", current_letter + marks))
+            letters.extend(vowels)
+
+    for char in U.normalize("NFD", text):
+        codepoint = ord(char)
+        if 0x05D0 <= codepoint <= 0x05EA:
+            finish_letter()
+            current_letter = char
+            attached = []
+            vowels = []
+        elif vocalized and (
+                0x05B0 <= codepoint <= 0x05BB or codepoint == 0x05C7):
+            if current_letter is not None:
+                vowels.append(char)
+        elif vocalized and codepoint in {0x05BC, 0x05C1, 0x05C2}:
+            if current_letter is not None:
+                attached.append(char)
+    finish_letter()
+    return tuple(letters)
 
 
 def plain_lines(path, poetry=False):
