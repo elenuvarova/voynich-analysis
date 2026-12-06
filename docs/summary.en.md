@@ -1,6 +1,6 @@
-# The Voynich manuscript: a short summary (sections 1–71)
+# The Voynich manuscript: a short summary (sections 1–73)
 
-This page sums up 71 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
+This page sums up 73 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
 ## What the manuscript is not
 
@@ -22,7 +22,7 @@ This page sums up 71 tests in a few pages. The full record, with the rules writt
 
 The weights come from the unified score of section 63: how much each property improves the prediction of the next word (decibans per word, 95 % interval over pages). Together they add +1.17 dB per word. These are the weights of our model: they hardly depend on the order of the steps, but an independent simplified model (section 68) gives the junction 66–74 % and the line edges nothing. The ranking (the junction first, the page's vocabulary second) holds in both.
 
-1. **The junction between words**: 51 % of the weight (+0.60 dB). A word's ending sets the start of the next word (`-y` → `qo-`, `-o` → gallows). 80 % of the link sits in 15 end → start pairs (57e, 64). The link breaks at the end of a line, as in verse (44–45, 64).
+1. **The junction between words**: 51 % of the weight (+0.60 dB). A word's ending sets the start of the next word (`-y` → `qo-`, `-o` → gallows). The link is concentrated in pairs with frequent endings: according to Rozanova & Temerev (2026), nearly half of it is the single pair `y` → `q`. The link breaks at the end of a line, as in verse (44–45, 64).
 2. **The page's vocabulary**: 21 % (+0.25). The frequency of families of similar words swings from page to page more than in prose (28, 30b).
 3. **The bifolium**: 14 % (+0.16; +0.12 beyond the control). The two halves of one sheet of parchment share vocabulary, the present opening does not (32g, 33–36); Layfield and Davis (2026) and Dominik (2026) showed this before us. Pairs on the same side of the sheet are linked no more strongly than pairs on different sides (33). The link holds within one hand and one language, and plant drawings do not explain it (34–35).
 4. **Line edges**: 8 % (+0.10). Both edges are marked: the start by `y-`/`d-` and an extra sign before `ch`/`sh`, the end by `-m`. None of 118 manuscripts of the period (German, Latin, Italian, French) marks both edges (46, 49, 53, 58b).
@@ -30,9 +30,11 @@ The weights come from the unified score of section 63: how much each property im
 
 Beyond these five, almost nothing is left between words: +0.11 dB per word, 8–11 times less than in Latin, Italian and German (65).
 
-## The junction: what is special about it
+## The junction: what we know about it
 
-The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). What is exceptional is its shape. In the manuscript the link is concentrated in 15 pairs; in every language tested it is spread over 29–91 pairs. Pairs are counted over the full grid of last sign × first sign; the 52 Sanskrit pairs were recomputed by independent code, and counting only pairs that occur gives 45 — the gap holds under both definitions (70). A sound rule of a language touches many pairs; the manuscript has a short table.
+The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). As in the manuscript, in all four verse traditions tested (Sanskrit, the pointed Torah, Welsh verse, Dante) the junction breaks at the end of the verse line, and in prose cut into arbitrary lines it does not (64).
+
+This section used to say that the manuscript's junction differs in shape: 80 % of the link sits in 15 end → start pairs, against 29–91 in the languages, so the manuscript has a short table where a language's sound rule touches many pairs. **That did not hold up** (73). The number 15 is correct (two independent recomputations repeated it, 68 and 70), but the measure does not count the pairs of a rule: it shows a planted 29-pair rule as 13, and a text with no junction at all as 46. It mixes the strength of the junction, the frequencies of word endings and the width of the rule. How the manuscript's junction differs in structure from the written junction of languages is not yet known.
 
 ## What is confirmed, what is added, where we disagree
 
@@ -51,7 +53,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - both edges at once are marked in none of 118 manuscripts of the period, 34 of them German (48–49, 53, 58b); the edges taken one at a time were also compared with 50 CATMuS books on artwaste.land (2026);
 - there is no rhyme at line ends (50);
 - a ladder of the five properties with weights, and the +0.11 dB left above it (63, 65);
-- the number of pairs carrying the junction compared with Sanskrit, Welsh and Irish (15 against 29–91), and the junction breaking in four verse traditions but not in prose (64);
+- the junction breaking in four verse traditions but not in prose cut into lines (64); the comparison of the number of junction pairs with languages used to be on this list, but the measure failed a known-answer test (73);
 - a philosophical language on the same measures (66).
 
 **Disagreements:**
@@ -63,7 +65,8 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 
 ## Open questions
 
-- What mechanism gives a junction of 15 pairs together with a rich vocabulary? No generator, cipher or language has yet given both (57a, 58a, 64).
+- What mechanism gives the manuscript's junction together with a rich vocabulary? No generator, cipher or language has yet given both (57a, 58a, 64).
+- How many end → start pairs does the junction rule of the manuscript, and of a language, actually touch? This needs a measure that recovers the size of planted rules (73).
 - Why are both edges of the line marked? No verse, prose or list of the period works this way (49, 53, 58b).
 - What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)? And is the inner side of the sheet linked more strongly than the outer side? In language B it looks so, but there are too few pairs (69).
 - What does the predictor of section 65 know about the first word of a line and the first line of a paragraph that the unified score does not?
