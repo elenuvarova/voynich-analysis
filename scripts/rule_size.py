@@ -75,12 +75,12 @@ def weights(c, q, starts, sp, iters):
     return w
 
 
-def rule_size(el, kmax=400):
-    """-> (K, cells in the order chosen)."""
-    q, starts = null_q(el)
+def rule_size(el, kmax=400, pen=1.0, nsh=NSHUF, null=None):
+    """-> (K, cells in the order chosen). pen scales the BIC stop (section 76); null = a precomputed null_q(el)."""
+    q, starts = null if null is not None else null_q(el, nsh)
     c = table(el)
     N = sum(sum(v.values()) for v in c.values())
-    stop = .5 * math.log(N)
+    stop = pen * .5 * math.log(N)
     sp = defaultdict(set)
     w = weights(c, q, starts, sp, 15)
     order = []
