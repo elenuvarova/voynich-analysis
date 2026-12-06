@@ -1,5 +1,7 @@
 # Voynich analysis
 
+**In English.** Statistical tests of hypotheses about the Voynich manuscript (Yale, Beinecke MS 408): what the text resembles and what it certainly does not. This is not a decipherment. Each measure is first checked on a text with a planted, known answer, and the expected outcome is written down before the real run. The working record is in Russian; a short English summary is in [docs/summary.en.md](docs/summary.en.md). Code is MIT, texts are CC BY 4.0 (see [LICENSE](LICENSE)); how to cite: [CITATION.cff](CITATION.cff).
+
 Статистическая проверка гипотез о манускрипте Войнича (Йель, Beinecke MS 408): на что текст похож и на что точно не похож. Это не расшифровка, а последовательная проверка гипотез на реальных данных.
 
 - [docs/summary.md](docs/summary.md) / [docs/summary.en.md](docs/summary.en.md) — короткий итог на 2–3 страницы (по-русски и по-английски)

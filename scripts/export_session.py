@@ -1,14 +1,32 @@
 """Render a Claude Code session (.jsonl) as a readable Markdown transcript.
 Keeps: user messages (incl. ones sent mid-turn), assistant replies, tool calls with short outputs.
 Drops: system reminders, thinking, background-task notifications, bookkeeping records.
-usage: export_session.py session.jsonl out.md"""
-import getpass, json, re, sys
+usage: export_session.py session.jsonl out.md
+       export_session.py --remask out.md   (apply mask() to an already exported transcript, in place)
+Private words to hide (other projects, hosts) go one per line in ~/.config/export_session_mask.txt,
+outside the repository, so this script names none of them."""
+import getpass, json, os, re, sys
 
-src, out = sys.argv[1], sys.argv[2]
 SCRATCH = re.compile(r'/private/tmp/claude-\d+/[^\s"\']*?/scratchpad')
-EMAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+')
+EMAIL = re.compile(r'[\w.+-]+@[\w-]+(\.[\w-]+)*\.[A-Za-z]{2,}\b')  # not python@3.15
 USER = getpass.getuser()
 MAX_LINES = 40
+MASK_FILE = os.path.expanduser('~/.config/export_session_mask.txt')
+PRIVATE = [w.strip() for w in open(MASK_FILE, encoding='utf-8')] if os.path.exists(MASK_FILE) else []
+PRIVATE = [w for w in PRIVATE if w]
+
+
+def mask(t):
+    """Masks that also apply to an exported transcript (--remask)."""
+    t = re.sub(r'(~|/Users/[^/\s"\']+)/\.claude/projects/[^/\s"\']+', r'~/.claude/projects/<dir>', t)  # session dir names carry project names
+    t = re.sub(r'\b\d{1,3}(\.\d{1,3}){3}\b', '<ip>', t)                   # IPv4 addresses
+    t = re.sub(r'\b\d{1,3}(\\\.\d{1,3})+', '<ip>', t)                      # escaped address fragments in grep patterns
+    t = re.sub(r'/private/tmp/claude-\d+\S*', '<tmp>', t)                     # temp paths encode the home folder
+    t = re.sub(r'(?m)^(\d+:)?(attachment|queue-operation|USER STR:) [{<].*$',
+               '… (служебная запись сессии опущена)', t)                         # raw session bookkeeping
+    for w in PRIVATE:
+        t = re.sub(re.escape(w), '<masked>', t, flags=re.I)
+    return t
 
 
 def scrub(t):
@@ -21,7 +39,14 @@ def scrub(t):
     t = re.sub(r'/private/tmp/claude-\d+/\S+?/tasks/', '<tasks>/', t)
     t = EMAIL.sub(lambda m: m.group(0) if m.group(0).endswith(('.py', '.md', '.txt')) else '<email>', t)
     t = '\n'.join(l for l in t.split('\n') if 'Token:' not in l)
-    return t.strip()
+    return mask(t).strip()
+
+
+if sys.argv[1] == '--remask':
+    f = sys.argv[2]; old = open(f, encoding='utf-8').read(); new = mask(old)
+    open(f, 'w', encoding='utf-8').write(new)
+    print(f, sum(a != b for a, b in zip(old.split('\n'), new.split('\n'))), 'lines masked'); sys.exit()
+src, out = sys.argv[1], sys.argv[2]
 
 
 def clip(t):
