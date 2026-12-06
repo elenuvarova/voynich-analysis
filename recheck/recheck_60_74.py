@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 import hashlib
-import itertools
+import json
 import math
 import random
 import re
@@ -36,12 +36,15 @@ def letters(text, keep_marks=False):
 
 def manuscript_pages(filename="pages.json"):
     pages = []
-    for row in __import__("json").loads((ROOT / "data" / filename).read_text(encoding="utf-8")):
+    for row in json.loads((ROOT / "data" / filename).read_text(encoding="utf-8")):
         lines = []
         for line in row["lines"]:
             if not line["loc"].startswith("P"):
                 continue
-            words = [w for w in line["words"] if re.fullmatch(r"[a-z]+", w)]
+            words = [
+                cleaned for w in line["words"]
+                if re.fullmatch(r"[a-z]+", cleaned := w.replace("'", ""))
+            ]
             if words:
                 lines.append(words)
         pages.append({"id": row["page"], "meta": row["meta"], "lines": lines})
@@ -70,12 +73,13 @@ class LatinHTML(HTMLParser):
 def latin_words():
     parser = LatinHTML()
     parser.feed((ROOT / "data/ref/latin.html").read_text(encoding="utf-8"))
-    text = letters(" ".join(parser.parts))
-    return re.findall(r"[a-z]+", text)
+    text = U.normalize("NFD", " ".join(parser.parts).lower().replace("j", "i"))
+    return [word for raw in re.findall(r"[^\W\d_]+", text, flags=re.UNICODE)
+            if (word := letters(raw))]
 
 
 def h2(words):
-    seq = "".join(words)
+    seq = " ".join(words)
     pairs = Counter(zip(seq, seq[1:]))
     n = len(seq) - 1
     left = Counter(seq[:-1])
@@ -144,7 +148,7 @@ def aligned_r(lines, rng, shuffles=SHUFFLES):
             if hi > lo:
                 pairs.append((a, b, lo, hi))
     if not pairs:
-        return 0.0, 0.0
+        return 0.0, 0.0, 0.0, 0.0
 
     def rate(samples):
         same = total = 0
@@ -154,9 +158,9 @@ def aligned_r(lines, rng, shuffles=SHUFFLES):
                 continue
             same += sum(a[k] == b[k] for k in range(lo, lo + width))
             total += width
-        return same / total if total else 0.0
+        return same, total
 
-    observed = rate(pairs)
+    observed, denominator = rate(pairs)
     null = []
     for _ in range(shuffles):
         shuffled_lines = []
@@ -175,9 +179,8 @@ def aligned_r(lines, rng, shuffles=SHUFFLES):
                 hi = min(len(a) - len(line[-1]), len(b) - len(shuffled_lines[j][-1]))
                 if hi > lo:
                     shuffled_pairs.append((a, b, lo, hi))
-        null.append(rate(shuffled_pairs))
-    baseline = statistics.mean(null)
-    return observed / baseline if baseline else 0.0, observed
+        null.append(rate(shuffled_pairs)[0])
+    return observed, denominator, statistics.mean(null), denominator
 
 
 def section61(pages):
@@ -185,9 +188,11 @@ def section61(pages):
     rng = random.Random(SEED + 1)
     results = []
     for lines in line_groups:
-        r, obs = aligned_r(lines, rng)
-        results.append((r, obs))
-    return statistics.mean(r for r, _ in results), statistics.mean(obs for _, obs in results)
+        results.append(aligned_r(lines, rng))
+    observed = sum(row[0] for row in results)
+    denominator = sum(row[1] for row in results)
+    null = sum(row[2] for row in results)
+    return observed / null if null else 0.0, observed / denominator if denominator else 0.0
 
 
 def label_data(path, zodiac_only=False):
@@ -207,10 +212,12 @@ def label_data(path, zodiac_only=False):
         body = re.sub(r"<[^>]*>", "", body)
         body = re.sub(r"\{[^}]*\}|@\d+;", "", body)
         body = re.sub(r"\[([^:\]]+):[^\]]+\]", r"\1", body)
-        words = [letters(w) for w in re.split(r"[.,\s]+", body) if w]
-        words = [w for w in words if w and "?" not in w and "*" not in w
-                 and not re.search(r"[?*]", w)]
-        signatures.append((page, kind, words))
+        words = [
+            letters(w) for w in re.split(r"[.,\s]+", body)
+            if w and "?" not in w and "*" not in w and letters(w)
+        ]
+        if words:
+            signatures.append((page, kind, words))
     return signatures
 
 
@@ -239,16 +246,31 @@ def section62(path):
     pages = defaultdict(list)
     for page, _kind, ws in signatures:
         pages[page].extend(ws)
-    own = {}
-    name_patterns = {
-        group: Counter(pattern(name) for name in names)
-        for group, names in LATIN_NAMES.items()
-    }
-    for group, candidates in name_patterns.items():
-        own[group] = sum(
-            sum(min(n, candidates[p]) for p, n in Counter(map(pattern, ws)).items())
-            for ws in pages.values()
-        )
+    page_ids = sorted(pages, key=lambda p: (
+        int(re.search(r"f(\d+)", p).group(1)), p
+    ))
+
+    def max_cyclic_matches(names):
+        pats = [pattern(name) for name in names]
+        page_patterns = [{pattern(word) for word in pages[page]} for page in page_ids]
+
+        def score(order):
+            variants = (order, list(reversed(order)))
+            return max(sum(variant[(i + offset) % len(variant)] in page_patterns[i]
+                           for i in range(len(page_ids)))
+                       for variant in variants for offset in range(len(variant)))
+
+        observed = score(pats)
+        rng = random.Random(SEED + 62)
+        null = []
+        for _ in range(10000):
+            shuffled = pats[:]
+            rng.shuffle(shuffled)
+            null.append(score(shuffled))
+        pvalue = (1 + sum(value >= observed for value in null)) / (len(null) + 1)
+        return observed, statistics.mean(null), pvalue
+
+    own = {group: max_cyclic_matches(names) for group, names in LATIN_NAMES.items()}
     return len(signatures), repeated, own
 
 
@@ -280,6 +302,7 @@ def section71(path):
 def section69(pages):
     """Alternative frequency-residual score for matched inner/outer sides."""
     data = defaultdict(list)
+    language_pool = defaultdict(Counter)
     for page in pages:
         folio = re.match(r"f(\d+)([rv])", page["id"])
         if not folio:
@@ -288,7 +311,15 @@ def section69(pages):
         key = (page["meta"].get("Q"), page["meta"].get("B"))
         language = page["meta"].get("L")
         words = Counter(w for line in page["lines"] for w in line)
+        if language in {"A", "B"}:
+            language_pool[language].update(words)
         data[(key, language)].append((folio_id, side, words, sum(words.values())))
+    language_base = {}
+    for language, counts in language_pool.items():
+        total = sum(counts.values())
+        language_base[language] = {
+            w: counts[w] / total for w, _ in counts.most_common(31)
+        }
 
     scores = {"A": {"inner": [], "outer": []}, "B": {"inner": [], "outer": []}}
     for (key, language), leaves in data.items():
@@ -302,14 +333,10 @@ def section69(pages):
         first, second = folios
         if any((f, s) not in lookup for f in folios for s in "rv"):
             continue
-        pool = Counter()
-        for counts, _ in lookup.values():
-            pool.update(counts)
-        vocab = [w for w, _ in pool.most_common(31)]
+        vocab = list(language_base.get(language, {}))
         if len(vocab) < 10:
             continue
-        total_all = sum(pool.values())
-        base = {w: pool[w] / total_all for w in vocab}
+        base = language_base[language]
 
         def pair_score(a, b):
             ca, na = lookup[a]
@@ -319,8 +346,11 @@ def section69(pages):
                 p = base[w]
                 if p <= 0 or p >= 1:
                     continue
-                x, y = ca[w] / max(na, 1), cb[w] / max(nb, 1)
-                vals.append((x - p) * (y - p) / (p * (1 - p)))
+                expected_a, expected_b = na * p, nb * p
+                vals.append(
+                    (ca[w] - expected_a) * (cb[w] - expected_b) /
+                    math.sqrt(max(expected_a * expected_b, 1e-12))
+                )
             return statistics.median(vals) if vals else 0.0
 
         scores[language]["outer"].append(pair_score((first, "r"), (second, "v")))
@@ -445,10 +475,15 @@ def wlc_lines(vocalized):
             for node in verse.iter():
                 if node.tag.rsplit("}", 1)[-1] == "w":
                     text = "".join(node.itertext())
-                    signs = graphemes(text) if vocalized else graphemes(
-                        "".join(c for c in U.normalize("NFD", text)
-                                if not U.category(c).startswith("M"))
-                    )
+                    if vocalized:
+                        text = "".join(
+                            c for c in U.normalize("NFD", text)
+                            if not ("\u0591" <= c <= "\u05af")
+                        )
+                    else:
+                        text = "".join(c for c in U.normalize("NFD", text)
+                                       if not U.category(c).startswith("M"))
+                    signs = graphemes(text)
                     if signs:
                         words.append(signs)
             if words:
@@ -461,6 +496,8 @@ def plain_lines(path, poetry=False):
     for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
         line = raw.strip()
         if not line or line.startswith("==") or line.startswith("{{"):
+            continue
+        if re.match(r"^[a-z]{2,3}:", line):
             continue
         if not poetry and line.startswith((";", "''", "#")):
             continue
@@ -480,14 +517,17 @@ def german_lines():
             if member is None:
                 continue
             raw = member.read()
-            header = raw[:raw.find(b"<text") if b"<text" in raw else 10000].decode(
-                "utf-8", "replace"
-            )
+            decoded = raw.decode("utf-8", "replace")
+            header_match = re.search(r"<header>(.*?)</header>", decoded, re.S)
+            header = header_match.group(1) if header_match else ""
             date_match = re.search(r"^date:\s*(.+)$", header, re.M)
             date = date_match.group(1) if date_match else ""
             year = re.search(r"\b(14\d{2})\b", date)
             mid15 = "Mitte 15" in date
             if not (year and 1400 <= int(year.group(1)) <= 1450 or mid15):
+                continue
+            type_match = re.search(r"^text-type:\s*(.+)$", header, re.M)
+            if type_match and "Gedicht" in type_match.group(1):
                 continue
             try:
                 root = ET.fromstring(raw)
@@ -528,6 +568,41 @@ def german_lines():
 
 def comparison_texts():
     texts = []
+    for filename, label in (("pages.json", "ZL3b"), ("pages_rf.json", "RF1b")):
+        pages = manuscript_pages(filename)
+        for glyphs in (False, True):
+            converted = [
+                [[tuple(re.findall(
+                    r"cth|ckh|cph|cfh|ch|sh|[a-z]",
+                    word,
+                )) if glyphs else tuple(word) for word in line]
+                 for line in page["lines"]]
+                for page in pages
+            ]
+            texts.append((
+                f"рукопись {label}, {'glyphs' if glyphs else 'EVA'}",
+                [line for page in converted for line in page],
+                "pages.json; glyphs combine cth/ckh/cph/cfh/ch/sh" if glyphs
+                else "pages.json; EVA letters",
+            ))
+            if filename == "pages.json" and not glyphs:
+                target_pairs = 27997
+                shortened, pairs = [], 0
+                for page in converted:
+                    for line in page:
+                        if pairs >= target_pairs:
+                            break
+                        take = line[:target_pairs - pairs + 1]
+                        if take:
+                            shortened.append(take)
+                            pairs += max(0, len(take) - 1)
+                    if pairs >= target_pairs:
+                        break
+                texts.append((
+                    "рукопись ZL3b, EVA (объём валлийских стихов)",
+                    shortened,
+                    f"same volume as §74; {pairs} adjacent pairs",
+                ))
     sanskrit, unsandhied, skipped, nfiles = dcs_lines()
     texts.append(("Рамаяна, сандхи", sanskrit, f"{nfiles} DCS-файлов; пропущено строк {skipped}"))
     texts.append(("Рамаяна, без сандхи", unsandhied, "DCS Unsandhied annotations"))
@@ -539,7 +614,9 @@ def comparison_texts():
     welsh_verse += plain_lines(ROOT / "data/sandhi/iolo.txt", True)
     texts.append(("валлийские стихи", welsh_verse, "Dafydd + Iolo; строки файла"))
     texts.append(("Данте", plain_lines(ROOT / "data/verse/dante.txt", True), "строки стихов"))
-    texts.append(("Цезарь", [list(map(graphemes, latin_words()))], "Caesar, latin.html"))
+    caesar = list(map(graphemes, latin_words()[:NWORDS]))
+    caesar_lines = [caesar[i:i + 9] for i in range(0, len(caesar), 9)]
+    texts.append(("Цезарь", caesar_lines, "Caesar, latin.html; строки по 9 слов"))
     german = german_lines()
     texts.append(("немецкая проза", german, "ReF archive; 1400–1450 candidate texts"))
     return texts
@@ -561,12 +638,12 @@ def mi_contributions(pairs):
     } if n else {}
 
 
-def k80_and_rule(lines, shuffles=SHUFFLES, seed=SEED):
+def k80_and_rule(lines, shuffles=SHUFFLES, seed=SEED, threshold_z=5.5):
     observed_pairs = pairs_from_lines(lines)
     observed = mi_contributions(observed_pairs)
     ends = sorted({a for a, _ in observed_pairs})
     starts = sorted({b for _, b in observed_pairs})
-    null_pair_sum, null_mi = Counter(), []
+    null_pair_sum, null_counts, null_squares, null_mi = Counter(), Counter(), Counter(), []
     rng = random.Random(seed)
     for _ in range(shuffles):
         shuffled_pairs = []
@@ -578,6 +655,9 @@ def k80_and_rule(lines, shuffles=SHUFFLES, seed=SEED):
         contributions = mi_contributions(shuffled_pairs)
         null_mi.append(sum(contributions.values()))
         null_pair_sum.update(contributions)
+        shuffled_counts = Counter(shuffled_pairs)
+        null_counts.update(shuffled_counts)
+        null_squares.update({pair: count * count for pair, count in shuffled_counts.items()})
     grid_scores = []
     for end in ends:
         for start in starts:
@@ -592,42 +672,40 @@ def k80_and_rule(lines, shuffles=SHUFFLES, seed=SEED):
         if running >= 0.8 * total:
             k80 = i
             break
-    # A one-cell likelihood-ratio score against the within-line shuffle null.
-    # BIC's penalty is 0.5 ln(N) nats, one fitted parameter per cell.
+    seen_positive = sorted((v for v in observed.values() if v > 0), reverse=True)
+    seen_total = sum(seen_positive)
+    seen_running, k80_seen = 0.0, 0
+    for i, value in enumerate(seen_positive, 1):
+        seen_running += value
+        if seen_running >= 0.8 * seen_total:
+            k80_seen = i
+            break
+    # A positive cell must exceed its empirical shuffle mean by 5.5 standard
+    # deviations. Only positive cells are counted: a row-wide change in the
+    # marginal frequency of starts is represented by the shuffle null.
     obs_counts = Counter(observed_pairs)
-    null_row = Counter()
-    for (end, _start), count in null_pair_sum.items():
-        null_row[end] += count / shuffles
-    obs_row = Counter(a for a, _ in observed_pairs)
-    threshold = 0.5 * math.log(max(2, len(observed_pairs)))
     k = 0
     for end in ends:
-        n = obs_row[end]
-        if n == 0:
-            continue
         for start in starts:
-            q = null_pair_sum[(end, start)] / shuffles / max(null_row[end], 1e-12)
-            if q <= 0 or q >= 1:
-                continue
-            x = obs_counts[(end, start)]
-            rest = n - x
-            score = 0.0
-            if x:
-                score += x * math.log((x / n) / q)
-            if rest:
-                score += rest * math.log((rest / n) / (1 - q))
-            if score > threshold:
+            cell = (end, start)
+            mean = null_counts[cell] / shuffles
+            variance = max(0.0, null_squares[cell] / shuffles - mean * mean)
+            if variance:
+                z = (obs_counts[cell] - mean) / math.sqrt(variance)
+            else:
+                z = math.inf if obs_counts[cell] != mean else 0.0
+            if z >= threshold_z:
                 k += 1
     return {
         "N": len(observed_pairs), "grid": (len(ends), len(starts)),
-        "K80": k80, "K": k, "strength": sum(grid_scores),
+        "K80": k80_seen, "K80grid": k80, "K": k, "strength": sum(grid_scores),
         "positive_cells": sum(v > 0 for v in grid_scores),
     }
 
 
 def planted_lines(nwords, mapping=None, probability=0.85, seed=SEED):
     rng = random.Random(seed)
-    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    alphabet = tuple(chr(0x400 + i) for i in range(60))
     lines, words = [], []
     for _ in range(nwords):
         first, last = rng.choice(alphabet), rng.choice(alphabet)
@@ -663,10 +741,36 @@ def section73_74(texts):
     return results
 
 
+def voy_nulled_lines(pages, seed=SEED):
+    rng = random.Random(seed)
+    lines = []
+    for page in pages:
+        for line in page["lines"]:
+            words = [tuple(w) for w in line]
+            rng.shuffle(words)
+            lines.append(words)
+    return lines
+
+
+def planted_all_ends(lines, probability=0.75, seed=SEED):
+    ends = sorted({word[-1] for line in lines for word in line if word})
+    starts = sorted({word[0] for line in lines for word in line if word})
+    mapping = {end: starts[i % len(starts)] for i, end in enumerate(ends)}
+    rng = random.Random(seed)
+    planted = []
+    for line in lines:
+        words = list(line)
+        for i in range(1, len(words)):
+            if words[i - 1][-1] in mapping and rng.random() < probability:
+                words[i] = (mapping[words[i - 1][-1]],) + words[i][1:]
+        planted.append(words)
+    return planted, len(mapping)
+
+
 def selftest():
-    alph = "abcdefghijklmnopqrstuvwxyz"
-    five = dict(zip("abcde", "fghij"))
-    broad = dict(zip(alph[:29], alph[3:32]))
+    alph = tuple(chr(0x400 + i) for i in range(60))
+    five = {alph[i]: alph[i + 20] for i in range(5)}
+    broad = {alph[i]: alph[i + 30] for i in range(29)}
     cases = (
         ("5 planted", planted_lines(12000, five, 0.85, SEED + 1), 5),
         ("29 planted", planted_lines(12000, broad, 0.85, SEED + 2), 29),
@@ -676,6 +780,19 @@ def selftest():
     for name, lines, expected in cases:
         measured = k80_and_rule(lines, seed=SEED + 4)
         result.append((name, expected, measured))
+    # Frequency-matched K80 check: the source words are randomized before
+    # planting, and a separate shuffled Voynich text is the no-rule control.
+    ramayana, _plain, _skipped, _files = dcs_lines()
+    broad, n_pairs = planted_all_ends(ramayana, seed=SEED + 5)
+    wide_k80 = k80_and_rule(broad, shuffles=1, seed=SEED + 6)["K80"]
+    null_k80 = k80_and_rule(
+        voy_nulled_lines(manuscript_pages(), SEED + 7),
+        shuffles=SHUFFLES, seed=SEED + 8,
+    )
+    result.append(("K80 controls", n_pairs, {
+        "wide": wide_k80, "noise": null_k80["K80"],
+        "noise_grid": null_k80["K80grid"],
+    }))
     return result
 
 
@@ -706,7 +823,10 @@ def main():
                        ("RF1b", ROOT / "data/RF1b-e.txt")):
         n, repeat, own = section62(path)
         print(f"  {name}: labels={n}; repeated on >=3 other pages={100*repeat:.1f}%; "
-              f"Latin pattern matches signs/months={own}")
+              f"Latin page-order pattern matches signs={own['signs'][0]} "
+              f"(shuffle mean={own['signs'][1]:.2f}, p={own['signs'][2]:.3f}), "
+              f"months={own['months'][0]} (mean={own['months'][1]:.2f}, "
+              f"p={own['months'][2]:.3f})")
     print("\n§71 — strict o[tk]…al labels; one-sided Fisher exact")
     for name, path in (("ZL3b", ROOT / "data/ZL3b-n.txt"),
                        ("RF1b", ROOT / "data/RF1b-e.txt")):
@@ -722,18 +842,23 @@ def main():
             print(f"  {language}: pairs={n_inner}/{n_outer}; "
                   f"inner−outer={diff:+.3f} [{lo:+.3f},{hi:+.3f}]")
 
-    print("\n§73–74 — planted-rule calibration (positive-cell BIC proxy)")
+    print("\n§73–74 — planted-rule calibration (positive cells; shuffle z≥5.5)")
     for label, expected, measured in selftest():
-        print(f"  {label}: intended={expected}; K={measured['K']}; "
-              f"K80={measured['K80']}; grid={measured['grid']}")
-    print("\n§73–74 — real texts; K80 from full end×start grid; K from per-cell BIC")
+        if label == "K80 controls":
+            print(f"  {label}: wide rule pairs={expected}; "
+                  f"K80={measured['wide']}; no-junction shuffled manuscript="
+                  f"K80={measured['noise']} (full-grid={measured['noise_grid']})")
+        else:
+            print(f"  {label}: intended={expected}; K={measured['K']}; "
+                  f"grid={measured['grid']}")
+    print("\n§73–74 — real texts; observed K80 / full-grid excess K80 / planted-rule K")
     for name, n, note, result in section73_74(comparison_texts()):
         if result is None:
             print(f"  {name}: unavailable/too short ({n} words); {note}")
         else:
             print(f"  {name}: words={n}; pairs={result['N']}; "
                   f"grid={result['grid'][0]}×{result['grid'][1]}; "
-                  f"K80={result['K80']}; K={result['K']}; "
+                  f"K80={result['K80']}; K80-grid={result['K80grid']}; K={result['K']}; "
                   f"strength={result['strength']:.3f} bits; {note}")
 
 
