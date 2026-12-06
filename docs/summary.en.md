@@ -58,7 +58,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side (5–6 pairs per quire, no significance test; weaker in language A, by his account). Our test (69) points the same way: in language B +0.18 [−0.01…+0.28], but under the pre-registered rule it does not count: with 16 pairs an effect of this size is not detected even when planted; in language A there is no answer.
 - Schwartz (2026): the words at line edges are distinct words, not ordinary words with a sign added; we read the initial `y`-/`d`- as an addition (46).
 - Davis (thread 5131, 2025): no bifolium link in the herbal section; we find one within herbal A (34), though with a different measure.
-- A report on academia.edu (p = 0.60 against a bifolium link) is known only from a search snippet; it was not opened.
+- A report on academia.edu (Babel Intelligent, November 2026) states that the two halves of a bifolium are no more similar than other pages (p = 0.60), but this is a single line with no method described, on one transcription; it disagrees with our sections 33–34 and with Layfield & Davis, and cannot be checked (section 67b).
 
 ## Open questions
 
