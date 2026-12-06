@@ -1,6 +1,6 @@
-# The Voynich manuscript: a short summary (sections 1–66)
+# The Voynich manuscript: a short summary (sections 1–71)
 
-This page sums up 66 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
+This page sums up 71 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
 ## What the manuscript is not
 
@@ -32,7 +32,7 @@ Beyond these five, almost nothing is left between words: +0.11 dB per word, 8–
 
 ## The junction: what is special about it
 
-The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). What is exceptional is its shape. In the manuscript the link is concentrated in 15 pairs; in every language tested it is spread over 29–91 pairs. A sound rule of a language touches many pairs; the manuscript has a short table.
+The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). What is exceptional is its shape. In the manuscript the link is concentrated in 15 pairs; in every language tested it is spread over 29–91 pairs. Pairs are counted over the full grid of last sign × first sign; the 52 Sanskrit pairs were recomputed by independent code, and counting only pairs that occur gives 45 — the gap holds under both definitions (70). A sound rule of a language touches many pairs; the manuscript has a short table.
 
 ## What is confirmed, what is added, where we disagree
 
@@ -59,6 +59,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - Schwartz (2026): the words at line edges are distinct words, not ordinary words with a sign added; we read the initial `y`-/`d`- as an addition (46).
 - Davis (thread 5131, 2025): no bifolium link in the herbal section; we find one within herbal A (34), though with a different measure.
 - A report on academia.edu (Babel Intelligent, November 2026) states that the two halves of a bifolium are no more similar than other pages (p = 0.60), but this is a single line with no method described, on one transcription; it disagrees with our sections 33–34 and with Layfield & Davis, and cannot be checked (section 67b).
+- The same report: the form `o[tk]…al` in 12.7 % of zodiac nymph labels and in no star label (p = 4·10⁻⁵). Our code did not reproduce this on two transcriptions: 4.8–5.0 % against 1.3 %, p = 0.13–0.14 (71). What did hold is that the form is more common in zodiac labels than in running text (5 % against 1 %).
 
 ## Open questions
 
@@ -69,4 +70,4 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 
 ## How to reproduce
 
-All scripts use only the Python standard library. Run them as `python3 -I scripts/<name>.py --real`; the known-answer test is `--selftest`. Randomness is seeded, so two runs give identical output. Third-party texts are downloaded by `scripts/fetch_*.sh` and are not in the repository. The command list is in the [README](../README.md). The main numbers of the first parts (section 25a), of sections 33–48 (59b), 49–56 (57d) and 64–66 (`recheck/recheck_64_66.py`) were recomputed by independent code that imports nothing from `scripts/`.
+All scripts use only the Python standard library. Run them as `python3 -I scripts/<name>.py --real`; the known-answer test is `--selftest`. Randomness is seeded, so two runs give identical output. Third-party texts are downloaded by `scripts/fetch_*.sh` and are not in the repository. The command list is in the [README](../README.md). The main numbers of the first parts (section 25a), of sections 33–48 (59b), 49–56 (57d), 63–65 (`recheck/recheck_63_65.py`, section 68), 64–66 (`recheck/recheck_64_66.py`) and the 52 Sanskrit pairs (`recheck/recheck_64_sanskrit.py`, section 70) were recomputed by independent code that imports nothing from `scripts/`.
