@@ -1,6 +1,6 @@
-# The Voynich manuscript: a short summary (sections 1–73)
+# The Voynich manuscript: a short summary (sections 1–74)
 
-This page sums up 73 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
+This page sums up 74 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
 ## What the manuscript is not
 
@@ -34,7 +34,7 @@ Beyond these five, almost nothing is left between words: +0.11 dB per word, 8–
 
 The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). As in the manuscript, in all four verse traditions tested (Sanskrit, the pointed Torah, Welsh verse, Dante) the junction breaks at the end of the verse line, and in prose cut into arbitrary lines it does not (64).
 
-This section used to say that the manuscript's junction differs in shape: 80 % of the link sits in 15 end → start pairs, against 29–91 in the languages, so the manuscript has a short table where a language's sound rule touches many pairs. **That did not hold up** (73). The number 15 is correct (two independent recomputations repeated it, 68 and 70), but the measure does not count the pairs of a rule: it shows a planted 29-pair rule as 13, and a text with no junction at all as 46. It mixes the strength of the junction, the frequencies of word endings and the width of the rule. How the manuscript's junction differs in structure from the written junction of languages is not yet known.
+This section used to say that the manuscript's junction differs in shape: 80 % of the link sits in 15 end → start pairs, against 29–91 in the languages, so the manuscript has a short table where a language's sound rule touches many pairs. **That did not hold up** (73). The number 15 is correct (two independent recomputations repeated it, 68 and 70), but the measure does not count the pairs of a rule: it shows a planted 29-pair rule as 13, and a text with no junction at all as 46. It mixes the strength of the junction, the frequencies of word endings and the width of the rule. A measure that recovers the size of planted rules (74) gives a different picture. The manuscript's junction rule touches 38–44 end → start cells; the five languages that write the junction touch 58–113, and texts without such marks (Caesar, Dante, German prose, Sanskrit and the Torah without the marks) 37–55. In strength the manuscript's junction is like that of languages that write it; in width it is like ordinary word order. No text tested combines the two. By the pre-registered rule "the manuscript's rule is narrower" passed at the very edge (44 against a threshold of 45), and there is no independent recomputation yet.
 
 ## What is confirmed, what is added, where we disagree
 
@@ -53,7 +53,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - both edges at once are marked in none of 118 manuscripts of the period, 34 of them German (48–49, 53, 58b); the edges taken one at a time were also compared with 50 CATMuS books on artwaste.land (2026);
 - there is no rhyme at line ends (50);
 - a ladder of the five properties with weights, and the +0.11 dB left above it (63, 65);
-- the junction breaking in four verse traditions but not in prose cut into lines (64); the comparison of the number of junction pairs with languages used to be on this list, but the measure failed a known-answer test (73);
+- the junction breaking in four verse traditions but not in prose cut into lines (64); the width of the junction rule: 38–44 cells in the manuscript, as in texts without written junction marks, against 58–113 in languages with them (74; passed at the edge of the rule, not yet independently recomputed);
 - a philosophical language on the same measures (66).
 
 **Disagreements:**
@@ -66,7 +66,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 ## Open questions
 
 - What mechanism gives the manuscript's junction together with a rich vocabulary? No generator, cipher or language has yet given both (57a, 58a, 64).
-- How many end → start pairs does the junction rule of the manuscript, and of a language, actually touch? This needs a measure that recovers the size of planted rules (73).
+- Why is the manuscript's junction as strong as in languages that write it, but as narrow as word order without such marks (74)? What kind of system gives that combination?
 - Why are both edges of the line marked? No verse, prose or list of the period works this way (49, 53, 58b).
 - What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)? And is the inner side of the sheet linked more strongly than the outer side? In language B it looks so, but there are too few pairs (69).
 - What does the predictor of section 65 know about the first word of a line and the first line of a paragraph that the unified score does not?
