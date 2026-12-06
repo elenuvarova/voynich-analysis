@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Downloads every corpus the analysis uses into data/. Third-party texts are not committed.
 set -euo pipefail
+# Timm's generator (section 38) needs a working Java; macOS ships a stub /usr/bin/java that only prints an error,
+# and without this check the generator step was skipped silently and data/gibberish/timm_4200_s*.txt never appeared
+java -version >/dev/null 2>&1 || { echo "No working Java: install one (brew install openjdk) and put its bin/ on PATH" >&2; exit 1; }
 cd "$(dirname "$0")/.."; mkdir -p data/ref data/slav data/herbal data/redup
 UA="voynich-stats-script/1.0"
 # Voynich: Zandbergen-Landini transliteration (IVTFF, EVA), v3b 13.05.2025
@@ -78,6 +81,24 @@ mkdir -p data/gibberish/timm_run; for f in conf.properties text-generator.jar; d
 for s in 19 55 7; do d=data/gibberish/timm_run/s$s; mkdir -p $d/generate; cp data/gibberish/timm_run/text-generator.jar $d/
   sed -e 's/^text.lines_to_create=.*/text.lines_to_create=4200/' -e "s/^method.random.pseudo.seed=.*/method.random.pseudo.seed=$s/" data/gibberish/timm_run/conf.properties > $d/conf.properties
   (cd $d && java -jar text-generator.jar >/dev/null) && cp $d/generate/generated_text.txt data/gibberish/timm_4200_s$s.txt; done
+# Sections 42, 43, 54 (and 56, 63, 65 through them): the same generator with one or two settings changed.
+#   timm_sheet           text.lines_per_page=116 (the generator's "page" is a bifolium)                (42)
+#   timm_sheet_statistic lines_per_page=116, method.canFollow=statistic                                  (43)
+#   timm_sheet_voynich   lines_per_page=116, method.canFollow=voynich                                    (43, 56)
+#   timm_pos             method.sourceChooser=position                                                   (54)
+timm_variant() {  # name, sed expressions for conf.properties
+  local name=$1; shift
+  for s in 19 55 7; do d=data/gibberish/timm_run/$name-s$s; mkdir -p $d/generate; cp data/gibberish/timm_run/text-generator.jar $d/
+    sed -e 's/^text.lines_to_create=.*/text.lines_to_create=4200/' -e "s/^method.random.pseudo.seed=.*/method.random.pseudo.seed=$s/" "$@" \
+      data/gibberish/timm_run/conf.properties > $d/conf.properties
+    (cd $d && java -jar text-generator.jar >/dev/null)
+    cp $d/generate/generated_text.txt data/gibberish/${name}_4200_s$s.txt
+  done
+}
+timm_variant timm_sheet           -e 's/^text.lines_per_page=.*/text.lines_per_page=116/'
+timm_variant timm_sheet_statistic -e 's/^text.lines_per_page=.*/text.lines_per_page=116/' -e 's/^method.canFollow=.*/method.canFollow=statistic/'
+timm_variant timm_sheet_voynich   -e 's/^text.lines_per_page=.*/text.lines_per_page=116/' -e 's/^method.canFollow=.*/method.canFollow=voynich/'
+timm_variant timm_pos             -e 's/^method.sourceChooser=.*/method.sourceChooser=position/'
 # Section 55: the Naibbe cipher of Greshko 2025 (modified MIT, cite the paper); the author's own ciphertext of Pliny,
 # Natural History book 16, is used as is (the author's code is not run)
 git clone -q https://github.com/greshko/naibbe-cipher data/naibbe/repo && git -C data/naibbe/repo checkout -q 5145f526b52741a6dca14201147f687e62c7162e

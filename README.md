@@ -16,7 +16,7 @@
 ## Как воспроизвести
 
 ```bash
-./scripts/fetch_data.sh          # скачивает все корпуса в data/ (в git не попадает)
+./scripts/fetch_data.sh          # скачивает все корпуса в data/ (в git не попадает); нужна Java в PATH (brew install openjdk) для генератора Тимма
 python3 -I scripts/stats.py     data/pages.json data/ref/latin.words
 python3 -I scripts/struct.py    data/pages.json
 python3 -I scripts/slots.py     data/pages.json data/ref/latin.words
@@ -99,7 +99,7 @@ python3 -I scripts/word_order.py --calibrate; python3 -I scripts/word_order.py  
 python3 -I recheck/recheck_41_48.py                  # 59б (Codex C4): независимая сверка разделов 41, 44–48
 python3 -I recheck/recheck_33_40.py                  # 59б (Copilot P1): независимая сверка разделов 33–40
 python3 -I scripts/paragraphs.py                     # 59в (Copilot P2): абзац как единица
-python3 -I scripts/stream.py                         # 60: шифры с бегущим ключом (семья «Энигмы») и одноразовый блокнот; пишет data/stream/ (--selftest — расшифровка обратно)
+python3 -I scripts/stream.py                         # 60: шифры с бегущим ключом (семья «Энигмы») и одноразовый блокнот; пишет data/stream/ (--selftest — расшифровка обратно); запускать до разделов 61, 63 и 65: они читают data/stream/
 python3 -I scripts/line_message.py --real              # 61: строка как сообщение (около 10 минут; --selftest — шифры раздела 60, --explore — разбор после запуска)
 python3 -I scripts/cribs.py --real                     # 62: вероятные слова на страницах зодиака (около 3 минут; --selftest — известный ответ)
 python3 -I scripts/bans.py --real                      # 63: единый счёт в децибанах на слово (около 30 секунд; --selftest — нормировка и известный ответ)
