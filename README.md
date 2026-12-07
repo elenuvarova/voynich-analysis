@@ -118,6 +118,8 @@ python3 -I scripts/rule_size.py --selftest; python3 -I scripts/rule_size.py --re
 python3 -I scripts/rule_alphabet.py --selftest; python3 -I scripts/rule_alphabet.py --real   # 75: ширина правила при алфавите краёв рукописи (23 × 22), около 1 минуты
 python3 -I scripts/rule_stability.py --selftest; python3 -I scripts/rule_stability.py --real   # 76: интервалы K по подвыборкам строк, штраф BIC ×0,5/1/2, 200 перемешиваний, объём; около 4 минут
 python3 -I scripts/rule_variants.py --check; python3 -I scripts/rule_variants.py --real   # 78: мера K на правилах с новыми вариантами знаков (вид A13) и на генераторе Airapetian, около 30 секунд
+python3 -I scripts/rule_size_calib.py                  # 80: калибровка меры раздела 74 на независимых заложенных правилах (Codex C5, около 7 минут)
+python3 -I scripts/alternation.py                     # 81: чередование qo- и ch-/sh-, утверждение Gemo Zero (Codex C6, около 9 минут)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
