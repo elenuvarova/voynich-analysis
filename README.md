@@ -123,6 +123,8 @@ python3 -I scripts/alternation.py                     # 81: чередовани
 python3 -I scripts/rule_size2.py --selftest             # 82: мера ширины правила с обратным исключением и заменой строк и столбцов (кандидат 3; --candidate1/--candidate2 — 82а/82б), около 2 минут; --real по правилу остановки не запускался
 bash scripts/fetch_g10.sh && python3 -I scripts/corpora_g10.py --real   # 83: стык и обрыв на строке на корпусах G10 («Илиада», пали, Коран, кельтские UD; --selftest — проверка на известном ответе), около 2 минут
 python3 -I scripts/a13_residual.py                    # 85: варианты A13 на Данте без меры K против рукописи (h2, словарь, длина, края строки; --selftest), около 10 минут
+python3 -I scripts/ceiling_split.py --real            # 86: остаток раздела 65 (6A − 6W) по местам и после ступеней «стык 2 + 2», «формы края», «первая строка абзаца» (--selftest), около 9 минут
+python3 -I scripts/drawing_break.py --real            # 87: разрывы строки рисунком — стык через рисунок, формы начала и конца (ворота мощности печатаются первыми), около 5 минут
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich

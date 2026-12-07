@@ -1,6 +1,6 @@
-# The Voynich manuscript: a short summary (sections 1–83)
+# The Voynich manuscript: a short summary (sections 1–88)
 
-This page sums up 82 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
+This page sums up the tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
 ## What the manuscript is not
 
@@ -72,7 +72,10 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - Does the junction explain the alternation of `qo-` and `ch-`/`sh-` in the bathing and star sections? That needs a null that keeps the junction table and lets the word classes change places (81).
 - Why are both edges of the line marked? No verse, prose or list of the period works this way (49, 53, 58b).
 - What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)? And is the inner side of the sheet linked more strongly than the outer side? In language B it looks so, but there are too few pairs (69).
-- What does the predictor of section 65 know about the first word of a line and the first line of a paragraph that the unified score does not?
+- What does the predictor of section 65 know about the first word of a line? Half of the residual between words (+0.09 dB per word after three new ladder steps) sits on the first word of the line, and it is not the first sign, not the line-start form and not the first line of a paragraph: the first line of a paragraph shows nothing special between words under any marking, including one taken from the page layout alone (86).
+- A short scribal rule on top of verse (A13, without the K measure) gives the junction, its break at the line and the manuscript's vocabulary size, but not an h2 one bit lower, words 0.8 signs longer, or line-start forms (85). A layer that writes the word is needed beyond the junction rule.
+- What triggers the line rules? Across a drawing in the middle of a line the junction almost vanishes (19 % of its strength, near the line break at 12 %), while the edge forms appear only partly (start 44 %, end 21 % of the way to the line edge); by the pre-registered rule the junction is undecided and the forms partial (87).
+- Is the edge sign added to an ordinary word, or are edge words a lexicon of their own? A model of the exact spelling on new stems does not tell: it also calls a lexicon with the same spelling a transformation (88). The next measure is whether a form's frequency at the edge follows its stem's frequency mid-line.
 
 ## How to reproduce
 
