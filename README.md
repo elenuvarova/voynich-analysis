@@ -127,6 +127,8 @@ python3 -I scripts/ceiling_split.py --real            # 86: остаток ра�
 python3 -I scripts/drawing_break.py --real            # 87: разрывы строки рисунком — стык через рисунок, формы начала и конца (ворота мощности печатаются первыми), около 5 минут
 python3 -I scripts/edge_freq.py --real                # 88б: связь частот форм края и их основ в середине строки (ворота и калибровка печатаются первыми), около 6 минут на загруженной машине
 python3 -I scripts/pharma_pairs.py --real             # 89: подпись фрагмента фармы и страница травника с тем же растением (--pairs — таблица пар, --selftest, --gates — ворота, около 8 минут), несколько секунд
+sh scripts/fetch_parisel.sh && python3 -I scripts/parisel_sig.py --real   # 90: четыре признака Паризеля на 44 наших текстах (--list — тексты, --selftest — его таблица 1, --gates — ворота, --robust — устойчивость, около 2,5 часа), около 10 минут
+python3 -I scripts/sheet_order.py --real             # 91: порядок листов Layfield & Davis в тетрадях 13 и 20 на их стоп-словах (--selftest, --gates — ворота)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
@@ -157,5 +159,6 @@ python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/
 - Немецкие рукописи 1350–1450 в дипломатической записи: Referenzkorpus Frühneuhochdeutsch (ReF 1.0.2, CC BY-SA 4.0), [Zenodo](https://doi.org/10.5281/zenodo.5704572)
 - Шифр Naibbe: шифротекст автора (Плиний, кн. 16) — Greshko 2025, [github.com/greshko/naibbe-cipher](https://github.com/greshko/naibbe-cipher) (модифицированная лицензия MIT с условием ссылки на статью: Greshko, M. A. (2025). The Naibbe cipher. *Cryptologia*, doi:10.1080/01611194.2025.2566408)
 - Бессмыслица, написанная от руки, — Gaskell & Bowern 2022, [github.com/danielgaskell/voynich](https://github.com/danielgaskell/voynich) (лицензия MIT с условием ссылки на статью); текст генератора самокопирования — Timm & Schinner, [github.com/TorstenTimm/SelfCitationTextgenerator](https://github.com/TorstenTimm/SelfCitationTextgenerator) (MIT)
+- Признаки Паризеля: карта листов A/B, его копия RF1b-e и опубликованные числа — [github.com/labyrinthinesecurity/currier-signatures](https://github.com/labyrinthinesecurity/currier-signatures), коммит `5d50101b` (лицензии нет, поэтому его код не запускается; признаки написаны заново в `scripts/parisel_sig.py`)
 
 Сторонние тексты в репозиторий не кладутся, только скрипт загрузки.
