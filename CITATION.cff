@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use these results or this code, please cite it as below."
+title: "Voynich analysis: statistical tests of hypotheses about the Voynich manuscript (Beinecke MS 408)"
+type: software
+authors:
+  - given-names: Elena
+    family-names: Uvarova
+    alias: elenuvarova
+repository-code: "https://github.com/elenuvarova/voynich-analysis"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: >-
+  A sequence of pre-registered statistical tests on the Zandbergen–Landini
+  EVA transcription of the Voynich manuscript: what the text resembles and
+  what it certainly does not. Not a decipherment. Every measure is first
+  checked on texts with a planted, known answer; expectations are written
+  down before each run.
+keywords:
+  - Voynich manuscript
+  - quantitative linguistics
+  - cryptanalysis
+  - pre-registration

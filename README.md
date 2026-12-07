@@ -1,5 +1,7 @@
 # Voynich analysis
 
+**In English.** Statistical tests of hypotheses about the Voynich manuscript (Yale, Beinecke MS 408): what the text resembles and what it certainly does not. This is not a decipherment. Each measure is first checked on a text with a planted, known answer, and the expected outcome is written down before the real run. The working record is in Russian; a short English summary is in [docs/summary.en.md](docs/summary.en.md). Code is MIT, texts are CC BY 4.0 (see [LICENSE](LICENSE)); how to cite: [CITATION.cff](CITATION.cff).
+
 Статистическая проверка гипотез о манускрипте Войнича (Йель, Beinecke MS 408): на что текст похож и на что точно не похож. Это не расшифровка, а последовательная проверка гипотез на реальных данных.
 
 - [docs/summary.md](docs/summary.md) / [docs/summary.en.md](docs/summary.en.md) — короткий итог на 2–3 страницы (по-русски и по-английски)
@@ -14,7 +16,7 @@
 ## Как воспроизвести
 
 ```bash
-./scripts/fetch_data.sh          # скачивает все корпуса в data/ (в git не попадает)
+./scripts/fetch_data.sh          # скачивает все корпуса в data/ (в git не попадает); нужна Java в PATH (brew install openjdk) для генератора Тимма
 python3 -I scripts/stats.py     data/pages.json data/ref/latin.words
 python3 -I scripts/struct.py    data/pages.json
 python3 -I scripts/slots.py     data/pages.json data/ref/latin.words
@@ -97,7 +99,7 @@ python3 -I scripts/word_order.py --calibrate; python3 -I scripts/word_order.py  
 python3 -I recheck/recheck_41_48.py                  # 59б (Codex C4): независимая сверка разделов 41, 44–48
 python3 -I recheck/recheck_33_40.py                  # 59б (Copilot P1): независимая сверка разделов 33–40
 python3 -I scripts/paragraphs.py                     # 59в (Copilot P2): абзац как единица
-python3 -I scripts/stream.py                         # 60: шифры с бегущим ключом (семья «Энигмы») и одноразовый блокнот; пишет data/stream/ (--selftest — расшифровка обратно)
+python3 -I scripts/stream.py                         # 60: шифры с бегущим ключом (семья «Энигмы») и одноразовый блокнот; пишет data/stream/ (--selftest — расшифровка обратно); запускать до разделов 61, 63 и 65: они читают data/stream/
 python3 -I scripts/line_message.py --real              # 61: строка как сообщение (около 10 минут; --selftest — шифры раздела 60, --explore — разбор после запуска)
 python3 -I scripts/cribs.py --real                     # 62: вероятные слова на страницах зодиака (около 3 минут; --selftest — известный ответ)
 python3 -I scripts/bans.py --real                      # 63: единый счёт в децибанах на слово (около 30 секунд; --selftest — нормировка и известный ответ)
@@ -106,12 +108,16 @@ python3 -I scripts/ceiling.py --real                   # 65: потолок пр
 ./scripts/fetch_philosophical.sh && python3 -I scripts/philosophical.py --real   # 66: философский язык по Уилкинсу на травнике Калпепера (--selftest — известный ответ)
 python3 -I scripts/bans_order.py                       # 68: лестница раздела 63 в трёх порядках ступеней (доля стыка от порядка не зависит)
 python3 -I recheck/recheck_63_65.py                    # 68: независимая сверка разделов 63–65 (Copilot P3, около минуты)
+python3 -I recheck/recheck_60_74.py                    # 79: независимая сверка разделов 60–62, 69, 71, 73–74 (Copilot P4, около минуты)
 python3 -I recheck/recheck_64_sanskrit.py              # 70: свой пересчёт 52 пар санскрита (раздел 64), около 10 секунд
 python3 -I scripts/sides_inout.py --real                # 69: внутренняя сторона листа против внешней, по языкам A и B (около 3 минут)
 python3 -I scripts/labels_otal.py                       # 71: подписи o[tk]…al у нимф и у звёзд, ZL3b и RF1b (--selftest — проверка на известном ответе)
 # 72: units.chapters теперь пропускает межъязыковые ссылки Викитеки; команды units, burst, scales, simple, pagerates, abbrevcombo, flatcore, pagerates_comove --text dante --merges, junction_table, word_order выше дают числа Данте раздела 72
 python3 -I scripts/alphabet_pairs.py --selftest          # 73: K80 на заложенных правилах (не проходит: правило на 29 пар даёт 13), около 10 минут
 python3 -I scripts/rule_size.py --selftest; python3 -I scripts/rule_size.py --real   # 74: сколько клеток «конец → начало» задевает правило стыка, около 10 секунд
+python3 -I scripts/rule_alphabet.py --selftest; python3 -I scripts/rule_alphabet.py --real   # 75: ширина правила при алфавите краёв рукописи (23 × 22), около 1 минуты
+python3 -I scripts/rule_stability.py --selftest; python3 -I scripts/rule_stability.py --real   # 76: интервалы K по подвыборкам строк, штраф BIC ×0,5/1/2, 200 перемешиваний, объём; около 4 минут
+python3 -I scripts/rule_variants.py --check; python3 -I scripts/rule_variants.py --real   # 78: мера K на правилах с новыми вариантами знаков (вид A13) и на генераторе Airapetian, около 30 секунд
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
