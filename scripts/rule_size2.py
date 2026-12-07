@@ -24,8 +24,9 @@ Known answers (--selftest; gates written in findings.md, section 82, before the 
       Ramayana: for every point mean K2 <= 1.3 R and mean cells outside the rule <= max(1, 0.15 R);
   G4  Airapetian's generator in glyphs, 34 857 words, p = 0.34 and 0.42, 5 seeds: every K2 within 12-18 (the exact
       description of that rule in this model is 15 cells, section 78).
-Candidate 2 (section 82b, the default) adds a whole-row swap; --candidate1 reproduces the known-answer run of 82a.
-usage: python3 -I scripts/rule_size2.py [--selftest [--candidate1]] [--real]"""
+Candidate 2 (section 82b) adds a whole-row swap; candidate 3 (82c, the default) also a whole-column swap.
+--candidate1 and --candidate2 reproduce the known-answer runs of 82a and 82b.
+usage: python3 -I scripts/rule_size2.py [--selftest [--candidate1 | --candidate2]] [--real]"""
 import multiprocessing  # noqa: F401  (stdlib struct before scripts/ is on the path: scripts/struct.py shadows it)
 import contextlib
 import io
@@ -95,8 +96,44 @@ def swap_row(ce, n, spec, qe, w, starts, stop):
     return None
 
 
-def stepwise(el, pen=1.0, nsh=RS.NSHUF, null=None, kmax=400, swap=True):
-    """-> (K2, sorted special cells, K2+). swap=False is candidate 1 (section 82a), swap=True candidate 2 (82b)."""
+def total_ll(c, n, sp, q, w, starts):
+    return sum(row_ll(c[e], n[e], sp[e], q[e], w, starts) for e in c)
+
+
+def swap_col(c, n, sp, q, w, starts, stop, s):
+    """Candidate 3 (section 82c): describe column s the other way round, scored on the whole table with the start
+    weights refitted (a column concentrated on a few rows is carried by its weight w_s). -> (new sp, new w) or None."""
+    rows = {e for e in c if s in sp[e]}
+    keep = {e for e in rows if c[e][s] > ordinary_expect(c[e], n[e], sp[e], s, q[e], w, starts)}
+    new = keep | {e for e in c if s not in sp[e] and c[e][s] > 0}
+    if new == rows:
+        return None
+    sp2 = defaultdict(set, {e: set(v) for e, v in sp.items()})
+    for e in c:
+        sp2[e].discard(s)
+        if e in new:
+            sp2[e].add(s)
+    w2 = RS.weights(c, q, starts, sp2, 15)
+    while True:
+        worst, wl = None, stop
+        for e in sorted(e for e in c if s in sp2[e]):
+            loss = (row_ll(c[e], n[e], sp2[e], q[e], w2, starts)
+                    - row_ll(c[e], n[e], sp2[e] - {s}, q[e], w2, starts))
+            if loss < wl:
+                worst, wl = e, loss
+        if worst is None:
+            break
+        sp2[worst].discard(s)
+        w2 = RS.weights(c, q, starts, sp2, 5)
+    k = lambda x: sum(map(len, x.values()))
+    old = total_ll(c, n, sp, q, w, starts) - stop * k(sp)
+    if total_ll(c, n, sp2, q, w2, starts) - stop * k(sp2) > old + 1e-9:
+        return sp2, w2
+    return None
+
+
+def stepwise(el, pen=1.0, nsh=RS.NSHUF, null=None, kmax=400, cand=3):
+    """-> (K2, sorted special cells, K2+). cand 1, 2, 3: sections 82a, 82b, 82c."""
     q, starts = null if null is not None else RS.null_q(el, nsh)
     c = RS.table(el)
     N = sum(sum(v.values()) for v in c.values())
@@ -135,14 +172,20 @@ def stepwise(el, pen=1.0, nsh=RS.NSHUF, null=None, kmax=400, swap=True):
             sp[worst[0]].discard(worst[1])
             w = RS.weights(c, q, starts, sp, 5)
             changed = True
-        if swap:                                                        # whole-row swap
+        if cand >= 2:                                                   # whole-row swap
             for e in sorted(c):
                 new = swap_row(c[e], n[e], sp[e], q[e], w, starts, stop)
                 if new is not None:
                     sp[e] = set(new)
                     changed = True
             w = RS.weights(c, q, starts, sp, 5)
-        key =frozenset((e, s) for e in sp for s in sp[e])
+        if cand >= 3:                                                   # whole-column swap
+            for s_ in starts:
+                r = swap_col(c, n, sp, q, w, starts, stop, s_)
+                if r is not None:
+                    sp, w = r
+                    changed = True
+        key = frozenset((e, s) for e in sp for s in sp[e])
         if not changed or key in seen:
             break
         seen.add(key)
@@ -158,32 +201,34 @@ def stepwise(el, pen=1.0, nsh=RS.NSHUF, null=None, kmax=400, swap=True):
 # ---------- known answers ----------
 
 def _k(args):
-    el, swap = args
-    return stepwise(el, swap=swap)[0]
+    el, cand = args
+    return stepwise(el, cand=cand)[0]
 
 
 def _g2(args):
-    el, kind, nn, t, p, seed, swap = args
+    el, kind, nn, t, p, seed, cand = args
     pl, R = RV.plant_variant(el, kind, nn, t, p, seed)
-    return stepwise(pl, swap=swap)[0], R
+    return stepwise(pl, cand=cand)[0], R
 
 
 def _g3(args):
-    el, truth, swap = args
-    k, cells, _ = stepwise(el, swap=swap)
+    el, truth, cand = args
+    k, cells, _ = stepwise(el, cand=cand)
     return k, len(set(cells) & truth), len(set(cells) - truth)
 
 
 def _g4(args):
-    n_words, p, seed, swap = args
+    n_words, p, seed, cand = args
     lines = RV.slot_text(n_words, p, seed)
-    return stepwise(AP.edges(lines, pc.glyphs), swap=swap)[0]
+    return stepwise(AP.edges(lines, pc.glyphs), cand=cand)[0]
 
 
-def selftest(swap=True):
-    """Candidate 2 (swap) uses fresh seeds for G2 (p < 1), G3 and G4; candidate 1 reproduces section 82a."""
-    S0 = SEED + 100 * swap
-    print(f'== кандидат {1 + swap}: ' + ('пошаговый отбор с заменой строки целиком' if swap else 'пошаговый отбор'))
+def selftest(cand=3):
+    """Each candidate after the first uses fresh seeds for G2 (p < 1), G3 and G4."""
+    S0 = SEED + 100 * (cand - 1)
+    swap = cand
+    print(f'== кандидат {cand}: ' + {1: 'пошаговый отбор', 2: 'пошаговый отбор с заменой строки целиком',
+                                    3: 'пошаговый отбор с заменой строки и столбца целиком'}[cand])
     ok = True
     print('== G1: заложенные правила раздела 74')
     tests = RS.planted()
@@ -254,7 +299,7 @@ def selftest(swap=True):
     ok &= g3
 
     print('== G4: генератор Airapetian, глифы, 34 857 слов (точное описание — 15 клеток)')
-    jobs = [(34857, p, RV.SEED + 900 + 50 * swap + sd_, swap) for p in (.34, .42) for sd_ in range(5)]
+    jobs = [(34857, p, RV.SEED + 900 + 50 * (cand - 1) + sd_, swap) for p in (.34, .42) for sd_ in range(5)]
     with Pool(PROCS) as pool:
         res = pool.map(_g4, jobs)
     g4 = all(12 <= k <= 18 for k in res)
@@ -271,14 +316,14 @@ def selftest(swap=True):
 def _ks(args):
     el, seed = args
     r = ST.resample(el, 'sub', seed) if seed is not None else el
-    k, _, plus = stepwise(r)
+    k, _, plus = stepwise(r, cand=3)
     return k, plus
 
 
 def main():
     args = sys.argv[1:]
     if '--selftest' in args:
-        sys.exit(0 if selftest(swap='--candidate1' not in args) else 1)
+        sys.exit(0 if selftest(1 if '--candidate1' in args else 2 if '--candidate2' in args else 3) else 1)
     if '--real' not in args:
         print(__doc__)
         return
