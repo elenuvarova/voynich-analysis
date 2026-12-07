@@ -1,6 +1,6 @@
-# The Voynich manuscript: a short summary (sections 1–74)
+# The Voynich manuscript: a short summary (sections 1–81)
 
-This page sums up 74 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
+This page sums up 81 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
 ## What the manuscript is not
 
@@ -32,9 +32,9 @@ Beyond these five, almost nothing is left between words: +0.11 dB per word, 8–
 
 ## The junction: what we know about it
 
-The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). As in the manuscript, in all four verse traditions tested (Sanskrit, the pointed Torah, Welsh verse, Dante) the junction breaks at the end of the verse line, and in prose cut into arbitrary lines it does not (64).
+The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Independent code working from the raw files has repeated this number twice: 0.1811 (68) and 0.181 (79). Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). As in the manuscript, in all four verse traditions tested (Sanskrit, the pointed Torah, Welsh verse, Dante) the junction breaks at the end of the verse line, and in prose cut into arbitrary lines it does not (64).
 
-This section used to say that the manuscript's junction differs in shape: 80 % of the link sits in 15 end → start pairs, against 29–91 in the languages, so the manuscript has a short table where a language's sound rule touches many pairs. **That did not hold up** (73). The number 15 is correct (two independent recomputations repeated it, 68 and 70), but the measure does not count the pairs of a rule: it shows a planted 29-pair rule as 13, and a text with no junction at all as 46. It mixes the strength of the junction, the frequencies of word endings and the width of the rule. A measure that recovers the size of planted rules (74) gives a different picture. The manuscript's junction rule touches 38–44 end → start cells; the five languages that write the junction touch 58–113, and texts without such marks (Caesar, Dante, German prose, Sanskrit and the Torah without the marks) 37–55. In strength the manuscript's junction is like that of languages that write it; in width it is like ordinary word order. No text tested combines the two. By the pre-registered rule "the manuscript's rule is narrower" passed at the very edge (44 against a threshold of 45), and there is no independent recomputation yet.
+This section used to say that the manuscript's junction differs in shape: 80 % of the link sits in 15 end → start pairs, against 29–91 in the languages, so the manuscript has a short table where a language's sound rule touches many pairs. **That did not hold up** (73). The number 15 is correct (two independent recomputations repeated it, 68 and 70), but the measure does not count the pairs of a rule: it shows a planted 29-pair rule as 13, and a text with no junction at all as 46. It mixes the strength of the junction, the frequencies of word endings and the width of the rule. A second measure (74) counted special end → start cells by BIC and recovered the size of the first planted rules: 38–44 in the manuscript, 58–113 in languages that write the junction. It did not hold up either. With intervals the manuscript does not differ from Welsh verse (76). On rules that create special forms of a word's end or start it is off by a factor of 0 to 6 (78). On an independent set of planted rules it does not recover rule size, not even as a lower bound: a 100-cell rule gives K from 38 to 138 depending on its strength (80). **We could not measure how many pairs the junction rule touches**, and this summary makes no claim about its width.
 
 ## What is confirmed, what is added, where we disagree
 
@@ -45,6 +45,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - both line edges have their own forms in the manuscript itself: Currier (1976), Timm (2014), `tavie` (voynich.ninja, 2024: for all three scribes `y`, `d`, `s` at the line start, `-m` at the line end);
 - the junction is strong, and its main pair is `y` → `q`: Smith and Ponzi (2019), Parisel (2026: 0.181 bits in A, 0.165 in B), Rozanova and Temerev (2026: nearly half of the junction is the single pair `y` → `q`);
 - the junction breaks at the end of a line: Zhang and Sheng (2026);
+- in the bathing section and the star recipes words in `qo-` and in `ch-`/`sh-` alternate in runs: runs of four or more are 2.5–2.9 times more common than after shuffling, weaker in the herbal: academia.edu report 180128705 (2026; our section 81);
 - all models can be measured on one scale, the prediction of held-out pages in bits per word (Schwartz, 2026).
 
 **Found in no earlier work:**
@@ -53,24 +54,26 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - both edges at once are marked in none of 118 manuscripts of the period, 34 of them German (48–49, 53, 58b); the edges taken one at a time were also compared with 50 CATMuS books on artwaste.land (2026);
 - there is no rhyme at line ends (50);
 - a ladder of the five properties with weights, and the +0.11 dB left above it (63, 65);
-- the junction breaking in four verse traditions but not in prose cut into lines (64); the width of the junction rule: 38–44 cells in the manuscript, as in texts without written junction marks, against 58–113 in languages with them (74; passed at the edge of the rule, not yet independently recomputed);
+- the junction breaking in four verse traditions but not in prose cut into lines (64);
 - a philosophical language on the same measures (66).
 
 **Disagreements:**
-- `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side (5–6 pairs per quire, no significance test; weaker in language A, by his account). Our test (69) points the same way: in language B +0.18 [−0.01…+0.28], but under the pre-registered rule it does not count: with 16 pairs an effect of this size is not detected even when planted; in language A there is no answer.
+- `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side (5–6 pairs per quire, no significance test; weaker in language A, by his account). Our test (69) points the same way: in language B +0.18 [−0.01…+0.28], but under the pre-registered rule it does not count: with 16 pairs an effect of this size is not detected even when planted; in language A there is no answer. An independent recheck with a different bootstrap (over leaves, without strata) gives +0.25 [+0.04…+0.50], above zero (79).
 - Schwartz (2026): the words at line edges are distinct words, not ordinary words with a sign added; we read the initial `y`-/`d`- as an addition (46).
 - Davis (thread 5131, 2025): no bifolium link in the herbal section; we find one within herbal A (34), though with a different measure.
 - A report on academia.edu (Babel Intelligent, November 2026) states that the two halves of a bifolium are no more similar than other pages (p = 0.60), but this is a single line with no method described, on one transcription; it disagrees with our sections 33–34 and with Layfield & Davis, and cannot be checked (section 67b).
 - The same report: the form `o[tk]…al` in 12.7 % of zodiac nymph labels and in no star label (p = 4·10⁻⁵). Our code did not reproduce this on two transcriptions: 4.8–5.0 % against 1.3 %, p = 0.13–0.14 (71). What did hold is that the form is more common in zodiac labels than in running text (5 % against 1 %).
+- The same report: a word's class (`qo-` or `ch-`/`sh-`) also depends on the word two places back (about 0.004 bits). We find an excess of the same size, but it disappears once triples with identical or similar neighbours are removed (81). The alternating runs remain. Whether this belongs to the sections, as the authors say, or to language B, our data do not decide.
 
 ## Open questions
 
 - What mechanism gives the manuscript's junction together with a rich vocabulary? No generator, cipher or language has yet given both (57a, 58a, 64).
-- Why is the manuscript's junction as strong as in languages that write it, but as narrow as word order without such marks (74)? What kind of system gives that combination?
+- How many end → start pairs does the manuscript's junction rule touch, and is it narrower than in languages that write the junction? Two measures in a row failed on planted rules (73, 78, 80).
+- Does the junction explain the alternation of `qo-` and `ch-`/`sh-` in the bathing and star sections? That needs a null that keeps the junction table and lets the word classes change places (81).
 - Why are both edges of the line marked? No verse, prose or list of the period works this way (49, 53, 58b).
 - What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)? And is the inner side of the sheet linked more strongly than the outer side? In language B it looks so, but there are too few pairs (69).
 - What does the predictor of section 65 know about the first word of a line and the first line of a paragraph that the unified score does not?
 
 ## How to reproduce
 
-All scripts use only the Python standard library. Run them as `python3 -I scripts/<name>.py --real`; the known-answer test is `--selftest`. Randomness is seeded, so two runs give identical output. Third-party texts are downloaded by `scripts/fetch_*.sh` and are not in the repository. The command list is in the [README](../README.md). The main numbers of the first parts (section 25a), of sections 33–48 (59b), 49–56 (57d), 63–65 (`recheck/recheck_63_65.py`, section 68), 64–66 (`recheck/recheck_64_66.py`) and the 52 Sanskrit pairs (`recheck/recheck_64_sanskrit.py`, section 70) were recomputed by independent code that imports nothing from `scripts/`.
+All scripts use only the Python standard library. Run them as `python3 -I scripts/<name>.py --real`; the known-answer test is `--selftest`. Randomness is seeded, so two runs give identical output. Third-party texts are downloaded by `scripts/fetch_*.sh` and are not in the repository. The command list is in the [README](../README.md). The main numbers of the first parts (section 25a), of sections 33–48 (59b), 49–56 (57d), 63–65 (`recheck/recheck_63_65.py`, section 68), 64–66 (`recheck/recheck_64_66.py`) the 52 Sanskrit pairs (`recheck/recheck_64_sanskrit.py`, section 70) and sections 60–62, 69, 71, 73–74 (`recheck/recheck_60_74.py`, section 79) were recomputed by independent code that imports nothing from `scripts/`.
