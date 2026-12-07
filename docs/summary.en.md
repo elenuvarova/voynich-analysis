@@ -1,4 +1,4 @@
-# The Voynich manuscript: a short summary (sections 1–82)
+# The Voynich manuscript: a short summary (sections 1–83)
 
 This page sums up 82 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
@@ -22,7 +22,7 @@ This page sums up 82 tests in a few pages. The full record, with the rules writt
 
 The weights come from the unified score of section 63: how much each property improves the prediction of the next word (decibans per word, 95 % interval over pages). Together they add +1.17 dB per word. These are the weights of our model: they hardly depend on the order of the steps, but an independent simplified model (section 68) gives the junction 66–74 % and the line edges nothing. The ranking (the junction first, the page's vocabulary second) holds in both.
 
-1. **The junction between words**: 51 % of the weight (+0.60 dB). A word's ending sets the start of the next word (`-y` → `qo-`, `-o` → gallows). The link is concentrated in pairs with frequent endings: according to Rozanova & Temerev (2026), nearly half of it is the single pair `y` → `q`. The link breaks at the end of a line, as in verse (44–45, 64).
+1. **The junction between words**: 51 % of the weight (+0.60 dB). A word's ending sets the start of the next word (`-y` → `qo-`, `-o` → gallows). The link is concentrated in pairs with frequent endings: according to Rozanova & Temerev (2026), nearly half of it is the single pair `y` → `q`. The link breaks at the end of a line, as in most verse (44–45, 64, 83).
 2. **The page's vocabulary**: 21 % (+0.25). The frequency of families of similar words swings from page to page more than in prose (28, 30b).
 3. **The bifolium**: 14 % (+0.16; +0.12 beyond the control). The two halves of one sheet of parchment share vocabulary, the present opening does not (32g, 33–36); Layfield and Davis (2026) and Dominik (2026) showed this before us. Pairs on the same side of the sheet are linked no more strongly than pairs on different sides (33). The link holds within one hand and one language, and plant drawings do not explain it (34–35).
 4. **Line edges**: 8 % (+0.10). Both edges are marked: the start by `y-`/`d-` and an extra sign before `ch`/`sh`, the end by `-m`. None of 118 manuscripts of the period (German, Latin, Italian, French) marks both edges (46, 49, 53, 58b).
@@ -32,7 +32,7 @@ Beyond these five, almost nothing is left between words: +0.11 dB per word, 8–
 
 ## The junction: what we know about it
 
-The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Independent code working from the raw files has repeated this number twice: 0.1811 (68) and 0.181 (79). Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, Welsh and Irish 0.14–0.15 (64). As in the manuscript, in all four verse traditions tested (Sanskrit, the pointed Torah, Welsh verse, Dante) the junction breaks at the end of the verse line, and in prose cut into arbitrary lines it does not (64).
+The manuscript's junction (0.18 bits) is 4–5 times stronger than in Latin and German prose. Independent code working from the raw files has repeated this number twice: 0.1811 (68) and 0.181 (79). Its strength, though, is not exceptional. Languages that write the link between neighbouring words reach it or exceed it: Sanskrit with sandhi 0.79 bits, the Quran with assimilation marked 0.42, the Iliad 0.32, Scottish Gaelic, Welsh and Irish 0.14–0.23, the Torah 0.14 (64, 83). Where the same text exists without the junction marks, it is the writing that raises the junction: the Quran goes from 0.19 to 0.42, and the Celtic texts lose 0.05–0.10 when the mutations are undone (83). The exception is Pali verse, at 0.02 bits. As in the manuscript, in five of six verse traditions tested (Sanskrit, the pointed Torah, Welsh verse, Dante, the Iliad) the junction breaks at the end of the verse line, and in the Quran at the end of the ayah; in prose cut into arbitrary lines it does not. Pali verse does not break it (ratio 0.43), but its junction is almost zero (64, 83).
 
 This section used to say that the manuscript's junction differs in shape: 80 % of the link sits in 15 end → start pairs, against 29–91 in the languages, so the manuscript has a short table where a language's sound rule touches many pairs. **That did not hold up** (73). The number 15 is correct (two independent recomputations repeated it, 68 and 70), but the measure does not count the pairs of a rule: it shows a planted 29-pair rule as 13, and a text with no junction at all as 46. It mixes the strength of the junction, the frequencies of word endings and the width of the rule. A second measure (74) counted special end → start cells by BIC and recovered the size of the first planted rules: 38–44 in the manuscript, 58–113 in languages that write the junction. It did not hold up either. With intervals the manuscript does not differ from Welsh verse (76). On rules that create special forms of a word's end or start it is off by a factor of 0 to 6 (78). On an independent set of planted rules it does not recover rule size, not even as a lower bound: a 100-cell rule gives K from 38 to 138 depending on its strength (80). **We could not measure how many pairs the junction rule touches**, and this summary makes no claim about its width.
 
@@ -54,7 +54,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - both edges at once are marked in none of 118 manuscripts of the period, 34 of them German (48–49, 53, 58b); the edges taken one at a time were also compared with 50 CATMuS books on artwaste.land (2026);
 - there is no rhyme at line ends (50);
 - a ladder of the five properties with weights, and the +0.11 dB left above it (63, 65);
-- the junction breaking in four verse traditions but not in prose cut into lines (64);
+- the junction breaking in five of six verse traditions and at the Quranic ayah, but not in prose cut into lines (64, 83);
 - a philosophical language on the same measures (66).
 
 **Disagreements:**

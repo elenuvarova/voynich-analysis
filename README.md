@@ -121,6 +121,7 @@ python3 -I scripts/rule_variants.py --check; python3 -I scripts/rule_variants.py
 python3 -I scripts/rule_size_calib.py                  # 80: калибровка меры раздела 74 на независимых заложенных правилах (Codex C5, около 7 минут)
 python3 -I scripts/alternation.py                     # 81: чередование qo- и ch-/sh-, утверждение Gemo Zero (Codex C6, около 9 минут)
 python3 -I scripts/rule_size2.py --selftest             # 82: мера ширины правила с обратным исключением и заменой строк и столбцов (кандидат 3; --candidate1/--candidate2 — 82а/82б), около 2 минут; --real по правилу остановки не запускался
+bash scripts/fetch_g10.sh && python3 -I scripts/corpora_g10.py --real   # 83: стык и обрыв на строке на корпусах G10 («Илиада», пали, Коран, кельтские UD; --selftest — проверка на известном ответе), около 2 минут
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
