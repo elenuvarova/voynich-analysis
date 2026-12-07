@@ -8,7 +8,7 @@ This page sums up 82 tests in a few pages. The full record, with the rules writt
 |---|---|---|
 | Simple letter substitution (Latin, Russian, Old Czech, Cyrillic in Latin letters) | sign and word distributions do not match | 1–7 |
 | Ciphers with a changing alphabet (Alberti, Trithemius, Vigenère, running key, rotor machine), one-time pad | a cipher makes text less predictable: h2 3.7–4.6 bits against 2.11 for the manuscript | 60 |
-| A natural language cut any way: words, syllables, morphemes (Latin, Italian, Turkish, Finnish) | no cut gives vocabulary, h2, word length and the junction at once | 19, 25b |
+| The natural languages tested, in the segmentations tested: words, syllables, morphemes (Latin, Italian, Turkish, Finnish) | none of these segmentations gives vocabulary, h2, word length and the junction at once; other languages and segmentations are untested | 19, 25b |
 | Anagrams, writing without vowels, abbreviations, Rugg's grille | every tested version fails | 24, 30c |
 | Self-copying ("copy a recent word and change one sign") | gives neither the hapaxes, nor the junction, nor the clustering by page | 17, 23 |
 | Timm's generator, including with added rules | without rules: no junction and no line edges; with rules: two thirds of the junction, but a poorer vocabulary | 26, 38, 56 |
@@ -28,7 +28,7 @@ The weights come from the unified score of section 63: how much each property im
 4. **Line edges**: 8 % (+0.10). Both edges are marked: the start by `y-`/`d-` and an extra sign before `ch`/`sh`, the end by `-m`. None of 118 manuscripts of the period (German, Latin, Italian, French) marks both edges (46, 49, 53, 58b).
 5. **Editing a recent word**: 5 % (+0.06). Neighbours that differ in one sign are more frequent than in languages, mostly in language A (28–29).
 
-Beyond these five, almost nothing is left between words: +0.11 dB per word, 8–11 times less than in Latin, Italian and German (65).
+Beyond these five, the predictors we used find almost nothing more between words: +0.11 dB per word, 8–11 times less than in Latin, Italian and German (65). That is a limit of these predictors, not proof that nothing else is there.
 
 ## The junction: what we know about it
 
