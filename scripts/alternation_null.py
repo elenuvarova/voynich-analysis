@@ -35,6 +35,8 @@ BURN = 50          # sweeps before the first sample
 THIN = 5           # sweeps between samples (G4 doubles it)
 SEED = 84001
 LADDER = (5, 20, 100)
+CHAINS = 4         # G4b and the real run: chains per null, judged on the run count itself (amendment before the run)
+RHAT_MAX, ESS_MIN, DRIFT_MAX = 1.05, 100, 0.6
 
 _edges = {}
 
@@ -168,6 +170,70 @@ def analyse(label, rows, modes=('line', 'page'), groups=False, thin=THIN, seed=S
     return res
 
 
+def runs_of(states):
+    """Number of Q/C runs of length 4+ over the whole text, per sampled state (the statistic of the verdict)."""
+    out = []
+    for rs in states:
+        out.append(alt.batch(rs, [('all', list(range(len(rs))))])['all', False][0])
+    return out
+
+
+def split_rhat(chains):
+    """Split R-hat (Gelman et al.): every chain cut in two halves, classic between/within variance ratio."""
+    halves = []
+    for c in chains:
+        h = len(c) // 2
+        halves += [c[:h], c[h:2 * h]]
+    n = len(halves[0])
+    means = [statistics.mean(h) for h in halves]
+    W = statistics.mean(statistics.variance(h) for h in halves)
+    B = n * statistics.variance(means)
+    if W == 0:
+        return float('inf') if B > 0 else 1.0
+    return math.sqrt(((n - 1) / n * W + B / n) / W)
+
+
+def ess(chains):
+    """Effective sample size over all chains, Geyer's initial positive sequence on the mean autocorrelation."""
+    m, n = len(chains), min(len(c) for c in chains)
+    cs = [c[:n] for c in chains]
+    mu = [statistics.mean(c) for c in cs]
+    var = statistics.mean(statistics.pvariance(c) for c in cs)
+    if var == 0:
+        return 0.0
+    def rho(t):
+        return statistics.mean(sum((c[i] - u) * (c[i + t] - u) for i in range(n - t)) / (n * var)
+                               for c, u in zip(cs, mu))
+    tau, t = 1.0, 1
+    while t + 1 < n:
+        pair = rho(t) + rho(t + 1)
+        if pair < 0:
+            break
+        tau += 2 * pair
+        t += 2
+    return m * n / tau
+
+
+def drift(chains):
+    """Largest |mean of the first quarter - mean of the last quarter| of a chain, in pooled SDs."""
+    sd = statistics.pstdev([x for c in chains for x in c]) or 1.0
+    q = len(chains[0]) // 4
+    return max(abs(statistics.mean(c[:q]) - statistics.mean(c[-q:])) for c in chains) / sd
+
+
+def convergence(label, rows, mode, seed):
+    """CHAINS chains from the same start with different seeds; -> (ok, rhat, ess, drift, pooled run counts)."""
+    chains = []
+    for k in range(CHAINS):
+        states, _, _ = null_samples(rows, mode, seed + 10 * k)
+        chains.append(runs_of(states))
+    r, e, d = split_rhat(chains), ess(chains), drift(chains)
+    ok = r <= RHAT_MAX and e >= ESS_MIN and d <= DRIFT_MAX
+    print(f'CONVERGENCE {label} {mode} chains={CHAINS} rhat={r:.4f} ess={e:.1f} drift_sd={d:.3f} '
+          f'means={[round(statistics.mean(c), 1) for c in chains]} PASS={ok}', flush=True)
+    return ok, r, e, d, [x for c in chains for x in c]
+
+
 def junction_chain(rows, factor, seed):
     """Text whose order comes only from a junction rule: start glyph drawn from
     the manuscript table T(start | end of previous word), with starts of the
@@ -265,13 +331,14 @@ def gates(rows):
             break
     res['G4'] = analyse(f'G4_planted_thin{2*THIN}', planted, modes=('line', 'page'), thin=2 * THIN,
                         seed=SEED + 200, shuffle_ref=False)
+    conv = {mode: convergence('G4b_planted', planted, mode, SEED + 400) for mode in ('line', 'page')}
     verdict = {}
     for mode in ('line', 'page'):
         g1 = abs(z(res['G1'], mode)) <= 3
         g2 = z(res['G2'], mode) > 3
         g3 = abs(z(res['G3_1'], mode)) <= 3 and (strong is None or abs(z(res[f'G3_{strong}'], mode)) <= 3)
         m2, m4 = res['G2']['all', False, mode, 'runs'], res['G4']['all', False, mode, 'runs']
-        g4 = abs(m2[1] - m4[1]) <= 0.5 * m2[2]
+        g4 = abs(m2[1] - m4[1]) <= 0.5 * m2[2] and conv[mode][0]
         verdict[mode] = g1 and g2 and g3 and g4
         print(f'GATES {mode} G1={g1} G2={g2} G3={g3} (strong factor {strong}) G4={g4} '
               f'(mean thin{THIN} {m2[1]:.2f} thin{2*THIN} {m4[1]:.2f} sd {m2[2]:.2f}) PASS={verdict[mode]}', flush=True)
@@ -306,8 +373,19 @@ def main():
             kept = (o - mean) / (o - sh[1]) if o != sh[1] else float('nan')
             print(f'SUMMARY {label} {null} runs={o:.0f} null={mean:.1f} ratio={ratio:.3f} z={zz:.2f} '
                   f'excess_kept_vs_shuffle={kept:.3f}')
-    zs = [out[l]['all', False, main_null, 'runs'] for l in out]
-    if all(v[5] <= 2 for v in zs):
+    zs = []
+    converged = True
+    for label, rows in data:
+        ok, r, e, d, pooled = convergence(f'REAL_{label}', rows, main_null, SEED + 2000)
+        converged &= ok
+        o = out[label]['all', False, main_null, 'runs'][0]
+        mean, sd = statistics.mean(pooled), statistics.stdev(pooled)
+        zz = (o - mean) / sd if sd else float('inf')
+        print(f'POOLED {label} {main_null} runs={o:.0f} null_mean={mean:.1f} sd={sd:.2f} ratio={o / mean:.3f} z={zz:.2f}')
+        zs.append((None, None, None, None, o / mean, zz))
+    if not converged:
+        v = 'undecided (no convergence of the run count)'
+    elif all(v[5] <= 2 for v in zs):
         v = 'junction explains the runs'
     elif all(v[5] > 3 and v[4] >= 1.3 for v in zs):
         v = 'runs beyond the junction'
