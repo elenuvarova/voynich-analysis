@@ -126,6 +126,7 @@ python3 -I scripts/a13_residual.py                    # 85: варианты A13
 python3 -I scripts/ceiling_split.py --real            # 86: остаток раздела 65 (6A − 6W) по местам и после ступеней «стык 2 + 2», «формы края», «первая строка абзаца» (--selftest), около 9 минут
 python3 -I scripts/drawing_break.py --real            # 87: разрывы строки рисунком — стык через рисунок, формы начала и конца (ворота мощности печатаются первыми), около 5 минут
 python3 -I scripts/edge_freq.py --real                # 88б: связь частот форм края и их основ в середине строки (ворота и калибровка печатаются первыми), около 6 минут на загруженной машине
+python3 -I scripts/pharma_pairs.py --real             # 89: подпись фрагмента фармы и страница травника с тем же растением (--pairs — таблица пар, --selftest, --gates — ворота, около 8 минут), несколько секунд
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich

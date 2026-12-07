@@ -1,4 +1,4 @@
-# The Voynich manuscript: a short summary (sections 1–88)
+# The Voynich manuscript: a short summary (sections 1–89)
 
 This page sums up the tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
@@ -55,7 +55,8 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - there is no rhyme at line ends (50);
 - a ladder of the five properties with weights, and the +0.11 dB left above it (63, 65);
 - the junction breaking in five of six verse traditions and at the Quranic ayah, but not in prose cut into lines (64, 83);
-- a philosophical language on the same measures (66).
+- a philosophical language on the same measures (66);
+- a test of pharma labels against pharma–herbal plant pairs that others matched from the drawings: none of 23 labels occurs on the herbal page with its plant (0 against 0.66 expected), and 15 of the 23 do not occur in herbal text at all (89).
 
 **Disagreements:**
 - `dashstofsk` (voynich.ninja, thread 6308, 17 November 2026): in language B the inner side of the sheet is linked more strongly than the outer side (5–6 pairs per quire, no significance test; weaker in language A, by his account). Our test (69) points the same way: in language B +0.18 [−0.01…+0.28], but under the pre-registered rule it does not count: with 16 pairs an effect of this size is not detected even when planted; in language A there is no answer. An independent recheck with a different bootstrap (over leaves, without strata) gives +0.25 [+0.04…+0.50], above zero (79).
@@ -76,6 +77,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 - A short scribal rule on top of verse (A13, without the K measure) gives the junction, its break at the line and the manuscript's vocabulary size, but not an h2 one bit lower, words 0.8 signs longer, or line-start forms (85). A layer that writes the word is needed beyond the junction rule.
 - What triggers the line rules? Across a drawing in the middle of a line the junction almost vanishes (19 % of its strength, near the line break at 12 %), while the edge forms appear only partly (start 44 %, end 21 % of the way to the line edge); by the pre-registered rule the junction is undecided and the forms partial (87).
 - Is the edge sign added to an ordinary word, or are edge words a lexicon of their own? A model of the exact spelling on new stems does not tell: it also calls a lexicon with the same spelling a transformation (88). Frequencies do tell. A form's frequency at the line start follows its stem's frequency mid-line (z = +4.46), and a lexicon with the same spelling shows no such link. So it is not a lexicon of its own. But the second word of the line shows the same link (88b). It is a property of the whole vocabulary (`okedy` / `qokedy`), not a special edge rule. Frequencies cannot separate "a rule at the edge" from "choosing ready-made family members at the edge".
+- What are the labels? A label occurs neither on its own page (14, 62) nor on the herbal page with the same plant (89); pharma labels and herbal text are written in nearly separate words. The test would have seen a label on its page in at least 5 of 23 pairs; fewer it cannot exclude. Six of the nine most reliable pairs (f101, f102r) have no label.
 
 ## How to reproduce
 

@@ -1,0 +1,19 @@
+# Section 89: labels of pharma fragments on f88-f89, where ZL gives no Petersen number.
+# Fragment numbers and rows: voynich.nu quire 15 page (data/vnu/q15.html). Rule: a fragment gets the label of the same
+# place in the same row only when the row has as many ZL plant labels (Lf) as voynich.nu lists fragments.
+# Columns: page, fragment, ZL locus (empty = excluded), how checked, note.
+page	fragment	locus	checked	note
+f88r	8		-	excluded: row 2 has 4 fragments (6-9) and 5 labels in ZL (oram dary okol sorory otyda)
+f88r	11	f88r.25	scan	row 3 (10-11) has 2 labels, otor,am and ofaldo; Yale scan 1037112: ofaldo stands by the right-hand plant; the plant below (12) has no label
+f88v	22	f88v.30	rows	row 3 (20-22) = 3 labels
+f89r1	25	f89r1.4	rows	row 1 (23-26) = 4 labels
+f89r1	26	f89r1.5	rows	row 1 (23-26) = 4 labels
+f89r1	28	f89r1.13	rows	row 2 (27-29) = 3 labels
+f89r1	31	f89r1.26	rows	row 3 (30-32) = 3 labels
+f89r2	35	f89r2.4	rows	row 1 (33-36) = 4 labels
+f89r2	40		-	excluded: row 3 has 6 fragments (40-45) and 5 labels in ZL
+f89v2	50	f89v2.2	rows	row 1 (50-54) = 5 labels
+f89v2	52	f89v2.4	rows	row 1 (50-54) = 5 labels
+f89v2	54	f89v2.6	rows+Stolfi	row 1 (50-54) = 5 labels; Stolfi note 091 puts the f48v match at f89v3 1:5
+f89v2	56	f89v2.13	rows	row 2 (55-57) = 3 labels
+f89v2	61	f89v2.28	ZL	ZL gives Petersen number 61; Stolfi note 091 puts the f48r match at f89v3 3:4
