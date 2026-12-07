@@ -1,6 +1,6 @@
-# The Voynich manuscript: a short summary (sections 1–81)
+# The Voynich manuscript: a short summary (sections 1–82)
 
-This page sums up 81 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
+This page sums up 82 tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
 ## What the manuscript is not
 
@@ -68,7 +68,7 @@ Earlier work was searched twice, most recently on 6 December 2026 (section 67, r
 ## Open questions
 
 - What mechanism gives the manuscript's junction together with a rich vocabulary? No generator, cipher or language has yet given both (57a, 58a, 64).
-- How many end → start pairs does the manuscript's junction rule touch, and is it narrower than in languages that write the junction? Two measures in a row failed on planted rules (73, 78, 80).
+- How many end → start pairs does the manuscript's junction rule touch, and is it narrower than in languages that write the junction? Two measures in a row failed on planted rules (73, 78, 80), and so did a corrected one: it counts rules that occupy part of the table correctly, but not a rule that touches almost every row, which is the manuscript's case (82).
 - Does the junction explain the alternation of `qo-` and `ch-`/`sh-` in the bathing and star sections? That needs a null that keeps the junction table and lets the word classes change places (81).
 - Why are both edges of the line marked? No verse, prose or list of the period works this way (49, 53, 58b).
 - What holds the vocabulary to the bifolium, if not the drawings: one writing session, one source, one subject (32–36)? And is the inner side of the sheet linked more strongly than the outer side? In language B it looks so, but there are too few pairs (69).
