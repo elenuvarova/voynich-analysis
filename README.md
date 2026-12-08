@@ -130,6 +130,7 @@ python3 -I scripts/edge_freq.py --real                # 88б: связь час�
 python3 -I scripts/pharma_pairs.py --real             # 89: подпись фрагмента фармы и страница травника с тем же растением (--pairs — таблица пар, --selftest, --gates — ворота, около 8 минут), несколько секунд
 sh scripts/fetch_parisel.sh && python3 -I scripts/parisel_sig.py --real   # 90: четыре признака Паризеля на 44 наших текстах (--list — тексты, --selftest — его таблица 1, --gates — ворота, --robust — устойчивость, около 2,5 часа), около 10 минут
 python3 -I scripts/sheet_order.py --real             # 91: порядок листов Layfield & Davis в тетрадях 13 и 20 на их стоп-словах (--selftest, --gates — ворота)
+python3 -I scripts/a13_verbose.py --real             # 92: бюджет бит на слово у 22 основ, таблицы «буква → группа знаков» на Данте, порядок слоёв на 16 вариантах A13 (--selftest, --gates — ворота, около 2 минут), около 7 минут
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
