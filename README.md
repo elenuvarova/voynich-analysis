@@ -120,6 +120,7 @@ python3 -I scripts/rule_stability.py --selftest; python3 -I scripts/rule_stabili
 python3 -I scripts/rule_variants.py --check; python3 -I scripts/rule_variants.py --real   # 78: мера K на правилах с новыми вариантами знаков (вид A13) и на генераторе Airapetian, около 30 секунд
 python3 -I scripts/rule_size_calib.py                  # 80: калибровка меры раздела 74 на независимых заложенных правилах (Codex C5, около 7 минут)
 python3 -I scripts/alternation.py                     # 81: чередование qo- и ch-/sh-, утверждение Gemo Zero (Codex C6, около 9 минут)
+python3 -I -u scripts/alternation_null.py --real      # 84: серии qo-/ch- против нуля, сохраняющего таблицу стыка (ворота и сходимость печатаются первыми; --selftest, --gates — только проверки), около 2,5 часа
 python3 -I scripts/rule_size2.py --selftest             # 82: мера ширины правила с обратным исключением и заменой строк и столбцов (кандидат 3; --candidate1/--candidate2 — 82а/82б), около 2 минут; --real по правилу остановки не запускался
 bash scripts/fetch_g10.sh && python3 -I scripts/corpora_g10.py --real   # 83: стык и обрыв на строке на корпусах G10 («Илиада», пали, Коран, кельтские UD; --selftest — проверка на известном ответе), около 2 минут
 python3 -I scripts/a13_residual.py                    # 85: варианты A13 на Данте без меры K против рукописи (h2, словарь, длина, края строки; --selftest), около 10 минут
