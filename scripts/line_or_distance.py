@@ -5,8 +5,8 @@ Section 96: the section-27 generator gives both lower steps of section 95 (line 
 h2, length, hapaxes and junction. Its active set is renewed gradually (S = 5 words, each lives about T = 100-300
 words), so words of one line share the set more often than words ten lines apart: the line step may be recency.
   measure D  distance-matched line ratio: for word pairs at reading distance d = 1..7 inside a page, one-sign pairs
-             (voy.near) in the same line against pairs across a line break at the same d; pooled over d as
-             sum(inside near) / sum(inside pairs x across rate at that d). All words, and internal words only (first
+             (voy.near) in the same line against pairs across a line break at the same d; pooled over the d that have
+             pairs across a break, as sum(inside near) / sum(inside pairs x across rate at that d). All words, and internal words only (first
              and last word of every line left out, as in section 22). 95 % intervals by resampling pages (500, SEED + 9720).
   steps      line / page and page / other page of the language, as section 96 (line_set.steps).
   arm 1  the manuscript (whole and both halves): D (all, internal) and the steps.
@@ -21,7 +21,7 @@ not the distance, if the 95 % interval of D (internal words) lies above 1; it is
 Gates: G1 the full model generates the same text as line_set.generate (every seed of both halves) and the section-96
 rows come out again; G2 known answer (seed SEED + 9731): a stream with recency only (each word, with probability .5,
 one edit of a word 1-5 back, otherwise from a fixed vocabulary), cut into lines of 8 and pages of 29 lines, gives
-D 0.9-1.1 while line / page > 1.1; planted line families give D > 1.5; G3 the steps on the whole manuscript as
+D 0.9-1.1 (all words and internal words) while line / page > 1.1; planted line families give D > 1.5; G3 the steps on the whole manuscript as
 section 96 (1.184, 1.315).
 usage: python3 -I scripts/line_or_distance.py data/pages.json --selftest | --gates | --real"""
 import multiprocessing  # noqa: F401  (stdlib struct before scripts/struct.py, as narrow_rule.py)
@@ -144,8 +144,9 @@ def dist_counts(pages, internal):
 
 def d_ratio(cs):
     tot = {d: [sum(c[d][k] for c in cs) for k in range(4)] for d in range(1, DMAX + 1)}
-    num = sum(t[0] for t in tot.values())
-    den = sum(t[1] * t[2] / t[3] for t in tot.values() if t[3] and t[2])
+    use = [t for t in tot.values() if t[3] and t[2]]   # only distances that have pairs across a line break
+    num = sum(t[0] for t in use)
+    den = sum(t[1] * t[2] / t[3] for t in use)
     return num / den if den else float('nan')
 
 
@@ -237,6 +238,7 @@ def g2():
     pages = [lines[i:i + 29] for i in range(0, len(lines), 29)]
     keys = [('-', '-')] * len(pages)
     d0 = d_ratio(dist_counts(pages, False))
+    d0i = d_ratio(dist_counts(pages, True))
     lp0 = LS.steps(pages, keys)[0]
     fam = []
     for p in range(70):
@@ -246,8 +248,9 @@ def g2():
             pg.append([mutate(rng.choice(own)) if rng.random() < .5 else rng.choice(vocab) for _ in range(8)])
         fam.append(pg)
     d1 = d_ratio(dist_counts(fam, False))
-    ok = 0.9 <= d0 <= 1.1 and lp0 > 1.1 and d1 > 1.5
-    print(f'G2 known answer: recency-only stream D {d0:.3f} (0.9-1.1) while line / page {lp0:.3f} (> 1.1); planted line '
+    ok = 0.9 <= d0 <= 1.1 and 0.9 <= d0i <= 1.1 and lp0 > 1.1 and d1 > 1.5
+    print(f'G2 known answer: recency-only stream D {d0:.3f}, internal words {d0i:.3f} (both 0.9-1.1) while line / page '
+          f'{lp0:.3f} (> 1.1); planted line '
           f'families D {d1:.3f} (> 1.5): ' + ('passed' if ok else 'FAILED'))
     return ok
 
