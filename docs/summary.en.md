@@ -39,7 +39,7 @@ This section used to say that the manuscript's junction differs in shape: 80 % o
 
 ## What is confirmed, what is added, where we disagree
 
-Earlier work was searched twice, most recently on 6 December 2026 (section 67, reports G9 and A11; the lists are in history.md). Only sources whose quotes were checked against the text itself are named below. On the voynich.ninja forum the replies were read in the five main threads, not in all; the full texts in *Cryptologia* and the Zenodo archives were not read, so "nobody has done this" cannot be claimed.
+Earlier work was searched twice, most recently on 6 December 2026 (section 67, reports G9 and A11; the lists are in history.md). Only sources whose quotes were checked against the text itself are named below. On the voynich.ninja forum the replies were read in the five main threads, not in all; the full texts in *Cryptologia* are closed; three Zenodo archives (Dominik, Airapetian, Ovchinnikov) were read in section 77b, but the code in them was not run. So "nobody has done this" cannot be claimed.
 
 **Confirms published work:**
 - the bifolium is linked more strongly than the opening: Layfield and Davis (*Digital Medievalist* 19, 2026, LSA), Dominik (Zenodo, 2026: the partner page comes first in 33 of 54 queries); quires 13 and 20 were written sheet by sheet: `dashstofsk` (voynich.ninja, 2026);
