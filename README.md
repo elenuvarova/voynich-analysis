@@ -132,6 +132,7 @@ sh scripts/fetch_parisel.sh && python3 -I scripts/parisel_sig.py --real   # 90: 
 python3 -I scripts/sheet_order.py --real             # 91: порядок листов Layfield & Davis в тетрадях 13 и 20 на их стоп-словах (--selftest, --gates — ворота)
 python3 -I scripts/sheet_order.py --weight --real    # 91а: сколько остаётся от «1 из 720» в тетради 20 при двух перестановочных нулях (--weight --gates — ворота, около 3 минут), несколько секунд
 python3 -I scripts/a13_verbose.py --real             # 92: бюджет бит на слово у 22 основ, таблицы «буква → группа знаков» на Данте, порядок слоёв на 16 вариантах A13 (--selftest, --gates — ворота, около 2 минут), около 7 минут
+python3 -I scripts/unit_budget.py --real             # 93: граница бит на слово для слогов, основы + окончания и слов; таблицы на Данте; правило A13 поверх кода слов (--selftest, --gates — ворота, около 2 минут), около 10 минут
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
