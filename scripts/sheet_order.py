@@ -22,6 +22,8 @@ p_R(J) <= 0.05; if T_rest passes and J does not: 'neighbouring sheets resemble e
 usage: python3 -I scripts/sheet_order.py --selftest   # exact formulas, notation, small known answers
        python3 -I scripts/sheet_order.py --gates      # G0-G4, 400 draws each
        python3 -I scripts/sheet_order.py --real       # the two proposed orders, then descriptive checks
+       python3 -I scripts/sheet_order.py --weight --gates   # section 91a: permutation nulls A and B on known answers
+       python3 -I scripts/sheet_order.py --weight --real    # section 91a: how much of '1 in 720' is left in quire 20
 """
 import itertools
 import math
@@ -487,6 +489,203 @@ def real(Q):
     print(f'   (основной вывод: {base})')
 
 
+# ---------- section 91a: how much of "1 in 720" is left in quire 20 (--weight) ----------
+#
+# Event E (from numbers already printed in section 91): the order best by T_face on the 29 frequent words (simmat) is
+# first or second of 720 by T_face on TF-IDF of the other words (tfidf_mat): at most one order is strictly better.
+# Without any link between the two sets of words E has probability 2/720. Two exact permutation nulls, the same
+# relabelling of pages applied to both matrices: null A puts the pages into the page slots of the sheets at random
+# (what the link between the two word sets gives by itself); null B permutes pages inside their own sheet (what
+# whole-sheet similarity gives without real transitions). p = 2 x share of permutations with E (one quire of two).
+# Rule (findings.md, section 91a): rejected if p <= 0.05; the coincidence is explained by that null if p > 0.20.
+
+WPERM = 10000
+WDRAWS = 400
+WGPERM = 300
+WSEED = SEED + 500
+
+
+def face_idx(sheets):
+    k = {sh: i for i, sh in enumerate(sheets)}
+    n = len(sheets)
+    return [tuple(k[a] * n + k[b] for a, b in zip(o, o[1:])) for o in itertools.permutations(sheets)]
+
+
+def face_table(S, pages, sheets, lab=None):
+    """Flattened n x n table of T_face terms: S(last page of sheet a, first page of sheet b), pages relabelled by lab."""
+    sp = [sheet_pages(sh, pages) for sh in sheets]
+    L, F = [p[-1] for p in sp], [p[0] for p in sp]
+    if lab:
+        L, F = [lab[x] for x in L], [lab[x] for x in F]
+    n = len(sheets)
+    return [S[(L[a], F[b])] if a != b else 0. for a in range(n) for b in range(n)]
+
+
+def event(fm, ft, idx):
+    """-> (E, number of orders strictly better by ft than the order best by fm, index of that order)."""
+    sm = [sum(fm[i] for i in t) for t in idx]
+    best = max(range(len(sm)), key=sm.__getitem__)        # the first maximum, as ranks()
+    st = [sum(ft[i] for i in t) for t in idx]
+    v = st[best]
+    gt = sum(1 for x in st if x > v + 1e-12)
+    return gt <= 1, gt, best
+
+
+def slot_pages(pages, sheets):
+    return [p for sh in sheets for p in sheet_pages(sh, pages)]
+
+
+def relabel(kind, pages, sheets, rng):
+    if kind == 'A':
+        names = slot_pages(pages, sheets)
+        sh = names[:]
+        rng.shuffle(sh)
+        return dict(zip(names, sh))
+    lab = {}
+    for s in sheets:
+        ps = sheet_pages(s, pages)
+        q = ps[:]
+        rng.shuffle(q)
+        lab.update(zip(ps, q))
+    return lab
+
+
+def null_share(SM, ST, pages, sheets, kind, n, rng, idx):
+    k = 0
+    for _ in range(n):
+        lab = relabel(kind, pages, sheets, rng)
+        k += event(face_table(SM, pages, sheets, lab), face_table(ST, pages, sheets, lab), idx)[0]
+    return (k + 1) / (n + 1)
+
+
+def pair_corr(SM, ST, pages):
+    pr = list(itertools.combinations(sorted(pages), 2))
+    return statistics.correlation([SM[x] for x in pr], [ST[x] for x in pr])
+
+
+def w_world(Q, kind, rng):
+    """One draw of a quire-20-shaped text with a known answer -> (pages, sheets, units)."""
+    if kind.startswith('ref-mlu/'):
+        known_text.Q = Q
+        path, _, how = kind.partition(':')
+        pages, sheets, top = known_text(path, '20', rng)
+        if how:                     # 'A': pages into the slots at random; 'B': pages permuted inside their sheet
+            lab = relabel(how, pages, sheets, rng)
+            pages = {n: pages[lab[n]] for n in pages}
+        return pages, sheets, top
+    pages, sheets = Q['20'], SHEETS['20']
+    order = sheets[:]
+    rng.shuffle(order)
+    so = sheet_of(sheets)
+    seq = seq_in(order, pages)
+    if kind == 'shuffled':
+        out = shuffle_q(pages, rng)
+    elif kind == 'pagegroups':      # four groups of pages, put into the page slots at random (null A true)
+        grp = {p: rng.randrange(4) for p in pages}
+        out = plant(seq, lambda n: grp[n], .5, None, rng)
+    elif kind == 'sheet':           # own vocabulary per sheet (null B true)
+        out = plant(seq, lambda n: so[n], .5, None, rng)
+    elif kind == 'groups':          # two groups of sheets (null B true)
+        grp = {sh: k % 2 for k, sh in enumerate(order)}
+        out = plant(seq, lambda n: grp[so[n]], .5, None, rng)
+    elif kind == 'sheetdrift':      # drift by whole sheets along the secret order (null B true)
+        out = plant(seq, lambda n: so[n], .5, .6, rng)
+    elif kind == 'drift':           # page-level drift along the secret order (power)
+        out = plant(seq, lambda n: n, .5, .6, rng)
+    for n in pages:
+        out.setdefault(n, pages[n])
+    return out, sheets, STOP
+
+
+def weight_gates(Q):
+    rng = random.Random(WSEED)
+    idx = face_idx(SHEETS['20'])
+    print(f'== Раздел 91а, ворота (форма тетради 20; {WDRAWS} проб на мир, {WGPERM} перестановок на пробу; '
+          f'нули считаются только в пробах, где случилось E; отвергнут = 2 × доля ≤ 0,05)')
+    ok = True
+    worlds = (('shuffled', 'слова перемешаны', 'E', .02),
+              ('pagegroups', 'группы страниц, разложенные по листам случайно', 'A', .10),
+              ('sheet', 'свой словарь у листа', 'B', .10),
+              ('groups', 'две группы листов', 'B', .10),
+              ('sheetdrift', 'дрейф по целым листам', 'B', .10),
+              ('ref-mlu/F116:A', 'F116, страницы окна по местам случайно', 'A', .10),
+              ('ref-mlu/F283:A', 'F283, страницы окна по местам случайно', 'A', .10),
+              ('ref-mlu/F116:B', 'F116, страницы окна внутри своего листа', 'B', .10),
+              ('ref-mlu/F283:B', 'F283, страницы окна внутри своего листа', 'B', .10),
+              ('drift', 'дрейф по страницам вдоль порядка (σ 0,5, ρ 0,6)', None, None),
+              ('ref-mlu/F116', 'F116, окна подряд', None, None),
+              ('ref-mlu/F283', 'F283, окна подряд', None, None))
+    for kind, lab, gate, lim in worlds:
+        nE, rejA, rejB, shA, shB, rs = 0, 0, 0, [], [], []
+        for _ in range(WDRAWS):
+            pages, sheets, units = w_world(Q, kind, rng)
+            SM, ST = simmat(pages, units), tfidf_mat(pages, set(units))
+            rs.append(pair_corr(SM, ST, pages))
+            if not event(face_table(SM, pages, sheets), face_table(ST, pages, sheets), idx)[0]:
+                continue
+            nE += 1
+            a = null_share(SM, ST, pages, sheets, 'A', WGPERM, rng, idx)
+            b = null_share(SM, ST, pages, sheets, 'B', WGPERM, rng, idx)
+            shA.append(a); shB.append(b)
+            rejA += 2 * a <= .05
+            rejB += 2 * b <= .05
+        rA = rejA / nE if nE else float('nan')
+        rB = rejB / nE if nE else float('nan')
+        med = lambda xs: statistics.median(xs) if xs else float('nan')  # noqa: E731
+        line = (f'   {lab:<50} E {nE:3d}/{WDRAWS} ({100 * nE / WDRAWS:4.1f} %); при E: A отвергнут {100 * rA:5.1f} %, '
+                f'B отвергнут {100 * rB:5.1f} %; медиана доли A {med(shA):.3f}, B {med(shB):.3f}; '
+                f'связь матриц r {statistics.median(rs):+.2f}; без условия: E и A {100 * rejA / WDRAWS:.1f} %, '
+                f'E и B {100 * rejB / WDRAWS:.1f} %')
+        if gate == 'E':
+            good = nE / WDRAWS <= lim
+            line += f'  [E ≤ {int(100 * lim)} %: {"пройдено" if good else "НЕ ПРОЙДЕНО"}]'
+            ok &= good
+        elif gate:
+            r = rA if gate == 'A' else rB
+            if nE < 20:
+                line += f'  [{gate} ≤ {int(100 * lim)} %: не судится, проб с E меньше 20]'
+            else:
+                good = r <= lim
+                line += f'  [{gate} ≤ {int(100 * lim)} %: {"пройдено" if good else "НЕ ПРОЙДЕНО"}]'
+                ok &= good
+        else:
+            line += '  [мощность]'
+        print(line)
+    print('ВОРОТА 91а', 'пройдены' if ok else 'НЕ ПРОЙДЕНЫ')
+    return ok
+
+
+def weight_real(Q):
+    pages, sheets = Q['20'], SHEETS['20']
+    idx = face_idx(sheets)
+    SM, ST = simmat(pages, STOP), tfidf_mat(pages, set(STOP))
+    E, gt, best = event(face_table(SM, pages, sheets), face_table(ST, pages, sheets), idx)
+    order = list(itertools.permutations(sheets))[best]
+    print('\n== Раздел 91а: тетрадь 20, сколько остаётся от «1 из 720»')
+    print(f'   лучший порядок по частым словам: {" ".join(f"{a}|{b}" for a, b in order)} '
+          f'({"совпадает" if list(order) == LD["20"] else "не совпадает"} с порядком Layfield & Davis); '
+          f'по TF-IDF остальных слов лучше него {gt} из 720 → E {"случилось" if E else "не случилось"}; '
+          f'связь матриц по парам страниц r = {pair_corr(SM, ST, pages):+.3f}')
+    cat = lambda p: 'отвергнут' if p <= .05 else 'объясняет совпадение' if p > .20 else 'не решено'  # noqa: E731
+    res = {}
+    for kind, lab, seed in (('A', 'ноль A (страницы по местам листов случайно)', WSEED + 1),
+                            ('B', 'ноль B (страницы внутри своего листа)', WSEED + 2)):
+        sh = null_share(SM, ST, pages, sheets, kind, WPERM, random.Random(seed), idx)
+        p = min(1., 2 * sh)
+        res[kind] = p
+        print(f'   {lab:<46} доля проб с E {sh:.4f} ({sh * 720:.1f} из 720); p = 2 × доля = {p:.4f} → {cat(p)}')
+    a, b = cat(res['A']), cat(res['B'])
+    if a == 'объясняет совпадение':
+        out = '«1 из 720» снимается: совпадение дают сами связанные наборы слов при любой раскладке страниц'
+    elif a == 'отвергнут' and b == 'объясняет совпадение':
+        out = 'настоящие листы важны, но целиком; последовательность листов от групп листов не отличается'
+    elif a == 'отвергнут' and b == 'отвергнут':
+        out = 'совпадение держится на самих страницах стыков (согласуется с чтением по порядку)'
+    else:
+        out = 'не решено'
+    print(f'   ПО ПРАВИЛУ: {out}')
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -496,6 +695,12 @@ def main():
     if not selftest(Q):
         sys.exit(1)
     if '--selftest' in a:
+        return
+    if '--weight' in a:
+        if '--gates' in a:
+            weight_gates(Q)
+        if '--real' in a:
+            weight_real(Q)
         return
     if '--gates' in a:
         gates(Q)
