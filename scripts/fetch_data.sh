@@ -12,6 +12,9 @@ python3 -I scripts/parse.py data/ZL3b-n.txt data/pages.json
 # Second reading for robustness checks: RF1b-e (reference transliteration, ZL + GC), same IVTFF format
 curl -sSL -o data/RF1b-e.txt https://www.voynich.nu/data/RF1b-e.txt
 python3 -I scripts/parse.py data/RF1b-e.txt data/pages_rf.json
+# Third, independent reading for section 104: Takahashi's transliteration IT2a-n (IVTFF 2.0, EVA)
+curl -sSL -o data/IT2a-n.txt https://www.voynich.nu/data/IT2a-n.txt
+python3 -I scripts/parse.py data/IT2a-n.txt data/pages_it.json
 # Latin: Caesar, De bello Gallico (The Latin Library)
 : > data/ref/latin.html; for i in 1 2 3 4 5 6 7; do curl -sSL "https://www.thelatinlibrary.com/caesar/gall$i.shtml" >> data/ref/latin.html; done
 python3 -I -c "import re,html;t=open('data/ref/latin.html',errors='ignore').read();t=html.unescape(re.sub(r'<[^>]+>',' ',t));t=re.sub(r'\[\d+\]',' ',t);open('data/ref/latin.words','w').write(' '.join(re.findall(r'[a-z]+',t.lower())))"
