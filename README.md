@@ -144,6 +144,7 @@ python3 -I scripts/skip_junction.py data/pages.json --real       # 101: отта
 python3 -I -u scripts/line_class_order.py --real            # 102: серии qo-/ch- и соседи одного класса против нуля, который держит состав строки и стык каждой строки (около 10 минут вместе с воротами; --selftest, --gates — проверки; 12 процессов)
 python3 -I -u scripts/star_runs.py --real                   # 103: остаток серий qo-/ch- в звёздах — правило класса или копии через одно слово (серии без копий против цепи раздела 102 на строках звёзд, обе половины; около 6 минут вместе с воротами; --selftest, --gates — проверки; 12 процессов)
 python3 -I -u scripts/star_runs_it.py --real                # 104: то же на третьей, независимой транскрипции (Такахаси, IT2a; data/pages_it.json из fetch_data.sh; около 2 минут)
+python3 -I -u scripts/star_feature.py --gates               # 105: порядок в звёздах по классу или по длине / концу / виселице — ворота не проходят (цепь, держащая признак, держит и правило класса), основной прогон не делался; около 3 минут
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
