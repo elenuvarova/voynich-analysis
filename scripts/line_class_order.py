@@ -281,6 +281,8 @@ def run_jobs(jobs):
 
 
 def summary(obs, vals):
+    if not all(v == v for v in vals + [obs]):
+        return (float('nan'),) * 4
     mean = statistics.mean(vals)
     sd = statistics.pstdev(vals)
     return mean, sd, obs / mean if mean else float('nan'), (obs - mean) / sd if sd else float('nan')
@@ -549,10 +551,11 @@ def real(data):
                     m, sd, ratio, zz = summary(o, [v[name][st] for v in nulls[kind]])
                     parts.append(f'{kind} {m:.4f} sd {sd:.4f} ratio {ratio:.3f} z {zz:.2f}')
                 print(f'RES {label} {name} {st} obs {o:.4f} | ' + ' | '.join(parts))
-            k = {kind: (statistics.mean(v[name]['S1'] / v[name]['S3'] for v in nulls[kind]),
-                        statistics.mean(v[name]['N2'] / v[name]['N3'] for v in nulls[kind])) for kind in nulls}
-            print(f'RATIO {label} {name} K1 obs {obs[name]["S1"] / obs[name]["S3"]:.3f} '
-                  f'W2 obs {obs[name]["N2"] / obs[name]["N3"]:.3f} | '
+            q = lambda x, y: x / y if y else float('nan')  # noqa: E731  (a small subset may have no pairs)
+            k = {kind: (statistics.mean(q(v[name]['S1'], v[name]['S3']) for v in nulls[kind]),
+                        statistics.mean(q(v[name]['N2'], v[name]['N3']) for v in nulls[kind])) for kind in nulls}
+            print(f'RATIO {label} {name} K1 obs {q(obs[name]["S1"], obs[name]["S3"]):.3f} '
+                  f'W2 obs {q(obs[name]["N2"], obs[name]["N3"]):.3f} | '
                   + ' | '.join(f'{kind} K1 {k[kind][0]:.3f} W2 {k[kind][1]:.3f}' for kind in nulls))
         a = obs['all']
         verdict[label] = {st: summary(a[st], [v['all'][st] for v in pooled]) + (conv.get(st, (True,))[0],)
