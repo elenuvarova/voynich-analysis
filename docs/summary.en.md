@@ -1,4 +1,4 @@
-# The Voynich manuscript: a short summary (sections 1–108)
+# The Voynich manuscript: a short summary (sections 1–109)
 
 This page sums up the tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
@@ -9,7 +9,7 @@ This page sums up the tests in a few pages. The full record, with the rules writ
 | Simple letter substitution (Latin, Russian, Old Czech, Cyrillic in Latin letters) | sign and word distributions do not match | 1–7 |
 | Ciphers with a changing alphabet (Alberti, Trithemius, Vigenère, running key, rotor machine), one-time pad | a cipher makes text less predictable: h2 3.7–4.6 bits against 2.11 for the manuscript | 60 |
 | The natural languages tested, in the segmentations tested: words, syllables, morphemes (Latin, Italian, Turkish, Finnish), and 256 Wikipedia samples of the Lindemann & Bowern (2020) corpus as words | none gives vocabulary, h2, word length and the junction at once. What separates them is h2: no sample comes within the tolerance (lowest 2.59, a bot-made template; the manuscript 2.11), while length, vocabulary and junction together are met by two samples of 256 (Franco-Provençal, Pontic). Only languages with short words and a small vocabulary fit the budget of 14.2 bits per word (Hakka, Min, Tibetan, Lojban and others). Medieval texts were left out of the rule (words glued at line ends) | 19, 25b, 108 |
-| Anagrams, writing without vowels, abbreviations, Rugg's grille | every tested version fails | 24, 30c |
+| Anagrams (including inner letters scrambled with the edges kept), writing without vowels, abbreviations, Rugg's grille, a children's secret language with inserted syllables | every tested version fails | 24, 30c, 109 |
 | Self-copying ("copy a recent word and change one sign") | gives neither the hapaxes, nor the junction, nor the clustering by page | 17, 23 |
 | Timm's generator, including with added rules | without rules: no junction and no line edges; with rules: two thirds of the junction, but a poorer vocabulary | 26, 38, 56 |
 | The Naibbe cipher (2025) | gives h2, but not the junction, the line edges or the bifolium | 55, 57b |
