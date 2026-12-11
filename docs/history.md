@@ -177,6 +177,10 @@ Gemo Zero (academia.edu 180128705, версия 2, ноябрь 2026; разде
 
 **Оговорки к поиску 6 декабря 2026 года.** Ответы на voynich.ninja прочитаны только в темах 5131, 6308, 4226, 4978 и 5911; в остальных темах из отчётов они не открывались. Полные тексты *Cryptologia* закрыты. ~~Архивы Zenodo (Dominik, Airapetian, Овчинников) не распакованы.~~ Архивы прочитаны позже, код из них не запускался (раздел 77б findings.md, `docs/outsource/unread-2026-report.md`): Dominik и Airapetian целиком, Овчинников почти целиком — сокращённого основного текста v6 и результатов `H27.json` в депозите нет. ~~Отчёт на academia.edu не открылся.~~ Отчёт на academia.edu прочитан позже (PDF скачан вручную; раздел 67б findings.md).
 
+## Энтропия знаков: что было известно до нас (к разделу 108)
+
+Lindemann и Bowern (2020, *Character Entropy in Modern and Historical Texts: Comparison Metrics for an Undeciphered Manuscript*, arXiv 2010.14697) собрали три корпуса: рукопись по языкам Карриера, рукам и трём системам транскрипции, 294 образца языков из Википедии и 18 исторических текстов на восьми языках. По их краткому изложению (README репозитория, прочитан 11 декабря 2026; полный текст статьи в этой сессии не читался) условная энтропия знака у рукописи ниже, чем у любого текста корпуса, и это не объясняется ни письменностью, ни системой транскрипции, ни языком, ни простой заменой: знаки внутри слова стоят на очень ограниченных местах. Раздел 108 повторяет их h2 нашим кодом (расхождение не больше 0,003) и добавляет на тех же текстах длину слова, словарь, стык и биты на слово.
+
 ## Источники
 - [voynich.nu: радиоуглеродная датировка](https://voynich.nu/extra/carbon.html)
 - [voynich.nu: обзор «решений»](https://voynich.nu/solvers.html)
@@ -190,5 +194,7 @@ Gemo Zero (academia.edu 180128705, версия 2, ноябрь 2026; разде
 - [GitHub: greshko/naibbe-cipher](https://github.com/greshko/naibbe-cipher)
 - [arXiv 2608.17096: What the Units of Voynichese Are Not](https://arxiv.org/pdf/2608.17096)
 - [arXiv 2604.19762: Layered Positional and Directional Constraints](https://arxiv.org/pdf/2604.19762)
+- [arXiv 2010.14697: Lindemann & Bowern, Character Entropy in Modern and Historical Texts](https://arxiv.org/abs/2010.14697)
+- [GitHub: chirila/Voynich-public (корпус к этой статье)](https://github.com/chirila/Voynich-public)
 
 Часть деталей (Стоянов, Левитов, Беннетт, Мэнли) приведена по общеизвестным обзорам, без отдельной проверки в этой сессии.

@@ -146,6 +146,8 @@ python3 -I -u scripts/star_runs.py --real                   # 103: остато�
 python3 -I -u scripts/star_runs_it.py --real                # 104: то же на третьей, независимой транскрипции (Такахаси, IT2a; data/pages_it.json из fetch_data.sh; около 2 минут)
 python3 -I -u scripts/star_feature.py --gates               # 105: порядок в звёздах по классу или по длине / концу / виселице — ворота не проходят (цепь, держащая признак, держит и правило класса), основной прогон не делался; около 3 минут
 python3 -I -u scripts/star_fclass.py --real                # 106: есть ли у длины / конца / виселицы порядок сверх последовательности классов в звёздах — у длины и виселицы да, у конца нет; около 5 минут
+python3 -I -u scripts/star_nocopy.py --real               # 107: порядок по виселице в звёздах без соседей-копий — остаётся; длина ворота не прошла (около 8 минут вместе с воротами; --selftest, --gates)
+./scripts/fetch_lb.sh && python3 -I scripts/corpora_lb.py --real   # 108: корпус Lindemann & Bowern (294 образца Википедии, 22 исторических текста) на h2, длине, словаре, стыке и битах на слово (--selftest, --gates — ворота), около 30 секунд; загрузка около 360 МБ
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_4200_s{19,55,7}.txt   # 42: генератор Тимма, «страница» = двойной лист (lines_per_page=116)
 python3 -I scripts/pagerates_timm.py --dilute data/gibberish/timm_sheet_4200_s19.txt data/gibberish/timm_4200_s19.txt   # 43: разбавление до силы связи рукописи (пары для зёрен 19, 55, 7)
 python3 -I scripts/pagerates_timm.py --context data/gibberish/timm_sheet_{statistic,voynich}_4200_s{19,55,7}.txt   # 43: canFollow=statistic и voynich
@@ -176,6 +178,7 @@ python3 -I scripts/translit.py  data/pages.json data/slav/ru_wiki.txt data/slav/
 - Немецкие рукописи 1350–1450 в дипломатической записи: Referenzkorpus Frühneuhochdeutsch (ReF 1.0.2, CC BY-SA 4.0), [Zenodo](https://doi.org/10.5281/zenodo.5704572)
 - Шифр Naibbe: шифротекст автора (Плиний, кн. 16) — Greshko 2025, [github.com/greshko/naibbe-cipher](https://github.com/greshko/naibbe-cipher) (модифицированная лицензия MIT с условием ссылки на статью: Greshko, M. A. (2025). The Naibbe cipher. *Cryptologia*, doi:10.1080/01611194.2025.2566408)
 - Бессмыслица, написанная от руки, — Gaskell & Bowern 2022, [github.com/danielgaskell/voynich](https://github.com/danielgaskell/voynich) (лицензия MIT с условием ссылки на статью); текст генератора самокопирования — Timm & Schinner, [github.com/TorstenTimm/SelfCitationTextgenerator](https://github.com/TorstenTimm/SelfCitationTextgenerator) (MIT)
+- Корпус Lindemann & Bowern (2020), *Character Entropy in Modern and Historical Texts* ([arXiv 2010.14697](https://arxiv.org/abs/2010.14697)): образцы Википедии на 294 языках и 22 исторических текста — [github.com/chirila/Voynich-public](https://github.com/chirila/Voynich-public), коммит `decc4caa` (лицензии нет, поэтому их код не запускается, а тексты только скачиваются)
 - Признаки Паризеля: карта листов A/B, его копия RF1b-e и опубликованные числа — [github.com/labyrinthinesecurity/currier-signatures](https://github.com/labyrinthinesecurity/currier-signatures), коммит `5d50101b` (лицензии нет, поэтому его код не запускается; признаки написаны заново в `scripts/parisel_sig.py`)
 
 Сторонние тексты в репозиторий не кладутся, только скрипт загрузки.
