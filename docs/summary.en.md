@@ -1,4 +1,4 @@
-# The Voynich manuscript: a short summary (sections 1–110)
+# The Voynich manuscript: a short summary (sections 1–112)
 
 This page sums up the tests in a few pages. The full record, with the rules written down before each run and all the numbers, is in [findings.md](findings.md) (in Russian). Earlier work by others is in [history.md](history.md), and how the pre-run expectations turned out is in [expectations.md](expectations.md). Transcription: ZL (EVA), paragraph text, 34,857 words.
 
@@ -13,6 +13,7 @@ This page sums up the tests in a few pages. The full record, with the rules writ
 | Self-copying ("copy a recent word and change one sign") | gives neither the hapaxes, nor the junction, nor the clustering by page | 17, 23 |
 | Timm's generator, including with added rules | without rules: no junction and no line edges; with rules: two thirds of the junction, but a poorer vocabulary | 26, 38, 56 |
 | The Naibbe cipher (2025) | gives h2, but not the junction, the line edges or the bifolium | 55, 57b |
+| The SachekDenis generator (2026; 44 statistics of the manuscript at 3.7 % error) | gives the vocabulary, the junction and the `q`- rule, but not the break of the junction at the line (66–91 % against 5.5 %), the line edges, the bifolium or the similarity ladder | 112 |
 | Roman numerals, Cheshire's proposal | give one or two properties out of many | 13, 15 |
 | A philosophical language after Wilkins | gives words one sign apart (a dense frequency-ordered code gives them too, 94), but not the junction or the vocabulary | 66 |
 | A text written by letters, syllables or stems with endings (unit → group of signs), with or without a scribal rule on top | at the manuscript's h2 and word length a word holds at most 14.2 bits, while the ten languages tested cost 15.6–27 bits per word letter by letter; a table only adds bits, and dropping vowels removes them together with the vocabulary. With syllables or stems and endings Dante's h2 does not go below 2.56 (the manuscript has 2.11) | 92, 93 |
