@@ -33,6 +33,10 @@ SEEDS = (7, 2026, 116)
 
 def vocabs():
     la = I.load_latin_vocab()
+    if os.environ.get('VOCAB') == 'big':   # раздел 116, дополнение: словарь Debian wamerican (как в фильме)
+        en = I.load_english_vocab()
+        return {'F0 strict': (I.Vocab([en]), False), 'F1 anagram': (I.Vocab([en]), True),
+                'F2 two langs': (I.Vocab([en, la]), False), 'F3 both': (I.Vocab([en, la]), True)}
     with zipfile.ZipFile(I.DATA / 'meaningful.zip') as z:
         en = {w for w in re.sub(r'[^a-z\s]', ' ', z.read('texts/Historical - English - Literary - NT (KJV).txt')
               .decode('utf-8', errors='ignore').lower()).split() if len(w) >= 2 or w in ('a', 'i')}
