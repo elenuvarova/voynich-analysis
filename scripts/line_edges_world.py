@@ -32,10 +32,11 @@ with 30+ edge words at each edge; a planted form found at both edges is required
 'judged'; the first version made it a gate and two small Arabic manuscripts failed it at the end); G3 on DSS the base without lemmas gives the lemma verdicts in at least
 90 % of judged scrolls (start and end separately), else measure 1 is description only for Arabic and Syriac.
 Rule and expectations: findings.md, section 132, written before --real.
-usage: python3 -I scripts/line_edges_world.py --gates | --real | --posthoc"""
+usage: python3 -I scripts/line_edges_world.py --gates | --real | --posthoc | --score"""
 import multiprocessing  # noqa: F401  (stdlib struct before scripts/struct.py, as narrow_rule.py)
 import glob
 import os
+import math
 import random
 import re
 import sys
@@ -387,6 +388,70 @@ def reflow_pages(pages, intact=None):
     return out, outi
 
 
+def join_score(inl, acr, reps=50, seed=7):
+    """--score: mean junction weight log2(obs/exp) learned on half of the in-line pairs, scored on the other half
+    and on the line joins, each minus its own shuffled pairing. -> (in line, across)."""
+    rng = random.Random(seed)
+    ri, ra = [], []
+    for _ in range(reps):
+        sh = inl[:]; rng.shuffle(sh); h = len(sh) // 2
+        n = h; j = Counter(sh[:h]); x = Counter(a for a, _ in sh[:h]); y = Counter(b for _, b in sh[:h])
+        w = lambda c: math.log2((j[c] + 1) / (x[c[0]] * y[c[1]] / n + 1))
+        base = lambda P: sum(map(w, P)) / len(P)
+
+        def null(P):
+            ys = [b for _, b in P]; rng.shuffle(ys); return base(list(zip([a for a, _ in P], ys)))
+        ri.append(base(sh[h:]) - null(sh[h:])); ra.append(base(acr) - null(acr))
+    return sum(ri) / reps, sum(ra) / reps
+
+
+def score_pairs(pages, intact=None, minlen=1):
+    inl, acr = [], []
+    for pi, pg in enumerate(pages):
+        I = intact[pi] if intact else [[True] * len(l) for l in pg]
+        L = [[(letters(w), k) for w, k in zip(l, i)] for l, i in zip(pg, I)]
+        for a, b in zip(L, L[1:]):
+            if a and b and a[-1][0] and b[0][0] and a[-1][1] and b[0][1] and min(len(a[-1][0]), len(b[0][0])) >= minlen:
+                acr.append((a[-1][0][-1], b[0][0][0]))
+        for l in L:
+            for (w1, k1), (w2, k2) in zip(l, l[1:]):
+                if w1 and w2 and k1 and k2:
+                    inl.append((w1[-1], w2[0]))
+    return inl, acr
+
+
+def score():
+    """After section 132 (findings.md, 133): the MI ratio R on a few hundred line joins over 27 x 27 letter cells is
+    noisy; this measure only asks whether the joins carry the in-line junction, cell by cell."""
+    dss, _ = load_dss()
+    S = sources()
+    C = load_control()
+    print('Доля стыка, которая проходит через перенос (вес пары знаков из половины пар внутри строки)')
+    rows = [('рукопись Войнича', sd.manuscript(), None, 1)]
+    for sc in ('1Qisaa', '4Q418', '11Q19', '1QHa', 'CD', '11Q5'):
+        rows.append((f'DSS {sc}', [[[g for g, _, _ in l] for l in fr] for fr in dss[sc]],
+                     [[[i for _, _, i in l] for l in fr] for fr in dss[sc]], 1))
+    for sc, a, b in (('1Qisaa', 0, 27), ('1Qisaa', 27, 54)):
+        rows.append((f'DSS {sc} столбцы {a + 1}-{b}', [[[g for g, _, _ in l] for l in fr] for fr in dss[sc][a:b]],
+                     [[[i for _, _, i in l] for l in fr] for fr in dss[sc][a:b]], 1))
+    rows.append(('DSS 4Q418, края 3+ буквы', [[[g for g, _, _ in l] for l in fr] for fr in dss['4Q418']],
+                 [[[i for _, _, i in l] for l in fr] for fr in dss['4Q418']], 3))
+    for n_ in ('Ar 1977', 'Ar 609', 'Ar 417', 'Syr Jerusalem 36', 'Syr Vienna 1'):
+        rows.append((n_, S[n_], None, 1))
+    for k in sorted(C):
+        rows.append((k, C[k], None, 1))
+    for name, pages, intact, ml in rows:
+        inl, acr = score_pairs(pages, intact, ml)
+        mi, ma = join_score(inl, acr)
+        print(f'   {name:28s} внутри строки {mi:.3f}, через перенос {ma:.3f} ({len(acr)} пар), доля {ma / mi:.2f}')
+    for sc in ('1Qisaa', '4Q418', '11Q19'):
+        n = one = 0
+        for fr in dss[sc]:
+            for l in fr:
+                if l and l[-1][2] and letters(l[-1][0]):
+                    n += 1; one += len(letters(l[-1][0])) == 1
+        print(f'   DSS {sc}: последнее слово строки из одной буквы — {one} из {n} ({one / n:.1%})')
+
 def posthoc():
     """After the rule (findings.md, section 132): is the break in 1QIsaa and 4Q418 more than noise, and is it the
     line or the paragraph (a line that ends in unwritten space ends a section)?"""
@@ -573,6 +638,8 @@ def main():
     args = sys.argv[1:]
     if '--posthoc' in args:
         return posthoc()
+    if '--score' in args:
+        return score()
     if '--gates' in args or '--real' in args:
         ok, g3 = gates()
         if '--real' in args:
