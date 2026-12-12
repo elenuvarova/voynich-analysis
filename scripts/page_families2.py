@@ -45,7 +45,7 @@ def neigh(pages):
     global NB
     rep = [t for t, n in c.items() if n >= 3]
     nb = NA.neighbours(rep)
-    NB = {t: [u for u, _ in nb.get(t, ())] for t in rep}
+    NB = {t: sorted(u for u, _ in nb.get(t, ())) for t in rep}   # sorted: set order follows the hash seed
     return c, {t: [t] + NB[t] for t in rep}
 
 

@@ -46,7 +46,7 @@ def neigh(pages):
     c = Counter(w for p in pages for l in p for w in l)
     rep = [t for t, n in c.items() if n >= 3]
     nb = NA.neighbours(rep)
-    return c, {t: [t] + [u for u, _ in nb.get(t, ())] for t in rep}
+    return c, {t: [t] + sorted(u for u, _ in nb.get(t, ())) for t in rep}   # sorted: set order follows the hash seed
 
 
 def redraw(pages, c, cand, alpha, seed):

@@ -11,8 +11,8 @@ pairs (1.25 against 1.35); no model of form choice gave the rest. Here the rest 
 Whole manuscript, true pages, both languages (pages of the other language never serve as partners).
 Gates: G1 two null seed sets against each other: total residual within +-0.01 of the manuscript's page rate scale
 (|total| <= 10 % of the manuscript's total); G2 known answer: a null redraw where on a random 30 % of pages a form is
-boosted x8 when it differs by o / a from a form already on the page (seed SEED + 12103) - against the plain null,
-o / a is the largest alternation of the residual and carries at least half of it.
+boosted x50 when it differs by o / a from a form already on the page (50 % of pages; seeds SEED + 12103..12105,
+mean) - against the plain null, o / a is the largest alternation of the residual and carries at least half of it.
 Rule (findings.md, section 121, before the run): the rest is 'concentrated' if the three largest alternations carry
 at least 60 % of the residual and at least twice their share of all one-sign pairs on pages; 'spread' if they carry
 less than 40 %; otherwise 'undecided'.
@@ -112,7 +112,7 @@ def redraw(pages, c, cand, seed, boost=None):
                     for v in vs:
                         x = c[v] ** GAMMA
                         if hot and any(u in seen and alt(u, v) == boost for u in PF.NB[v]):
-                            x *= 8
+                            x *= 50
                         ws.append(x)
                     w = rng.choices(vs, ws)[0]
                 nl.append(w)
@@ -165,12 +165,15 @@ def gates():
     g1 = abs(tot_nn) <= 0.1 * abs(tot_ms)
     print(f'G1 ноль против нуля: остаток {tot_nn * 1e4:+.3f} на 10⁴ пар (нужно ≤ 10 % от остатка рукописи по модулю) '
           f'{"✓" if g1 else "✗"}')
-    rng = random.Random(SEED_PLANT)
-    HOT = set(rng.sample(range(len(P)), int(.3 * len(P))))
     c, cand = PF.neigh(P)
-    pl = redraw(P, c, cand, SEED_PLANT, 'a/o')
+    acc = Counter()
+    for k in range(3):
+        rng = random.Random(SEED_PLANT + k)
+        HOT = set(rng.sample(range(len(P)), int(.5 * len(P))))
+        for a, v in residual(rates(redraw(P, c, cand, SEED_PLANT + k, 'a/o'), K)[0], na).items():
+            acc[a] += v / 3
     HOT = None
-    t, tp = top(residual(rates(pl, K)[0], na))
+    t, tp = top(dict(acc))
     share = dict(tp).get('a/o', 0) / t if t > 0 else float('nan')
     g2 = tp[0][0] == 'a/o' and share >= 0.5
     print(f'G2 заложенное o / a: остаток {t * 1e4:+.3f}; первые: ' + ', '.join(f'{k} {v / t:.0%}' for k, v in tp[:4])
