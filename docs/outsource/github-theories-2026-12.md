@@ -14,7 +14,7 @@
 | [eo777/vms-dynamic-citation](https://github.com/eo777/vms-dynamic-citation) | генератор Тимма, управляемый позиционной моделью по 50 двойным листам | двойной лист (разделы 32–36) |
 | [kyourin/voynich-vowel-boundary-hypothesis](https://github.com/kyourin/voynich-vowel-boundary-hypothesis) | пробел кодирует одну из 5 гласных, слова — согласные латыни | бюджет битов (92) |
 | [Last-Attempt/Voynich-Null-Cipher](https://github.com/Last-Attempt/Voynich-Null-Cipher) | каждый второй знак пустой | вероятно, отпадает по h2 |
-| [disputache/voynich-decipherment-illusion](https://github.com/disputache/voynich-decipherment-illusion) | контроль: при свободе «анаграммы и два языка» 81 % слов «читается» и в рукописи, и в бессмысленном тексте (57 %) | контроль для любых «прочтений» |
+| [disputache/voynich-decipherment-illusion](https://github.com/disputache/voynich-decipherment-illusion) | контроль: при свободе «анаграммы и два языка» 81 % слов «читается» и в рукописи, и в бессмысленном тексте (57 %) | контроль для любых «прочтений». **Проверено (116):** код автора воспроизведён байт в байт (зёрна 7 и 2026); на словаре из фильма генераторы Тимма, SachekDenis и Naibbe «читаются» на 72–81 % при 80,8 % у рукописи, немецкий — 82 %, латынь Цезаря — 55 %. Перевес рукописи над бессмыслицей объясняется богатым словарём той бессмыслицы |
 | [Frostbyrne/voynich-testbench](https://github.com/Frostbyrne/voynich-testbench) | мощность теста против марковского нуля 3-го порядка падает до ~6 % | к нашим порогам мощности |
 
 Заявления «прочтений» без чисел (старосингальский, венецианский, старославянский, иврит, золотое сечение и т. п.): okesipoke, Ecstatic-Magician, holdulv-2nd, dmitrijkiltau, DarrinRBourgeois-Maker и другие. Их проверяют только тестом вида Disputache.
