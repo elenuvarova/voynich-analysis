@@ -173,6 +173,22 @@ def judged(R):
     return ne['start'] >= LFD.MIN_EDGE and ne['end'] >= LFD.MIN_EDGE, ne
 
 
+def report_stable(R, label):
+    """line_forms_de.report_in_bases with ties broken by the value itself: find_in_bases orders rows by a set, so
+    rows with equal E/M (often x inf) would print in a different order from run to run; the counts do not change."""
+    res = {}
+    for kind, name in (('start', 'начало'), ('end', 'конец')):
+        rows, hits = LFD.find_in_bases(R, kind)
+        key = lambda r: (-r[6] if r[4] >= .05 and r[3] >= LFD.MIN_EDGE else 0, r[0])
+        rows, hits = sorted(rows, key=key), sorted(hits, key=key)
+        top = [r for r in rows if r[4] >= .05 and r[3] >= LFD.MIN_EDGE][:3]
+        print(f'   {label:40s} {name:6s}: ' + '; '.join(
+            f'{v} осн {nb}/{nbe} край {E:.0%} ({ne}) серед {M:.1%} ×{x:.1f}' for v, nb, nbe, ne, E, M, x in top) +
+              (f'  -> ФОРМА КРАЯ: {", ".join(r[0] for r in hits)}' if hits else ''))
+        res[kind] = hits
+    return res
+
+
 def gates(sel, data):
     print('== G0: загрузчик читает ReM')
     ok0 = True
@@ -241,7 +257,7 @@ def real(data):
         for name, lab, R, ok, ne, genre in data[key]:
             if not ok:
                 continue
-            res = LFD.report_in_bases(R, f'{name} {lab}'[:40])
+            res = report_stable(R, f'{name} {lab}'[:40])
             n['judged'] += 1
             n['start'] += bool(res['start']); n['end'] += bool(res['end'])
             verse = 'V' in genre
