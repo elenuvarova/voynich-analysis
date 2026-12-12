@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Section 130: Referenzkorpus Mittelhochdeutsch (ReM 2.0, 1050-1350; CC BY-SA 4.0), CorA-XML with pages, lines and
+# Section 131: Referenzkorpus Mittelhochdeutsch (ReM 2.0, 1050-1350; CC BY-SA 4.0), CorA-XML with pages, lines and
 # lemma / POS / morphology, the same format as ReF. Roussel, Klein, Dipper, Wegera, Wich-Reif (2024), Zenodo 12825872.
 set -euo pipefail
 mkdir -p data/rem/ex

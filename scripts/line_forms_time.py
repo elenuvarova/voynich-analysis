@@ -1,7 +1,7 @@
-"""Section 130. Line-edge forms in German manuscripts before 1350 and after 1450, by the rule of section 49.
+"""Section 131. Line-edge forms in German manuscripts before 1350 and after 1450, by the rule of section 49.
 
 Sections 48, 49, 53 found that no German scribe of 1350-1500 marks both edges of the line (0 of 34), and 58b found
-the same, descriptively, in 84 CATMuS manuscripts of 1300-1500. Section 120: this is the one main property that was
+the same, descriptively, in 84 CATMuS manuscripts of 1300-1500. Section 130: this is the one main property that was
 compared only with scribes of the period. Does 'no scribe marks both edges' hold at other times?
 
 Texts (German manuscripts with real scribal lines, diplomatic transcription, lemma + POS + morphology):
@@ -25,7 +25,7 @@ Gates (--gates; no line-edge verdict of a new manuscript is printed):
   G2 known answer on four new manuscripts (two early, one of each late period): a planted edge form is found at both
      edges, shuffled positions give nothing
   G3 at least 10 judged manuscripts in each period, else that period is 'undecided' whatever it shows
-Rule (findings.md, section 130, written before --real): per period, 'holds' if no judged manuscript marks both
+Rule (findings.md, section 131, written before --real): per period, 'holds' if no judged manuscript marks both
 edges and 10+ are judged; 'does not hold' if one or more marks both; otherwise 'undecided'.
 usage: python3 -I scripts/line_forms_time.py --gates | --real"""
 import glob
