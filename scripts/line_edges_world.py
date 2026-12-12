@@ -32,7 +32,7 @@ with 30+ edge words at each edge; a planted form found at both edges is required
 'judged'; the first version made it a gate and two small Arabic manuscripts failed it at the end); G3 on DSS the base without lemmas gives the lemma verdicts in at least
 90 % of judged scrolls (start and end separately), else measure 1 is description only for Arabic and Syriac.
 Rule and expectations: findings.md, section 132, written before --real.
-usage: python3 -I scripts/line_edges_world.py --gates | --real"""
+usage: python3 -I scripts/line_edges_world.py --gates | --real | --posthoc"""
 import multiprocessing  # noqa: F401  (stdlib struct before scripts/struct.py, as narrow_rule.py)
 import glob
 import os
@@ -161,8 +161,9 @@ def _slots(v):
     return s
 
 
-def load_dss():
-    """-> ({scroll: [fragment = [line = [(glyph, base, intact), ...]]]}, biblical scroll set)."""
+def load_dss(with_vac=False):
+    """-> ({scroll: [fragment = [line = [(glyph, base, intact), ...]]]}, biblical scroll set); with_vac: also
+    {scroll: [fragment = [line ends in unwritten space (vacat)]]} (for --posthoc only)."""
     otype = {}
     with open(f'{W}/dss/otype.tf', encoding='utf-8') as fh:
         body = False
@@ -223,10 +224,18 @@ def load_dss():
             flush()
     flush()
     out = defaultdict(lambda: defaultdict(list))
+    vend = defaultdict(lambda: defaultdict(list))
+    vac = _tf('vac') if with_vac else {}
     for (sc, fr, ln), ws in sorted(lines.items(), key=lambda kv: min(x[0] for x in kv[1])):
         out[scroll[sc]][fr].append([(g, b, i) for _, g, b, i in sorted(ws)])
+        if with_vac:
+            last_word = max(x[0] for x in ws)
+            vend[scroll[sc]][fr].append(any(vac.get(t) == '1' for t in _slots(oslots[ln]) if t > last_word))
     bibl = {scroll[n] for n in range(s0, s1 + 1) if bib.get(n) in ('1', '2')}
-    return {sc: list(frs.values()) for sc, frs in out.items()}, bibl
+    res = {sc: list(frs.values()) for sc, frs in out.items()}
+    if with_vac:
+        return res, bibl, {sc: list(frs.values()) for sc, frs in vend.items()}
+    return res, bibl
 
 
 def load_control():
@@ -317,8 +326,10 @@ def across(pairs_by_page, seed=SEED_ACROSS, n_perm=sd.NPERM):
     return obs - sum(null) / n_perm, sum(map(len, byc))
 
 
-def junction_text(pages, intact=None):
-    """pages: [page = [line = [word]]]; intact: same shape of booleans (DSS) or None. -> dict(within, across, R, n)."""
+def junction_text(pages, intact=None, skip_after=None, null_sd=False):
+    """pages: [page = [line = [word]]]; intact: same shape of booleans (DSS) or None. -> dict(within, across, R, n).
+    --posthoc only: skip_after [page = [line flag]] drops the pair after a flagged line; null_sd adds the spread of
+    the 'across' null."""
     segs, pairs = [], []
     for pi, pg in enumerate(pages):
         pp = []
@@ -335,14 +346,72 @@ def junction_text(pages, intact=None):
                     cur = []
             if len(cur) >= 2:
                 segs.append(cur)
-        for (a, ia), (b, ib) in zip(zip(L, I), list(zip(L, I))[1:]):
-            if a and b and a[-1] and b[0] and ia[-1] and ib[0]:
+        flags = skip_after[pi] if skip_after else [False] * len(pg)
+        for (a, ia), (b, ib), f in zip(zip(L, I), list(zip(L, I))[1:], flags):
+            if a and b and a[-1] and b[0] and ia[-1] and ib[0] and not f:
                 pp.append((a[-1][-1], b[0][0]))
         pairs.append(pp)
     within = NB.junction(segs)
     acr, n = across(pairs)
-    return dict(within=within, across=acr, R=acr / within if within > 0 else float('nan'), n=n,
-                words=sum(map(len, segs)))
+    out = dict(within=within, across=acr, R=acr / within if within > 0 else float('nan'), n=n,
+               words=sum(map(len, segs)))
+    if null_sd:
+        byc = [p for p in pairs if len(p) >= 2]
+        rng = random.Random(SEED_ACROSS)
+        null = []
+        for _ in range(sd.NPERM):
+            sh = []
+            for p in byc:
+                ys = [y for _, y in p]; rng.shuffle(ys); sh += [(x, y) for (x, _), y in zip(p, ys)]
+            null.append(voy.mi(sh))
+        mu = sum(null) / len(null)
+        out['sd'] = (sum((x - mu) ** 2 for x in null) / len(null)) ** .5
+    return out
+
+
+def reflow_pages(pages, intact=None):
+    """--posthoc: the words of each page as one stream, shifted by half a line and poured back into the same line
+    lengths (sachek.reflow for pages)."""
+    out, outi = [], []
+    for pi, pg in enumerate(pages):
+        I = intact[pi] if intact else [[True] * len(l) for l in pg]
+        ws = [w for l in pg for w in l]
+        iv = [k for l in I for k in l]
+        lens = [len(l) for l in pg]
+        sh = max(1, (lens[0] if lens else 2) // 2)
+        ws, iv = ws[sh:] + ws[:sh], iv[sh:] + iv[:sh]
+        nl, ni, k = [], [], 0
+        for n_ in lens:
+            nl.append(ws[k:k + n_]); ni.append(iv[k:k + n_]); k += n_
+        out.append(nl); outi.append(ni)
+    return out, outi
+
+
+def posthoc():
+    """After the rule (findings.md, section 132): is the break in 1QIsaa and 4Q418 more than noise, and is it the
+    line or the paragraph (a line that ends in unwritten space ends a section)?"""
+    dss, bibl, vend = load_dss(with_vac=True)
+    S = sources()
+    print('Проверка после правила: разброс нуля «через перенос», строки, переломленные на полстроки, и пары строк '
+          'без строки, кончающейся пустым местом (vacat)')
+    cases = [('рукопись Войнича', [[l for l in ch] for ch in sd.manuscript()], None, None)]
+    for sc in ('1Qisaa', '4Q418', '11Q19', '1QHa', 'CD', '11Q5'):
+        cases.append((f'DSS {sc}', [[[g for g, _, _ in l] for l in fr] for fr in dss[sc]],
+                      [[[i for _, _, i in l] for l in fr] for fr in dss[sc]], vend[sc]))
+    for n_ in ('Ar 1977', 'Ar 609', 'Syr Jerusalem 36', 'Syr Vienna 1'):
+        cases.append((n_, S[n_], None, None))
+    for name, pages, intact, ve in cases:
+        m = junction_text(pages, intact, null_sd=True)
+        rp, ri = reflow_pages(pages, intact)
+        mr = junction_text(rp, ri if intact else None)
+        line = (f'   {name:20s} внутри {m["within"]:.3f}; через перенос {m["across"]:+.3f} (сд нуля {m["sd"]:.3f}, '
+                f'z {m["across"] / m["sd"]:+.1f}), R {m["R"]:.2f}; на полстроки: {mr["across"]:+.3f}, R {mr["R"]:.2f}')
+        if ve:
+            nv = sum(map(sum, ve))
+            mv = junction_text(pages, intact, skip_after=ve, null_sd=True)
+            line += (f'; без {nv} строк с vacat на конце: {mv["across"]:+.3f} (сд {mv["sd"]:.3f}, {mv["n"]} пар), '
+                     f'R {mv["R"]:.2f}')
+        print(line)
 
 
 def junction_judged(m):
@@ -502,6 +571,8 @@ def real(g3):
 
 def main():
     args = sys.argv[1:]
+    if '--posthoc' in args:
+        return posthoc()
     if '--gates' in args or '--real' in args:
         ok, g3 = gates()
         if '--real' in args:
