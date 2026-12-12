@@ -191,7 +191,7 @@ def gates():
     print(f'G6 заложенный ответ раздела 137 {"✓" if ok6 else "✗"}; кандидат раздела 93 {"✓" if ok5 else "✗"}')
     ok = ok1 and ok5 and ok6 and cand is not None
     print(f'Ворота {"пройдены" if ok else "НЕ ПРОЙДЕНЫ"}')
-    return ok, dict(B), sel, desc, fit, ref, tau, picked, cand, ms
+    return ok, {p: i for p, i, _ in B}, sel, desc, fit, ref, tau, picked, cand, ms
 
 
 def real():
