@@ -1,4 +1,4 @@
-"""Section 123: is there a period in the text - a key that goes round a circle once per word or once per line
+"""Section 134: is there a period in the text - a key that goes round a circle once per word or once per line
 (7 planets, 12 signs, 28 lunar mansions, 30 degrees of a sign)?
 
 If the table is changed round a circle of p positions at every word (or every line), words (lines) a whole circle

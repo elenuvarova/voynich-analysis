@@ -1,4 +1,4 @@
-"""Section 124: numeral systems for the number of a word. Does a known way of writing numbers, without a table found
+"""Section 135: numeral systems for the number of a word. Does a known way of writing numbers, without a table found
 by search, give the manuscript's word shape, and with the scribal rule of section 93 on top, its junction?
 
 Dante (verse = line, section 93 text, 34 857 words, 7025 types); every word is replaced by its number = its place
@@ -20,7 +20,7 @@ Measures: h2, mean length, sigma of length, TV distance between length distribut
 manuscript paragraph text), number of signs with share > 0.1 %, signs locked to a place (voy.locked), neighbours one
 sign apart (word_code_families.fam). Then the scribal rule candidate of section 93 on top (word_code_families.apply)
 with the section-85/93 measures (a13_residual.measure; junction and line break by a13_verbose.holds).
-Rule (findings.md, section 124, before the run): a system 'gives the word shape' if h2 within 0.15 and length within
+Rule (findings.md, section 135, before the run): a system 'gives the word shape' if h2 within 0.15 and length within
 0.3 (section 85), sigma within 0.3, length TV distance <= TAU (gate G3), and 9-36 signs; a 'candidate' if with the
 rule on top it also holds the section-93 core (word_code_families.holds93) and the length TV distance stays <= TAU.
 Gates: G1 the section-15 row again (Latin, number by frequency, subtractive: h2 1.91, length 6.10, sigma 3.29);
