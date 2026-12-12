@@ -118,7 +118,7 @@ def count(pages, langs):
                         k = ca * cq[b]
                         acc[('p', pl)][1] += k
                         acc[('f', ''.join(sorted(fclass(freq[a]) + fclass(freq[b]), key='RMF'.index)))][1] += k
-        out.append((acc, tot_s, tot_o))
+        out.append((dict(acc), tot_s, tot_o))
     return out
 
 
