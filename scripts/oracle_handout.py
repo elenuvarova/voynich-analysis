@@ -442,7 +442,7 @@ def table(R):
             print(f'\n{b} ({role}): не судится — {r["skip"]}')
             continue
         print(f'\n{b} ({role}; слов {r["words"]}, страниц {r["pages"]}, разных {r["types"]}; '
-              f'аналитическое отношение со своим написанием {r["ident_an"]:.3f}; {r["sec"]:.0f} с)')
+              f'аналитическое отношение со своим написанием {r["ident_an"]:.3f})')
         print(HEAD)
         print(fmt('основа', r['base_even'], SW.judge(r['base_even'])))
         print(fmt('раздача по квантилям', r['rank'], SW.judge(r['rank'])))
