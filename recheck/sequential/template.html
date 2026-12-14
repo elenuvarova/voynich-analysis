@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Войнич · Может ли модель написать похожую книгу</title>
+<style>
+:root{--ink:#172e35;--dim:#4d6267;--teal:#08685e;--accent:#ac4820;--paper:#fbfaf7;--rule:#ccd8d4;--tint:#e7f2ef}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 system-ui,-apple-system,sans-serif}
+main{width:min(100% - 44px,900px);margin:0 auto;padding:52px 0 64px}
+header{border-top:5px solid var(--ink);padding:19px 0 22px}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px;line-height:1.55;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:var(--teal)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
+h1{font-size:clamp(38px,5.5vw,62px);margin:30px 0 22px}
+h2{font-size:clamp(28px,4vw,39px);margin:10px 0 20px}
+h3{font-size:21px;line-height:1.4;margin:25px 0 12px}
+.lead{font:clamp(21px,2.4vw,25px)/1.44 Georgia,serif;letter-spacing:-.01em;max-width:820px}
+p,li{max-width:82ch;margin:12px 0}
+.note,figcaption,footer,details{font-size:14px;color:var(--dim);line-height:1.55}
+section{padding:30px 0 26px;border-top:1px solid var(--rule)}
+a{color:var(--teal);text-underline-offset:.18em}
+code{font: .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+nav,.links{display:flex;flex-wrap:wrap;gap:6px 21px;margin:22px 0 6px;font-size:15px}
+figure,.box,.controls{margin:23px 0;padding:24px 26px;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.box{background:var(--tint);border:0;border-left:4px solid var(--teal);border-radius:0}
+.box p{margin:0}
+figcaption{margin-top:15px}
+.key{display:flex;flex-wrap:wrap;gap:6px 19px;margin:0 0 20px;color:var(--dim);font-size:14px}
+.key span:before{content:'';display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--teal)}
+.key span+span:before{background:var(--accent)}
+.bar{display:grid;grid-template-columns:30% 1fr;align-items:center;margin:15px 0;gap:9px}
+.bar strong{font-size:15px;font-weight:540}
+.bar div{margin-right:62px}
+.bar span{margin:3px 0;display:flex;align-items:center;font-size:14px;height:20px;font-variant-numeric:tabular-nums}
+.bar i{height:13px;background:var(--teal);flex-shrink:0}
+.bar span+span i{background:var(--accent);height:10px}
+.bar b{padding-left:8px;white-space:nowrap;font-weight:600}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}
+.numbers div{padding:12px 18px;font-size:15px;background:white;border-left:2px solid var(--rule)}
+.numbers div:last-child{background:var(--tint);border-color:var(--teal)}
+.numbers b{display:block;color:var(--teal);font:44px/1.2 Georgia,serif}
+.controls{display:flex;gap:24px;flex-wrap:wrap;padding:16px 21px}
+label{flex:1;min-width:145px;font-size:14px;font-weight:600}
+select{display:block;width:100%;margin:7px 0 2px;padding:10px;border:1px solid #69837c;border-radius:4px;background:white;color:var(--ink);font:16px system-ui}
+.scroll{overflow-x:auto;margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink)}
+caption{text-align:left;font-weight:650;font-size:16px;padding:0 0 9px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:9px;vertical-align:top}
+th:first-child{text-align:left;padding-left:4px}
+thead th{color:var(--teal);font-weight:650}
+tbody th{font-weight:530}
+td{white-space:nowrap}
+details{margin-top:18px;border-top:1px dashed var(--rule);padding:15px 0 0}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:16px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{padding-top:25px;border-top:2px solid var(--ink)}
+ol,ul{padding-left:1.3em}
+li::marker{font-weight:700;color:var(--teal)}
+@media(max-width:680px){
+main{width:calc(100% - 36px);padding-top:24px}body{font-size:16px}.bar{display:block}.bar strong{margin-top:20px}figure,.box,.controls{padding:17px 15px}.meta{font-size:11px}
+.numbers{grid-template-columns:1fr;gap:6px}.numbers div{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.numbers b{font-size:32px;min-width:82px}
+thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+tbody,table,caption{display:block}
+tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;border-top:1px solid var(--rule);padding:10px 5px}
+tbody th,tbody th:first-child{grid-column:1/-1;padding:0;border:0;font-size:15px;font-weight:650}
+tbody td{display:block;text-align:left;border:0;padding:0;font-size:14px;min-width:0;white-space:normal}
+tbody td:before{display:block;content:attr(data-label);font-size:12px;color:var(--dim);line-height:1.35}}
+@media print{body{font-size:11pt;background:white}main{width:100%;padding:0}nav,.links,.controls{display:none}figure,.box,.scroll,.numbers{break-inside:avoid}h2,h3,.meta{break-after:avoid}.bar i,.key span:before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.scroll{overflow:visible}table{font-size:9pt}}
+.bar{grid-template-columns:31% 1fr}.bar div{margin-right:70px}
+h3{font-size:19px}figure h3{margin-top:0}
+.hit{background:#edf5f2}.hit td:last-child{color:var(--teal);font-weight:700}
+.list{padding:0 12px}.controls label:last-child{flex-grow:1.55}.controls{gap:16px}
+#memo{min-height:44px}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:20px}
+.readout article{border-top:3px solid var(--teal);padding:8px 15px 15px;background:white}
+.readout article+article{border-color:var(--accent)}
+.readout h3{font-size:16px;margin:6px 0 15px}
+.readout p{font:15px/1.82 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:0 0 10px}
+.readout p:last-child{border:0;margin:0;padding:0}
+mark{background:#d7eee5;color:#103c37;padding:.08em .12em}
+.readout article+article mark{background:#fbe2d2;color:#632c19}
+#summary th,#summary td{font-size:13px}
+@media(max-width:750px){.readout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:minmax(0,1fr)}.bar{display:block}.bar strong{display:block;margin-bottom:8px}.bar div{margin-right:62px}#summary tbody th{font-size:15px}}
+@media(min-width:681px) and (max-width:820px){th,td{padding:6px 4px}#summary td{white-space:normal}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head>
+<body><main>
+<header>
+<div class="meta"><span>Рукопись Войнича · Проверка генератора</span><span>14 декабря 2026</span></div>
+<h1>Может ли модель написать похожую книгу?</h1>
+<p class="lead">Модель хорошо воспроизводит один признак порядка слов. Сложнее оказалось выбрать, какие слова появятся на странице и какие из них окажутся рядом. На шести из десяти заранее выбранных показателей расхождение с рукописью сохранилось при проверке на других листах и в других транскрипциях.</p>
+<nav aria-label="Разделы"><a href="#method">Опыт</a><a href="#order">Порядок</a><a href="#page">Словарь</a><a href="#copy">Повторы</a><a href="#summary">Десять проверок</a><a href="#explore">Сравнение</a><a href="#sample">Примеры</a></nav>
+</header>
+<section id="method">
+<div class="meta">01 · Постановка опыта</div>
+<h2>Каждую страницу начинаем с пустого листа</h2>
+<div class="numbers">
+<div><b>197</b>страниц ZL3b</div><div><b>34 309</b>слов в каждой записи ZL</div><div><b>100</b>записей основной модели ZL</div>
+</div>
+<p>Прежняя модель угадывала следующее слово, видя подлинный текст слева. Теперь каждое выбранное ею слово становится частью её собственной истории. Так ошибки в начале страницы могут повлиять на весь оставшийся текст.</p>
+<p>Для каждой строки известны её длина в словах, начало абзаца, раздел, группа A или B и рука при наличии. Ни одного слова проверочной страницы в основном опыте генератору не сообщают. Все страницы одного двойного листа всегда откладываются вместе.</p>
+<details><summary>Как выбирается слово</summary>
+<ol><li>Модель может построить слово по знакам или взять его по частоте на других листах. Ещё она может повторить уже написанное или взять форму, отличающуюся на одну вставку, удаление либо замену знака.</li>
+<li>В памяти хранятся предшествующая часть страницы и отдельно последние 3, 8 и 20 слов. Вероятность выбора каждого источника зафиксирована по предыдущему опыту, в котором веса подбирались для прогноза по другим листам.</li>
+<li>После выбора источника более вероятными становятся начала слов, которые в обучении чаще следовали за последним знаком предыдущего слова. В начале строки эту поправку отключаем. При переходе на новую страницу очищаем память.</li></ol>
+<p>В модели используются 16 источников вероятностей с разными весами по группам A/B и частям разбиения. Модель обучалась на внутренних позициях. В основном опыте она применяется также к краям. В отдельной версии крайние слова выбирались по их позиции на других листах.</p></details>
+</section>
+<section id="order">
+<div class="meta">02 · Что удалось воспроизвести</div>
+<h2>Одного правила стыка хватает для близкого результата в выборе порядка</h2>
+<p>В каждой строке поменяли местами два разных внутренних слова. По сочетаниям последних и первых знаков соседних слов нужно выбрать исходный вариант. Равная оценка даёт половину балла. Результат случайного выбора — 50%.</p>
+<figure>
+<h3>Как часто удаётся узнать исходный порядок</h3>
+<div class="key"><span>Рукопись</span><span>Генерация</span></div>
+[[ORDER]]
+<figcaption>Для оригинала ZL доступны 89 493 обмена. При свободной генерации оценка близка, но не совпадает точно. Центральные 95% искусственных книг дали 72,25–73,41%. При изменении состава листов разница с оригиналом уже неустойчива.</figcaption>
+</figure>
+<p>Это выбор из двух предложенных вариантов. Доля правильных ответов ничего не говорит о доле расшифрованных слов. В генератор встроено то же правило стыка, которым мы проверяем результат.</p>
+<h3>Что происходит при переносе</h3>
+<p>В другом опыте проверялись только два стыка на странице. В рукописи правильная пара опознавалась в 61,67% случаев внутри строки и в 51,24% при переносе. Разница составила 10,43 процентного пункта. Генератор даёт 13,03 пункта. Если продолжать то же правило через перенос, разница исчезает и получается −0,21 пункта.</p>
+<p>Когда модель получила настоящие края строк, разница составила 10,35 пункта. При этом межстрочные стыки были заданы заранее. Выбор крайних слов по отдельным спискам с других листов дал 13,38 пункта. Такой способ восстанавливает частоту конечного <code>m</code> (15,09% против 15,19%), но не величину эффекта переноса.</p>
+</section>
+<section id="page">
+<div class="meta">03 · Чего не хватает</div>
+<h2>Даже с готовым набором слов модель редко ставит похожие формы рядом</h2>
+<p>В оригинале 12,79% внутренних слов отсутствуют на обучающих листах. У генератора таких слов 6,74%. При этом форм, которые мы уже видели на этой странице в предыдущих строках, у оригинала тоже больше — 35,70% против 31,27%.</p>
+<div class="box"><p><strong>Что даёт знание страницы?</strong> До начала каждой строки прогнозируем пять слов. В оригинале добавление истории страницы повышает долю строк хотя бы с одним попаданием внутри с 47,35% до 50,66%. Выигрыш по неокруглённым числам составляет 3,30 пункта. В свободной генерации он равен 0,26 пункта.</p></div>
+<p>Чтобы отделить выбор слов от их расстановки, оставили на месте края строк. Все внутренние слова одной страницы сложили в единый список с повторами и отсортировали, скрыв исходные позиции. Затем заполнили места по очереди, каждое вхождение использовали один раз.</p>
+<p>При случайном выборе из этого списка выигрыш от истории страницы вернулся к 2,84 пункта. С поправкой на стыки он составил 2,83 пункта, а выбор порядка достиг 72,03%. Значительную часть эффекта прогноза можно получить за счёт самого состава страницы. В этом условном опыте ответ на вопрос о выборе слов уже дан модели.</p>
+<figure>
+<h3>Соседние слова, различающиеся на один знак, на тысячу пар</h3>
+<div class="key"><span>Рукопись</span><span>Генерация</span></div>
+[[NEAR]]
+<figcaption>В знаменатель входят все соседние пары внутри строк. Засчитывается ровно одна правка между словами длиной хотя бы три знака. При заданном наборе используются стыки. Равномерный выбор даёт 22,23 пары на тысячу.</figcaption>
+</figure>
+<p>При известном наборе слов и выборе по стыкам разрыв составляет 5,60 пары на тысячу в ZL, 5,38 в RF и 5,65 в IT. В ZL даже после исключения крайних слов остаётся 29,91 против 24,08. Точные повторы через одно слово тоже встречаются чаще в оригинале — 11,61 против 7,82 на тысячу.</p>
+<p class="note">Здесь проверена конкретная последовательная расстановка. Избыток похожих соседей сам по себе не отличает редактирование соседнего слова от употребления связанных форм, локальной смены темы или особенностей транскрипции.</p>
+</section>
+<section id="copy">
+<div class="meta">04 · Дополнительный опыт</div>
+<h2>Какие слова повторять</h2>
+<p>«Незнакомая форма» здесь означает отсутствие на обучающих листах. Форма может встречаться несколько раз на одной проверочной странице. Для каждой позиции после первой строки мы спросили, повторится ли незнакомая форма из более ранних строк этой страницы.</p>
+<p>В свободной генерации ZL получилось в среднем 122 таких возврата против 24 в рукописи. Для проверки на каждой позиции дали модели всю настоящую предысторию. Теперь она видит и все незнакомые ей формы оригинала. Сложили вероятности возврата в этих условиях и получили ещё большее расхождение.</p>
+<div class="scroll"><table>
+<caption>Сколько возвратов к незнакомым формам ожидается при настоящей предыстории</caption>
+<thead><tr><th scope="col">Чтение</th><th scope="col">Наблюдалось</th><th scope="col">До поправки</th><th scope="col">После поправки</th><th scope="col">Бит на слово</th></tr></thead>
+<tbody>[[COPY]]</tbody></table></div>
+<p class="note">Знаменатели составляют 24 939 позиций ZL, 21 484 RF, 24 524 IT. Последний столбец показывает выигрыш в прогнозе точного слова на всех внутренних позициях, включая первые строки. Три чтения относятся к одной книге.</p>
+<p>Изменили только прямое копирование. Иногда модель выбирает из всей памяти, чаще — среди форм, которые уже встретились на других листах. Доля свободного выбора подобрана только на обучающих листах. В ZL она составила от 8,4% до 13,1% в зависимости от части разбиения. Получившийся выигрыш в 0,0158 бита на слово невелик, но сохраняется при повторных выборках листов (от 0,0144 до 0,0171).</p>
+<p><strong>Поправка решает лишь часть задачи.</strong> При самостоятельном письме она снижает число возвратов до 13,5 в среднем. Доля незнакомых форм падает до 6,19%, хотя в оригинале их 12,79%. Прогноз по уже написанному тексту улучшается, а модель по-прежнему порождает слишком мало таких форм.</p>
+<details><summary>Как интерпретировать поправку</summary><p>Критерий известности использует словарь двух других частей рукописи. Это доступный нам способ оценить распространённость формы. Он не означает, что писец сверял слова с каким-либо списком. Причиной могут быть частотность, различия между разделами, особенности записи или чтения. Полный запрет незнакомых форм только в ветви прямого копирования дал меньший выигрыш в ZL, 0,0126 бита на слово.</p></details>
+</section>
+<section id="summary">
+<div class="meta">05 · Основная проверка</div>
+<h2>Шесть устойчивых расхождений</h2>
+<p>Все десять показателей выбраны до первой генерации. В таблице основное чтение ZL и 100 генераций с замороженными весами. Знак разницы показывает, насколько значение у рукописи выше или ниже среднего по моделям.</p>
+<div class="scroll"><table><caption>Исходная модель и рукопись, группы A и B вместе</caption>[[PRIMARY]]</table></div>
+<p class="note">¹ Центральные 99,5% парных разностей по 20 000 повторных выборок двойных листов. Для каждой выборки сначала суммируются средние по записям числители и знаменатели, поэтому середина диапазона может отличаться от средней разницы по отдельным записям. Поправка учитывает десять сравнений.</p>
+<p class="note">² Отметка «Да» требует одновременно трёх условий. Значение ZL за пределами центральных 95% искусственных книг. Показанный диапазон разницы не включает ноль. Знак разницы тот же в RF и IT. Прочерк означает, что хотя бы одно условие не выполнено. Показатели взаимосвязаны.</p>
+<details><summary>Объём данных и контроль расчётов</summary>
+<p>В ZL из 34 857 слов абзацных строк взяты 34 309 слов двух размеченных групп, 4 035 непустых строк. Для прогноза пригодны 26 261 внутренняя позиция в 3 964 строках. Строки с неизвестной рукой сохранены. Сомнительные разделители считаются пробелами по правилам проекта. Масштаб записи и группировка слов зависят от транскрипции.</p>
+<p>Разбиение на 15, 16 и 17 двойных листов фиксировано. Каждая часть по очереди проверочная. Внутренние веса получены при взаимном прогнозе двух оставшихся частей. В повторной выборке листы отбираются целиком внутри A и B с возвращением. Модели при этом не переобучаются. Построены ещё 48 свободных записей RF и 48 IT. Четыре исходных контроля выполнены на ZL по 40 раз. Каждая из четырёх последующих версий выполнена 40 раз на ZL и по 20 раз на RF и IT.</p>
+<p>Для первой свободной генерации подмена настоящих слов с сохранением разметки не изменила вывод ни на одной странице трёх чтений. На 764 позициях проверены вероятности 16 источников. Максимальное расхождение с моделью прогноза меньше 4 × 10⁻¹⁵. Измерения оригинала сверены с предыдущим опытом.</p>
+</details>
+</section>
+<section id="explore">
+<div class="meta">06 · Сравнение условий</div>
+<h2>Что изменится, если поменять правило</h2>
+<div class="controls">
+<label>Чтение<select id="reading"><option value="ZL">ZL3b</option><option value="RF">RF1b</option><option value="IT">IT2a</option></select></label>
+<label>Группа<select id="group"><option value="AB">A и B вместе</option><option value="A">Только A</option><option value="B">Только B</option></select></label>
+<label>Условия<select id="mode"></select></label>
+</div>
+<p id="memo" aria-live="polite"></p>
+<div class="scroll"><table id="compare"><caption></caption><thead><tr><th scope="col">Показатель</th><th scope="col">Рукопись</th><th scope="col">Модель</th><th scope="col">95% записей</th><th scope="col">Разница</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Здесь диапазон показывает разброс отдельных сгенерированных книг при неизменных листах. В таблице выше меняется состав листов. Первые десять строк соответствуют основным мерам. Остальные восемь помогают понять, из чего складывается результат. В RF и IT доступны только проверенные для них варианты.</p>
+</section>
+<section id="sample">
+<div class="meta">07 · Посмотреть текст</div>
+<h2>Одна разметка, разные слова</h2>
+<p>Первые четыре непустые строки первой подходящей страницы каждой группы ZL. Справа или ниже показана первая запись выбранной модели. Выделены слова, уже встречавшиеся в предыдущих строках того же фрагмента.</p>
+<div class="controls">
+<label>Страница<select id="sheet"><option value="0">f1r · A</option><option value="1">f26r · B</option></select></label>
+<label>Пример<select id="version"></select></label>
+</div>
+<div class="readout" aria-live="polite"><article><h3>Рукопись</h3><div id="origin"></div></article><article><h3 id="sampletitle"></h3><div id="written"></div></article></div>
+<p id="examplenote" class="note"></p>
+<div class="links"><a href="sample_full.txt">Полная синтетическая книга</a><a href="sample_selective.txt">Книга с избирательным копированием</a></div>
+</section>
+<footer>
+<p>Материалы проверки от 14 декабря 2026 года. Результат ограничивает конкретный механизм генерации. Он не доказывает наличие или отсутствие языка, шифра или смысла.</p>
+<div class="links"><a href="comparison.csv">Таблица сравнений</a><a href="primary.csv">Основные оценки</a><a href="lexicon.csv">Состав повторов</a><a href="../../recheck/sequential/README.md">Методика и код</a></div>
+</footer>
+</main>
+<script type="application/json" id="source">[[EMBED]]</script>
+<script>
+const byId=id=>document.getElementById(id);
+const {data,labels,modes,examples}=JSON.parse(byId('source').textContent);
+const number=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=x=>number.format(Math.abs(x)<0.005?0:x).replace('-','−');
+function options(field,keys){
+ const sel=byId(field),old=sel.value;
+ sel.replaceChildren(...keys.map(k=>new Option(modes[k][0],k)));
+ if(keys.includes(old))sel.value=old;
+}
+function render(){
+ const r=byId('reading').value,g=byId('group').value;
+ const subset=data[r][g];
+ options('mode',Object.keys(modes).filter(k=>k in subset));
+ const mode=byId('mode').value,active=subset[mode];
+ byId('memo').textContent=modes[mode][1];
+ const t=byId('compare');
+ t.caption.textContent=[r,g==='AB'?'A и B':g,modes[mode][0],'Записей '+active.books].join(' · ');
+ const body=t.tBodies[0];body.replaceChildren();
+ for(const [k,label] of Object.entries(labels)){
+  const [a,b,lo,hi]=active.v[k];
+  const row=body.insertRow(),head=document.createElement('th');
+  head.scope='row';head.textContent=label;row.appendChild(head);
+  [fmt(a),fmt(b),fmt(lo)+' … '+fmt(hi),fmt(a-b)].forEach((value,i)=>{
+   const cell=row.insertCell();cell.textContent=value;
+   cell.dataset.label=t.tHead.rows[0].cells[i+1].textContent;
+  });
+ }
+}
+function words(lines,id){
+ const box=byId(id),seen=new Set();box.replaceChildren();
+ for(const line of lines){
+  const para=document.createElement('p');
+  for(const w of line){
+   const el=document.createElement(seen.has(w)?'mark':'span');
+   el.textContent=w;para.append(el,' ');
+  }
+  line.forEach(w=>seen.add(w));box.append(para);
+ }
+}
+function example(){
+ const rows=examples[Number(byId('sheet').value)].rows;
+ const key=byId('version').value;
+ byId('sampletitle').textContent=modes[key][0];
+ byId('examplenote').textContent=modes[key][1];
+ words(rows.real,'origin');words(rows[key],'written');
+}
+options('version',Object.keys(modes));
+for(const id of ['reading','group','mode'])byId(id).addEventListener('change',render);
+for(const id of ['sheet','version'])byId(id).addEventListener('change',example);
+render();example();
+</script>
+</body></html>

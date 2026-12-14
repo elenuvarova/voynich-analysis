@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Войнич · Как связаны начала соседних слов</title>
+<style>
+:root{--ink:#172e35;--dim:#4d6267;--teal:#08685e;--accent:#ac4820;--paper:#fbfaf7;--rule:#ccd8d4;--tint:#e7f2ef}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 system-ui,-apple-system,sans-serif}
+main{width:min(100% - 44px,900px);margin:0 auto;padding:52px 0 64px}
+header{border-top:5px solid var(--ink);padding:19px 0 22px}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px;line-height:1.55;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:var(--teal)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
+h1{font-size:clamp(38px,5.5vw,62px);margin:30px 0 22px}
+h2{font-size:clamp(28px,4vw,39px);margin:10px 0 20px}
+h3{font-size:21px;line-height:1.4;margin:25px 0 12px}
+.lead{font:clamp(21px,2.4vw,25px)/1.44 Georgia,serif;letter-spacing:-.01em;max-width:820px}
+p,li{max-width:82ch;margin:12px 0}
+.note,figcaption,footer,details{font-size:14px;color:var(--dim);line-height:1.55}
+section{padding:30px 0 26px;border-top:1px solid var(--rule)}
+a{color:var(--teal);text-underline-offset:.18em}
+code{font: .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+nav,.links{display:flex;flex-wrap:wrap;gap:6px 21px;margin:22px 0 6px;font-size:15px}
+figure,.box,.controls{margin:23px 0;padding:24px 26px;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.box{background:var(--tint);border:0;border-left:4px solid var(--teal);border-radius:0}
+.box p{margin:0}
+figcaption{margin-top:15px}
+.key{display:flex;flex-wrap:wrap;gap:6px 19px;margin:0 0 20px;color:var(--dim);font-size:14px}
+.key span:before{content:'';display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--teal)}
+.key span+span:before{background:var(--accent)}
+.bar{display:grid;grid-template-columns:30% 1fr;align-items:center;margin:15px 0;gap:9px}
+.bar strong{font-size:15px;font-weight:540}
+.bar div{margin-right:62px}
+.bar span{margin:3px 0;display:flex;align-items:center;font-size:14px;height:20px;font-variant-numeric:tabular-nums}
+.bar i{height:13px;background:var(--teal);flex-shrink:0}
+.bar span+span i{background:var(--accent);height:10px}
+.bar b{padding-left:8px;white-space:nowrap;font-weight:600}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}
+.numbers div{padding:12px 18px;font-size:15px;background:white;border-left:2px solid var(--rule)}
+.numbers div:last-child{background:var(--tint);border-color:var(--teal)}
+.numbers b{display:block;color:var(--teal);font:44px/1.2 Georgia,serif}
+.controls{display:flex;gap:24px;flex-wrap:wrap;padding:16px 21px}
+label{flex:1;min-width:145px;font-size:14px;font-weight:600}
+select{display:block;width:100%;margin:7px 0 2px;padding:10px;border:1px solid #69837c;border-radius:4px;background:white;color:var(--ink);font:16px system-ui}
+.scroll{overflow-x:auto;margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink)}
+caption{text-align:left;font-weight:650;font-size:16px;padding:0 0 9px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:9px;vertical-align:top}
+th:first-child{text-align:left;padding-left:4px}
+thead th{color:var(--teal);font-weight:650}
+tbody th{font-weight:530}
+td{white-space:nowrap}
+details{margin-top:18px;border-top:1px dashed var(--rule);padding:15px 0 0}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:16px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{padding-top:25px;border-top:2px solid var(--ink)}
+ol,ul{padding-left:1.3em}
+li::marker{font-weight:700;color:var(--teal)}
+@media(max-width:680px){
+main{width:calc(100% - 36px);padding-top:24px}body{font-size:16px}.bar{display:block}.bar strong{margin-top:20px}figure,.box,.controls{padding:17px 15px}.meta{font-size:11px}
+.numbers{grid-template-columns:1fr;gap:6px}.numbers div{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.numbers b{font-size:32px;min-width:82px}
+thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+tbody,table,caption{display:block}
+tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;border-top:1px solid var(--rule);padding:10px 5px}
+tbody th,tbody th:first-child{grid-column:1/-1;padding:0;border:0;font-size:15px;font-weight:650}
+tbody td{display:block;text-align:left;border:0;padding:0;font-size:14px;min-width:0;white-space:normal}
+tbody td:before{display:block;content:attr(data-label);font-size:12px;color:var(--dim);line-height:1.35}}
+@media print{body{font-size:11pt;background:white}main{width:100%;padding:0}nav,.links,.controls{display:none}figure,.box,.scroll,.numbers{break-inside:avoid}h2,h3,.meta{break-after:avoid}.bar i,.key span:before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.scroll{overflow:visible}table{font-size:9pt}}
+.bar{grid-template-columns:31% 1fr}.bar div{margin-right:70px}
+h3{font-size:19px}figure h3{margin-top:0}
+.hit{background:#edf5f2}.hit td:last-child{color:var(--teal);font-weight:700}
+.list{padding:0 12px}.controls label:last-child{flex-grow:1.55}.controls{gap:16px}
+#memo{min-height:44px}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:20px}
+.readout article{border-top:3px solid var(--teal);padding:8px 15px 15px;background:white}
+.readout article+article{border-color:var(--accent)}
+.readout h3{font-size:16px;margin:6px 0 15px}
+.readout p{font:15px/1.82 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:0 0 10px}
+.readout p:last-child{border:0;margin:0;padding:0}
+mark{background:#d7eee5;color:#103c37;padding:.08em .12em}
+.readout article+article mark{background:#fbe2d2;color:#632c19}
+#summary th,#summary td{font-size:13px}
+@media(max-width:750px){.readout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:minmax(0,1fr)}.bar{display:block}.bar strong{display:block;margin-bottom:8px}.bar div{margin-right:62px}#summary tbody th{font-size:15px}}
+@media(min-width:681px) and (max-width:820px){th,td{padding:6px 4px}#summary td{white-space:normal}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.effect{display:grid;grid-template-columns:145px 1fr 243px;gap:14px;align-items:center;font-size:15px;min-height:44px;font-variant-numeric:tabular-nums}
+.effect small{color:var(--dim);margin-left:4px}.track{height:44px;position:relative;background:linear-gradient(to right,transparent calc(40% - 1px),#81908d 40%,transparent calc(40% + 1px))}
+.track i,.track b{position:absolute;background:var(--teal);height:3px;top:21px}
+.track b{height:11px;width:11px;border-radius:50%;top:17px;transform:translateX(-50%)}
+.effect:nth-child(3) .track i,.effect:nth-child(3) .track b,.bar:last-child i{background:var(--accent)}
+.effect:nth-child(3){font-weight:640}
+table code{font-size:14px;white-space:nowrap}tbody tr:has(code){break-inside:avoid}
+.bar span .n,.bar b{white-space:nowrap}.bar div{margin-right:74px}.bar i{min-width:2px}
+#results thead th{padding:9px 5px}
+@media(max-width:750px){.effect{display:block;margin:20px 0}.effect>span{font-weight:600}.track{height:38px}.effect small{font-size:13px}.readout p code{font-size:14px}}
+@media(min-width:681px) and (max-width:820px){#results table{font-size:13px}#results td{white-space:normal}}
+</style></head>
+<body><main>
+<header>
+<div class="meta"><span>Рукопись Войнича · Чередования</span><span>14 декабря 2026</span></div>
+<h1>Как связаны начала соседних слов</h1>
+<p class="lead">После слов на <code>sh-</code> следующее слово чаще начинается с <code>q</code>, чем после сопоставимых слов на <code>ch-</code>. Связь переносится на другие пары слов и другие листы. Её удалось воспроизвести простым правилом без грамматических категорий.</p>
+<nav aria-label="Разделы"><a href="#finding">Главный результат</a><a href="#place">Расположение</a><a href="#predict">Прогноз</a><a href="#model">Генератор</a><a href="#summary">Восемь проверок</a><a href="#results">Сравнение</a></nav>
+</header>
+<section id="finding">
+<div class="meta">01 · Проверка переноса</div>
+<h2>Одно чередование из восьми прошло строгую проверку сверх стыка</h2>
+<p>Вообразим два места на одной странице, где встречаются <code>cheol</code> и <code>sheol</code>. Оба места находятся внутри разных строк. Модель знает, что каждое из этих слов надо поставить один раз. Она видит разметку и соседей. Её задача — угадать, какое слово где стояло.</p>
+<div class="numbers">
+<div><b>78</b>пар с чередованием ch- и sh-</div>
+<div><b>60,0%</b>верных выборов с учётом разметки и стыка слева</div>
+<div><b>66,4%</b>при добавлении начала слова справа</div>
+</div>
+<p>Оба варианта оканчиваются одинаково. Их замена не меняет ни одного знака на правом стыке. Тем интереснее, что первый знак слова справа помогает выбрать начало слова слева. Эффект проверен на 5 864 сравнениях на 160 страницах. Мы дали одинаковый суммарный вес каждой из 618 комбинаций пары и страницы.</p>
+<p>В обучении для каждого сравнения исключены весь проверочный блок двойных листов и все задачи, в которых хотя бы одно из проверяемых написаний было вариантом ответа. Частота каждого варианта на проверяемой странице при обмене остаётся прежней.</p>
+<div class="readout">[[EXAMPLES]]</div>
+<p class="note">Отрывки из ZL. Выделены слова, места которых предлагалось определить, жирным показан сосед справа. В обоих примерах у левых соседей внутри пары совпадают последние знаки. Показаны первые найденные примеры сочетаний c/q и q/c в этих условиях. Номер означает порядковый номер непустой абзацной строки страницы в используемом корпусе.</p>
+</section>
+<section id="place">
+<div class="meta">02 · Где проявляется связь</div>
+<h2>Самая заметная разница — в следующем слове</h2>
+<p>Для этой дополнительной проверки взяли слова на <code>ch-</code> и <code>sh-</code> с одинаковым остатком на одной странице и с одним и тем же последним знаком у предшествующего слова. В ZL разница частот следующего <code>q</code> составила <strong>+11,72 процентного пункта</strong>. При уверенных пробелах получилось +11,85, в чтениях RF и IT — +8,40 и +10,73.</p>
+<figure>
+<h3>Как часто появляется q рядом с sh- по сравнению с ch-</h3>
+<div>[[PLOT]]</div>
+<figcaption>Разница в процентных пунктах. Точка даёт среднюю взвешенную оценку, линия показывает центральные 95% повторных выборок листов. Вертикальная отметка — ноль. Здесь в каждой позиции должны быть доступны два соседа с каждой стороны. После этого ограничения остаётся 924 вхождения в сопоставимых группах, поэтому оценка сразу справа отличается от +11,72.</figcaption>
+</figure>
+<p>Проверили и места в одной строке. Среди несоседних слов на <code>ch-</code> и <code>sh-</code> с одинаковым концом и совпадающими последними знаками левых соседей было 103 сравнения, где <code>q</code> встретилась справа только в одном случае. В 69 случаях она шла после <code>sh-</code>, в 34 — после <code>ch-</code>. При совпадении ещё и остатка проверяемых слов осталось всего 24 сравнения, поровну 12 и 12.</p>
+<div class="box"><p><strong>Граница вывода.</strong> При дополнительном совпадении четверти строки разница на одной странице сократилась до +5,50 пункта. Диапазон от −1,58 до +11,46 включает ноль. На результат влияют доступность подходящих пар и расположение слов.</p></div>
+</section>
+<section id="predict">
+<div class="meta">03 · Чтение слева направо</div>
+<h2>Можно ли заранее предсказать q</h2>
+<p>Ограничимся местами, где оба слова внутренние, первое начинается с <code>ch-</code> или <code>sh-</code>, а второе — с <code>o-</code> или <code>qo-</code>. Второе слово дано без возможного начального <code>q</code>. В ZL знак <code>q</code> появился в 658 из 1 310 случаев после <code>ch-</code> (50,2%) и в 744 из 1 087 после <code>sh-</code> (68,4%). Эти сырые доли описывают более узкую задачу, чем на графике выше.</p>
+[[FWD]]
+<p>Базовая модель знает разметку, группу, раздел, руку, конец предыдущего слова, написание и частоту второй формы без возможного q. Дополнительный признак — начало первого слова. С ним в ZL число верных выборов выросло с 1 533 до 1 565 из 2 397. Поправка исправила 169 ошибок и создала 137 новых. Выигрыш в логарифме вероятности положителен во всех трёх проверочных частях ZL.</p>
+<details><summary>Что происходит при совпадении обоих остатков</summary>
+<p>Если в пределах одной группы и раздела сохранить остаток первого слова после снятия ch/sh и остаток второго после снятия q, остаётся 76 наборов, в которых меняются оба признака. Оценка разницы в ZL равна +5,96 пункта с диапазоном от −2,20 до +11,69. На одной странице нашлось только 13 таких наборов. Доказательств жёсткой взаимозависимости двух вариантов в неизменной паре слов недостаточно.</p>
+<p>В более подробной модели с обоими остатками и двумя последними знаками слева дополнительный признак даёт +0,0117 бита на выбор. Без идентичности остатков, с двумя последними знаками — +0,0139. Ни одна из этих долей правильных ответов не измеряет точность чтения неизвестного текста.</p>
+</details>
+</section>
+<section id="model">
+<div class="meta">04 · Объяснение без грамматических меток</div>
+<h2>Простое правило воспроизводит эту связь</h2>
+<p>Прежний генератор помнил историю страницы и конец предыдущего слова. Мы добавили одну подсказку. Если предыдущее слово начиналось с ch- или sh-, меняем шансы начального q по частотам с других листов. Модель пишет страницу с нуля, зная длины строк и разметку.</p>
+<figure><h3>Разница в частоте следующего q после sh- и ch-, п. п.</h3>
+<div>[[BARS]]</div>
+<figcaption>Среднее по 40 записям ZL на вариант. У модели с поправкой центральные 95% искусственных книг дали от +6,62 до +16,94 пункта. Связь заложена в правило намеренно. Близость чисел показывает, что для её воспроизведения достаточно этой поправки.</figcaption></figure>
+<p>При прогнозе точного слова из всего возможного словаря по настоящей предыстории выигрыш заметно меньше — <strong>+0,00388 бита на слово</strong> по 26 261 внутренней позиции ZL. Разброс по листам от +0,00208 до +0,00551. В RF и IT оценки также положительны.</p>
+<h3>Почему похожие соседи всё ещё требуют объяснения</h3>
+<p>Число пар с отличием в один знак на тысячу соседних пар выросло лишь с 20,52 до 20,62 при 27,28 в оригинале. Для этого контроля использованы первые 40 записей прежней модели.</p>
+<p>Если сохранить настоящие слова каждой строки и её края, случайная расстановка даёт в среднем 817 похожих пар. При дополнительном сохранении таблицы всех стыков строки ожидается 792,4 пары. В самой рукописи их 826. В пересчёте на тысячу пар остаток относительно второго расчёта составляет +1,11 с разбросом от −0,19 до +2,29. В RF и IT остаток положителен, но в основном чтении ZL чувствителен к составу листов.</p>
+<p class="note">Здесь уже задан состав каждой строки. В прошлом опыте с набором слов всей страницы возможны ещё и перемещения между строками. Разница между результатами помогает отделить локальный выбор слов от эффекта их непосредственного соседства.</p>
+</section>
+<section id="summary">
+<div class="meta">05 · Заранее выбранные сравнения</div>
+<h2>Где помогает обычный стык</h2>
+<p>Для <code>o- / qo-</code> учёт последнего знака слева повышает долю верных выборов с 57,0% до 71,6%. Для <code>-l / -r</code> первый знак справа поднимает результат с 52,5% до 64,5%. Это прямые связи на стороне, где меняется написание.</p>
+[[MAIN]]
+<p class="note">Первый выигрыш измерен относительно одной разметки. Прочерк означает, что крайние знаки при замене остаются прежними. Второй выигрыш показывает, что ещё дают знаки соседей у неизменившихся краёв. В последнем столбце центральные 99,375% совместных выборок листов и пар форм с поправкой на восемь проверок. Плюс означает улучшение. Значения для -y / -dy интересны, но не проходят заданный порог.</p>
+<details><summary>Как устроена проверка</summary>
+<p>Из 34 857 слов абзацных строк ZL оставлены 34 309 слов групп A и B. Пропущена разметка руки в 45 строках, они сохранены. Сомнительные разделители считаются пробелами по правилам проекта. Все страницы одного двойного листа попадают в одну из трёх частей, содержащих 15, 16 и 17 двойных листов. Каждая часть по очереди проверочная.</p>
+<p>В каждом сравнении обе формы имеют не менее трёх знаков и отличаются одной правкой. Непосредственно рядом с обоими местами нет ни одной из предлагаемых форм. Для каждого чередования обучение ведётся отдельно. Учитываются позиция в строке и на странице, длина строки, первая строка абзаца, второе и предпоследнее места. Модель получает разность признаков двух мест. На равных оценках даётся полбалла.</p>
+<p>Для проверки устойчивости 20 000 раз перевыбраны целые двойные листы внутри A/B и отдельно пары написаний. Коэффициенты зафиксированы. Для эффекта сверх стыка нужен положительный нижний предел совместного диапазона, положительный выигрыш на местах с одинаковым стыком на меняющейся стороне и положительные оценки RF и IT. Для прямого стыка используются три проверки и поправка на три сравнения. Все чтения относятся к одной книге.</p>
+<p>После первичного расчёта выбрано чередование ch-/sh- и проведены дополнительные проверки конкретного q, расстояния, прогноза и генератора. Их диапазоны 95% описательные. Ни одно чередование здесь не приравнивается к грамматической категории.</p>
+</details>
+</section>
+<section id="results">
+<div class="meta">06 · Сравнить результаты</div>
+<h2>Три чтения и восемь чередований</h2>
+<div class="controls">
+<label>Чтение<select id="reading"><option value="ZL">ZL3b</option><option value="RF">RF1b</option><option value="IT">IT2a</option></select></label>
+<label>Сравнения<select id="group"><option value="AB">A и B вместе</option><option value="A">Только A</option><option value="B">Только B</option><option value="matched">Стык совпадает</option><option value="bybase">Пары равновесны</option><option value="bychoice">Места равновесны</option></select></label>
+<label>Условия<select id="mode"><option value="main">Основной расчёт</option><option value="clear">Уверенные пробелы</option><option value="glyph">Многознаковые глифы</option><option value="cross">Перенос A ↔ B</option></select></label>
+</div>
+<div class="scroll"><table id="compare"><caption aria-live="polite"></caption>
+<thead><tr><th scope="col">Варианты</th><th scope="col">Пар форм</th><th scope="col">Сравнений</th><th scope="col">Разметка</th><th scope="col">Со стыком</th><th scope="col">Оба соседа</th><th scope="col">Бит сверх стыка</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Три столбца с процентами показывают долю правильных решений по моделям разной сложности. Последний столбец сравнивает логарифмы вероятности верного ответа, поэтому его знак иногда расходится с изменением доли верных ответов. Только по нему проверялся основной критерий.</p>
+<p id="memo"></p>
+</section>
+<footer><p>Проверка 14 декабря 2026 года. Получена переносимая статистическая связь в написании слов. Из неё нельзя установить, что один вариант образован от другого, определить их значение или доказать наличие грамматического согласования.</p>
+<div class="links"><a href="comparison.csv">Таблица сравнений</a><a href="primary.csv">Основные проверки</a><a href="forward.csv">Прогноз q</a><a href="synthetic.csv">Искусственные записи</a><a href="../../recheck/alternations/README.md">Методика и код</a></div>
+</footer></main>
+<script type="application/json" id="data">[[JSON]]</script>
+<script>
+const {rows,rules}=JSON.parse(document.getElementById('data').textContent);
+const fields=['reading','group','mode'].map(k=>document.getElementById(k));
+const table=document.getElementById('compare');
+const show=(n,d=1)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+function draw(){
+ const key=fields.map(f=>f.value).join('-');
+ const values=rows[key];const body=table.tBodies[0];
+ table.caption.textContent=fields.map(f=>f.selectedOptions[0].textContent).join(' · ');
+ body.replaceChildren();
+ for(const [k,name] of Object.entries(rules)){
+  const [pairs,n,r0,r1,r2,g]=values[k],tr=body.insertRow(),th=document.createElement('th');
+  th.scope='row';th.textContent=name;tr.append(th);
+  if(k==='ch')tr.className='hit';
+  const cells=[pairs,show(n,0),show(r0)+'%',show(r1)+'%',show(r2)+'%',(g>0?'+':'')+show(g,4)];
+  cells.forEach((value,i)=>{const cell=tr.insertCell();cell.textContent=value;cell.dataset.label=table.tHead.rows[0].cells[i+1].textContent;});
+ }
+ const group=fields[1].value,mode=fields[2].value;
+ const a={matched:'Сравниваем только места с совпадающими признаками стыка на меняющейся стороне.',bybase:'Все разные пары форм получили одинаковый суммарный вес вне зависимости от числа страниц.',bychoice:'Каждое сравнение двух мест имеет одинаковый вес. Частые формы влияют сильнее.'};
+ const b={cross:'Проверяем A после обучения на B и наоборот. При выборе одной группы показываем её проверочные записи.',clear:'Для обоих сравниваемых слов нужны уверенные пробелы с двух сторон.',glyph:'В признаках стыка сочетания ch, sh, cth, ckh, cph, cfh считаются за один знак.'};
+ document.getElementById('memo').textContent=(a[group]||'Каждая пара на каждой странице имеет одинаковый суммарный вес.')+' '+(b[mode]||'Использованы знаки EVA и исходное деление на слова.');
+}
+fields.forEach(f=>f.addEventListener('change',draw));draw();
+</script>
+</body></html>

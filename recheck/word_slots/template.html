@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Войнич · Есть ли у знаков свои места</title>
+<style>
+:root{--ink:#172e35;--dim:#4d6267;--teal:#08685e;--accent:#ac4820;--paper:#fbfaf7;--rule:#ccd8d4;--tint:#e7f2ef}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 system-ui,-apple-system,sans-serif}
+main{width:min(100% - 44px,900px);margin:0 auto;padding:52px 0 64px}
+header{border-top:5px solid var(--ink);padding:19px 0 22px}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px;line-height:1.55;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:var(--teal)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
+h1{font-size:clamp(38px,5.5vw,62px);margin:30px 0 22px}
+h2{font-size:clamp(28px,4vw,39px);margin:10px 0 20px}
+h3{font-size:21px;line-height:1.4;margin:25px 0 12px}
+.lead{font:clamp(21px,2.4vw,25px)/1.44 Georgia,serif;letter-spacing:-.01em;max-width:820px}
+p,li{max-width:82ch;margin:12px 0}
+.note,figcaption,footer,details{font-size:14px;color:var(--dim);line-height:1.55}
+section{padding:30px 0 26px;border-top:1px solid var(--rule)}
+a{color:var(--teal);text-underline-offset:.18em}
+code{font: .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+nav,.links{display:flex;flex-wrap:wrap;gap:6px 21px;margin:22px 0 6px;font-size:15px}
+figure,.box,.controls{margin:23px 0;padding:24px 26px;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.box{background:var(--tint);border:0;border-left:4px solid var(--teal);border-radius:0}
+.box p{margin:0}
+figcaption{margin-top:15px}
+.key{display:flex;flex-wrap:wrap;gap:6px 19px;margin:0 0 20px;color:var(--dim);font-size:14px}
+.key span:before{content:'';display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--teal)}
+.key span+span:before{background:var(--accent)}
+.bar{display:grid;grid-template-columns:30% 1fr;align-items:center;margin:15px 0;gap:9px}
+.bar strong{font-size:15px;font-weight:540}
+.bar div{margin-right:62px}
+.bar span{margin:3px 0;display:flex;align-items:center;font-size:14px;height:20px;font-variant-numeric:tabular-nums}
+.bar i{height:13px;background:var(--teal);flex-shrink:0}
+.bar span+span i{background:var(--accent);height:10px}
+.bar b{padding-left:8px;white-space:nowrap;font-weight:600}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}
+.numbers div{padding:12px 18px;font-size:15px;background:white;border-left:2px solid var(--rule)}
+.numbers div:last-child{background:var(--tint);border-color:var(--teal)}
+.numbers b{display:block;color:var(--teal);font:44px/1.2 Georgia,serif}
+.controls{display:flex;gap:24px;flex-wrap:wrap;padding:16px 21px}
+label{flex:1;min-width:145px;font-size:14px;font-weight:600}
+select{display:block;width:100%;margin:7px 0 2px;padding:10px;border:1px solid #69837c;border-radius:4px;background:white;color:var(--ink);font:16px system-ui}
+.scroll{overflow-x:auto;margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink)}
+caption{text-align:left;font-weight:650;font-size:16px;padding:0 0 9px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:9px;vertical-align:top}
+th:first-child{text-align:left;padding-left:4px}
+thead th{color:var(--teal);font-weight:650}
+tbody th{font-weight:530}
+td{white-space:nowrap}
+details{margin-top:18px;border-top:1px dashed var(--rule);padding:15px 0 0}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:16px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{padding-top:25px;border-top:2px solid var(--ink)}
+ol,ul{padding-left:1.3em}
+li::marker{font-weight:700;color:var(--teal)}
+@media(max-width:680px){
+main{width:calc(100% - 36px);padding-top:24px}body{font-size:16px}.bar{display:block}.bar strong{margin-top:20px}figure,.box,.controls{padding:17px 15px}.meta{font-size:11px}
+.numbers{grid-template-columns:1fr;gap:6px}.numbers div{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.numbers b{font-size:32px;min-width:82px}
+thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+tbody,table,caption{display:block}
+tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;border-top:1px solid var(--rule);padding:10px 5px}
+tbody th,tbody th:first-child{grid-column:1/-1;padding:0;border:0;font-size:15px;font-weight:650}
+tbody td{display:block;text-align:left;border:0;padding:0;font-size:14px;min-width:0;white-space:normal}
+tbody td:before{display:block;content:attr(data-label);font-size:12px;color:var(--dim);line-height:1.35}}
+@media print{body{font-size:11pt;background:white}main{width:100%;padding:0}nav,.links,.controls{display:none}figure,.box,.scroll,.numbers{break-inside:avoid}h2,h3,.meta{break-after:avoid}.bar i,.key span:before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.scroll{overflow:visible}table{font-size:9pt}}
+.bar{grid-template-columns:31% 1fr}.bar div{margin-right:70px}
+h3{font-size:19px}figure h3{margin-top:0}
+.hit{background:#edf5f2}.hit td:last-child{color:var(--teal);font-weight:700}
+.list{padding:0 12px}.controls label:last-child{flex-grow:1.55}.controls{gap:16px}
+#memo{min-height:44px}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:20px}
+.readout article{border-top:3px solid var(--teal);padding:8px 15px 15px;background:white}
+.readout article+article{border-color:var(--accent)}
+.readout h3{font-size:16px;margin:6px 0 15px}
+.readout p{font:15px/1.82 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:0 0 10px}
+.readout p:last-child{border:0;margin:0;padding:0}
+mark{background:#d7eee5;color:#103c37;padding:.08em .12em}
+.readout article+article mark{background:#fbe2d2;color:#632c19}
+#summary th,#summary td{font-size:13px}
+@media(max-width:750px){.readout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:minmax(0,1fr)}.bar{display:block}.bar strong{display:block;margin-bottom:8px}.bar div{margin-right:62px}#summary tbody th{font-size:15px}}
+@media(min-width:681px) and (max-width:820px){th,td{padding:6px 4px}#summary td{white-space:normal}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.effect{display:grid;grid-template-columns:145px 1fr 243px;gap:14px;align-items:center;font-size:15px;min-height:44px;font-variant-numeric:tabular-nums}
+.effect small{color:var(--dim);margin-left:4px}.track{height:44px;position:relative;background:linear-gradient(to right,transparent calc(40% - 1px),#81908d 40%,transparent calc(40% + 1px))}
+.track i,.track b{position:absolute;background:var(--teal);height:3px;top:21px}
+.track b{height:11px;width:11px;border-radius:50%;top:17px;transform:translateX(-50%)}
+.track{background:linear-gradient(to right,transparent calc(50% - 1px),#84958e 50%,transparent calc(50% + 1px))}
+.effect.other i,.effect.other b{background:var(--accent)}
+.effect.real .track b{background:var(--ink);height:15px;width:15px;top:15px}.real{font-weight:690}
+.sims{margin:0 0 15px}.sims select{max-width:290px}.sims .effect{grid-template-columns:154px 1fr 240px}
+.pad{margin:20px 0 6px}.simple{padding:10px 0 4px;color:var(--dim);font-size:14px}
+mark{border-radius:3px}.readout p code{font-size:16px}.readout p:last-child{font:14px/1.5 system-ui;color:var(--dim);margin-top:12px}
+h1{max-width:810px}.lead{max-width:810px}.controls label{min-width:126px}.controls label:last-child{flex-grow:1.75}
+.small{font-size:15px}.bar strong{font-weight:600}.track b,i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media(min-width:681px) and (max-width:820px){table{font-size:13px}th,td{padding:7px 4px}}
+@media(max-width:750px){.effect{display:block;margin:18px 0}.effect>span{display:block;font-weight:630}.track{height:36px}.effect small{font-size:13px}.readout p code{font-size:14px}}
+@media print{select{display:none}.effect,.sims{break-inside:avoid}.sims label{display:none}header{padding-top:10px}}
+.slots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:18px 0}
+.slot{background:#edf1ef;padding:7px 2px;text-align:center;border-radius:4px;line-height:1.55;min-width:0}
+.slot span{display:block;color:var(--dim);font-size:12px}
+.slot b{display:block;font:600 16px/1.7 ui-monospace,Menlo,monospace}
+.slot strong{display:block;background:var(--teal);color:white;font:600 17px/2 ui-monospace,Menlo,monospace}
+.slot.empty strong{color:var(--dim);background:#d9e2de}
+.numbers b{font-size:35px}.effect{grid-template-columns:170px 1fr 250px}
+.controls{margin:16px 0}.controls label{min-width:140px}.controls label:last-child{flex-grow:1.5}
+#wordbox{padding-top:18px}#wordbox p{font-size:15px}.note{font-size:15px}
+@media(max-width:750px){.slots{grid-template-columns:repeat(6,minmax(0,1fr))}.slot strong,.slot b{font-size:14px}.slot span{font-size:11px}.numbers b{min-width:110px;font-size:27px}.effect{display:block}}
+@media(max-width:370px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body><main><header>
+<div class="meta"><span>Рукопись Войнича · Устройство слова</span><span>14 декабря 2026</span></div>
+<h1>Есть ли у знаков свои места в слове?</h1>
+<p class="lead">@@LEAD@@</p>
+<div class="numbers"><div><b>2 660</b>слов за пределами обучающего словаря</div><div><b>11 520</b>пропусков внутри слов</div><div><b>@@GAIN@@</b>бита на пропуск даёт обучаемый профиль</div></div>
+<p class="note">Основная транскрипция ZL3b. Для каждого слова сначала усредняются оценки его внутренних глифов. Выигрыш измеряется относительно модели, которая уже знает положение и окружение пропуска.</p>
+<nav aria-label="Разделы"><a href="#profile">Разобрать слово</a><a href="#test">Сравнить прогнозы</a><a href="#manual">Проверить шаблон</a><a href="#samples">Искусственные тексты</a><a href="#files">Данные</a></nav></header>
+<section id="profile">
+<div class="meta">01 · Разбор по ячейкам</div>
+<h2>Как модель распределяет знаки</h2>
+<p>Представим двенадцать мест, которые читаются слева направо. Каждое можно пропустить или заполнить одним глифом. Модель сама учится, какие глифы чаще стоят на каждом месте. Последовательности <code>ch</code>, <code>sh</code>, <code>cth</code>, <code>ckh</code>, <code>cph</code> и <code>cfh</code> считаются за один глиф каждая.</p>
+<div class="controls">
+<label>Чтение<select id="reading"><option value="ZL">ZL3b</option><option value="RF">RF1b</option><option value="IT">IT2a</option></select></label>
+<label>Часть на проверке<select id="fold"><option value="0">Первая</option><option value="1">Вторая</option><option value="2">Третья</option></select></label>
+<label>Пример из текста<select id="word"></select></label>
+</div>
+<figure id="wordbox" aria-live="polite">
+<h3 id="wordtitle"></h3>
+<div id="cells" class="slots"></div><p id="interpret"></p>
+<figcaption>Сверху вниз показаны номер ячейки, глиф выбранного слова, самый частый глиф в заполненной ячейке и его доля среди заполнений. Прочерк означает пропуск. На узком экране продолжайте чтение со следующего ряда.</figcaption>
+</figure>
+<p>Разбор построен после раскрытия написания. В самом прогнозе модель суммирует вероятности всех допустимых разборов каждого варианта слова. Для примеров в списке взяты первые появления разных написаний в проверяемой части.</p>
+<p>@@PATHS@@</p>
+</section>
+<section id="test"><div class="meta">02 · Проверка на других листах</div><h2>Что помогает восстановить пропуск</h2>
+<p>Делим книгу на три части по целым двойным листам. Для каждой части выбираем слова, которых нет в двух других. Скрываем по одному внутреннему глифу, сохраняя остальные. Модель заранее знает длину слова и факт, что его нет в обучающем словаре. Среди возможных ответов оставляем только новые формы с тем же разбиением на глифы.</p>
+<ol>
+<li><strong>Соседи.</strong> Известны глиф слева и глиф справа, частоты их сочетаний и группа текста A или B.</li>
+<li><strong>Положение.</strong> Добавляем длину слова, расстояние до каждого края и зависимость от соседа в этой позиции.</li>
+<li><strong>Окружение.</strong> Добавляем до трёх глифов с каждой стороны и глифы на краях слова. Это сильная база для проверки ячеек.</li>
+<li><strong>Две дополнительные подсказки.</strong> По отдельности проверяем распределение по ячейкам, выученное на других листах, и допустимость написания по ручному шаблону из §10.</li>
+</ol>
+<div class="controls"><label>Чтение<select id="version"><option value="ZL">ZL3b</option><option value="RF">RF1b</option><option value="IT">IT2a</option></select></label><label>Выборка<select id="subset"><option value="all">Все подходящие слова</option><option value="types">По разу на написание</option><option value="short">5–6 глифов</option><option value="long">7–10 глифов</option><option value="A">Группа A</option><option value="B">Группа B</option></select></label></div>
+<figure aria-live="polite"><h3 id="title"></h3><div id="effects"></div>
+<figcaption id="detail"></figcaption><figcaption>Положительная оценка означает, что подсказка помогает. Точка — выигрыш, линия — интервал по двойным листам и написаниям. Вертикаль обозначает ноль. Масштаб подстраивается под выбранную группу.</figcaption></figure>
+<p>Положение сравнивается с соседями, расширенное окружение — с положением. Обе модели ячеек и их сочетание сравниваются с расширенным окружением. Складывать выигрыши двух моделей ячеек нельзя.</p>
+@@MAIN@@
+<p>@@COMPARE@@</p>
+</section>
+<section id="manual"><div class="meta">03 · Ручной шаблон</div><h2>Сколько слов проходят через 12 ячеек</h2>
+<p>Шаблон §10 задаёт допустимые знаки вручную и допускает группы вроде <code>ee</code> или <code>dy</code> в одной ячейке. Обучаемый профиль использует один глиф на ячейку. Число мест выбрано для сопоставления двух подходов. Из этого не следует, что писец пользовался именно двенадцатью ячейками.</p>
+@@COV@@
+<p>В обеих колонках учитываются внутренние слова абзацных строк длиной 5–10 глифов. Правый столбец ограничен написаниями, которые не встретились на обучающих листах. Число 82% в §10 относится к другой выборке, включающей короткие и частые слова.</p>
+</section>
+<section id="samples"><div class="meta">04 · Проверка на известном механизме</div><h2>Как ведут себя искусственные тексты</h2>
+<p>Взяли модели, обученные на ZL3b, и без изменения весов проверили их на четырёх видах искусственного текста. Каждый раз отбирались новые формы по тем же условиям. В таблице показан средний выигрыш в битах относительно расширенного окружения.</p>
+@@SYN@@
+<p>Когда ячейки заполняются независимо, профиль уверенно улавливает их порядок. Если каждый глиф выбирается только по предыдущему, профиль не помогает. Вариант <code>full</code> из прежней работы использует словарь рукописи, связи между знаками, память страницы, повторы и правки слов. Он может унаследовать закономерности рукописи без отдельного правила для ячеек.</p>
+<p class="note">Для каждого механизма восемь повторов с отдельной генерацией по трём частям. В каждой части брали до 500 подходящих слов. Сравнение иллюстрирует чувствительность метода. Здесь нет статистического выбора между историческими объяснениями.</p></section>
+<section><div class="meta">05 · Что из этого следует</div><h2>@@ENDTITLE@@</h2>
+<div class="box">@@END@@</div>
+<h3>Насколько важен выбор числа ячеек</h3>
+<p>В дополнительной проверке на ZL3b при тех же весах подсказок 10 ячеек дали +0,0084 бита, 12 и 14 — примерно +0,0103. После 120 шагов обучения вместо 40 в варианте с 12 ячейками осталось +0,0054 бита. На всех трёх частях выигрыш сохранил положительный знак. Его размер зависит от настройки модели.</p>
+<details><summary>Как проверены расчёты</summary>
+<p>Во всех трёх транскрипциях сохранено разбиение на 48 двойных листов. Для каждой проверяемой трети две остальные по очереди выступают внутренней обучающей и проверочной частью при подборе весов. Подгонка профиля не использует ручной шаблон. Сравнение с ручным шаблоном относится к заранее предложенной в проекте схеме, разработанной с доступом к рукописи.</p>
+<p>Три основных интервала учитывают множественные сравнения и получены из 20 000 совместных перевыборок листов и написаний. Коэффициенты при этом фиксированы. Нужны положительная нижняя граница в ZL3b и тот же знак в RF1b и IT2a. Разные транскрипции описывают одну книгу.</p>
+<p>Проверено отсутствие контрольных написаний в обучении, сохранение разбиения на глифы и число пропусков. Для коротких слов сумма по всем разборам проверена полным перебором. Скрытый глиф не участвует в расчёте его вариантов.</p></details>
+</section>
+<footer id="files"><strong>Материалы исследования</strong><div class="links"><a href="comparison.csv">Сводка CSV</a><a href="scores.csv">Все оценки</a><a href="slots.csv">Распределения ячеек</a><a href="synthetic.csv">Искусственные тексты</a><a href="../../recheck/word_slots/README.md">Методика</a></div>
+<p>Графики и примеры работают без сети. Ссылки на таблицы и методику доступны при сохранении структуры папок архива.</p></footer></main>
+<script>
+const groups=@@GROUPS@@,paths=@@EXAMPLES@@,stats=@@SCORES@@;
+const el=id=>document.getElementById(id);
+const label=x=>x.selectedOptions[0].textContent;
+const fmt=x=>(x>=.0005?'+':'')+(Math.abs(x)<.0005?0:x).toFixed(3).replace('.',',').replace('-','−');
+function selected(){return el('reading').value+'-'+el('fold').value}
+function draw(){
+ const k=selected(),t=paths[k][+el('word').value];
+ el('wordtitle').textContent=t[0]+' · '+t[1]+' · строка '+t[2]+', слово '+t[3];
+ const box=el('cells');box.replaceChildren();
+ const path=t[4].split('|');
+ groups[k].forEach((a,i)=>{
+ const cell=document.createElement('div');cell.className='slot'+(path[i]?'':' empty');
+ const add=(tag,v)=>{const n=document.createElement(tag);n.textContent=v;cell.appendChild(n)};
+ add('span',i+1);add('strong',path[i]||'—');add('b',a[0]);add('span',a[1]+'%');box.appendChild(cell)
+ });
+ el('interpret').textContent='Вероятность показанного разбора в этой модели — '+(100*t[5]).toFixed(1).replace('.',',')+'%. '+(t[6]?'Ручной шаблон допускает это слово.':'Ручной шаблон не допускает это слово.');
+}
+function options(){
+ const sel=el('word');sel.replaceChildren();
+ paths[selected()].forEach((t,i)=>sel.append(new Option(t[0]+' · '+t[1],i)));draw()
+}
+const titles=['Положение','Окружение','Профиль','Ручной шаблон','Вместе'];
+function graph(){
+ const a=el('version'),b=el('subset'),s=stats[a.value+'-'+b.value];
+ const scale=Math.max(...s.flatMap(v=>[Math.abs(v[1]),Math.abs(v[2])]));
+ const pos=x=>50+46*x/scale;
+ el('title').textContent=label(a)+' · '+label(b);
+ el('effects').innerHTML=s.map(([x,lo,hi],i)=>'<div class="effect '+(i===2?'other':'')+'"><span>'+titles[i]+'</span><div class="track" aria-hidden="true"><i style="left:'+pos(lo)+'%;width:'+(pos(hi)-pos(lo))+'%"></i><b style="left:'+pos(x)+'%"></b></div><div>'+fmt(x)+' <small>['+fmt(lo)+' … '+fmt(hi)+']</small></div></div>').join('');
+ el('detail').textContent='Слов в расчёте — '+s[0][3]+'. '+(b.value==='all'?'Для положения, профиля и ручного шаблона интервалы 98,33%, для других сравнений 95%.':'Для дополнительного разреза показаны интервалы 95%.');
+}
+el('reading').onchange=el('fold').onchange=options;el('word').onchange=draw;el('version').onchange=el('subset').onchange=graph;options();graph();
+</script></body></html>

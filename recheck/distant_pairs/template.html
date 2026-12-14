@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Через один знак · Рукопись Войнича</title>
+<style>
+:root{--ink:#172e31;--muted:#4e6160;--blue:#12665e;--red:#983e28;--line:#cbd2c8;--paper:#f8f6ef;--tint:#e5eee7}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,footer{max-width:1020px;margin:auto;padding:0 36px}header{background:#143c3c;color:#fff9e9}
+header main{padding-block:36px 46px}header p{max-width:710px;color:#d9ebe4;font-size:19px;margin:0}
+label,small,.minor{font-size:14px;color:var(--muted)}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.03em}h1{font-size:clamp(44px,6.5vw,82px);margin:38px 0 16px}
+h2{font-size:clamp(31px,4vw,47px);margin:0 0 17px}p{max-width:790px;margin:12px 0}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:var(--blue);text-underline-offset:4px}header a{color:inherit}section{border-bottom:1px solid var(--line);padding:38px 0}
+.split,.tools{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+select,button,input{font:inherit;font-size:16px;color:var(--ink);border:1px solid #728982;border-radius:6px;min-height:44px;background:white;padding:9px;max-width:100%}button,select{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+button:hover:enabled{background:var(--tint)}:focus-visible{outline:3px solid #b65726;outline-offset:3px}
+select,input{display:block;width:100%;margin-top:4px}label{min-width:0} .tools label{flex:1 1 152px}
+.bar{margin:24px 0 12px;display:flex;border-radius:4px;overflow:hidden;height:26px}
+.legend{display:flex;gap:16px 34px;flex-wrap:wrap}.legend span:before{content:"";background:var(--key);display:inline-block;width:11px;height:11px;margin-right:8px}
+.figure{margin:20px 0}.effect{display:grid;grid-template-columns:30% auto 24%;align-items:center;gap:24px;border-top:1px solid var(--line);padding:14px 0}
+.effect b{font-size:20px}.effect small{display:block}.track{height:48px;position:relative;background:linear-gradient(to right,#edeae3 33.333%,var(--tint) 33.333%);border-radius:4px}
+.track:before{position:absolute;content:"";left:33.3333%;top:0;bottom:0;border-left:1px solid #536560}
+.track i{position:absolute;height:4px;top:22px;background:var(--blue)}.track em{position:absolute;top:16px;width:16px;height:16px;border:2px solid white;margin-left:-8px;border-radius:50%;background:var(--blue)}
+.note{padding:18px 22px;background:var(--tint);border-left:4px solid var(--blue);margin:22px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:20px 0}td,th{padding:12px 7px;text-align:right;border-bottom:1px solid var(--line);vertical-align:bottom}td:first-child,th:first-child{text-align:left;padding-left:0}th{font-size:14px}
+.glyphs{display:flex;gap:5px;flex-wrap:wrap;margin:15px 0 8px;align-items:center}
+.glyphs span{font:28px/1.8 Georgia,serif;text-align:center;background:#e6e5de;border:1px solid transparent;min-width:47px;border-radius:5px;padding:0 6px}
+.glyphs .edge{background:transparent;color:var(--muted);border:1px dashed #7b8885}
+.glyphs .target{background:var(--red);color:white}.glyphs .hint{background:var(--blue);color:white}
+.tools{margin:18px 0}#demo{padding:20px 26px;background:#fffdf9;border:1px solid var(--line);border-radius:8px}
+#where{font-size:15px}.focus{color:var(--red)}.partner{color:var(--blue)}
+footer{padding-block:28px 65px;display:flex;gap:12px 24px;flex-wrap:wrap}code{font-size:1em}
+@media(max-width:720px){body{font-size:16px}main,footer{padding-inline:18px}header p{font-size:17px}
+.effect{grid-template-columns:1fr 1fr;gap:9px}.track{grid-row:2;grid-column:1/-1;height:32px}.track i{top:14px}.track em{top:8px}
+.effect div:last-child{text-align:right}.effect small{font-size:12px}.tools{gap:9px}.tools label{flex-basis:135px}
+#demo{padding:12px}.glyphs span{font-size:21px;min-width:32px;padding:0 3px}.glyphs{gap:3px}
+td,th{font-size:13px;padding:8px 3px}section{padding:28px 0}.legend{font-size:14px;gap:6px 12px}.kicker{font-size:10px}
+#nav{flex-wrap:nowrap}#nav button{font-size:14px}#nav span{font-size:13px;text-align:center}}
+</style>
+<header><main><div class="kicker"><span>Рукопись Войнича &nbsp; / &nbsp; 14 декабря 2026</span><a href="#examples">К примерам ↓</a></div>
+<h1>Через один знак</h1>
+<p>Если в слове пропущен знак, сосед через один помогает его восстановить. Связь сохраняется даже у слов с разными началами и окончаниями. Для третьего шага свидетельств пока мало.</p></main></header>
+<main>
+<section>
+<div class="split"><h2>Откуда взялся выигрыш</h2><label>Транскрипция для графиков<select id="reading"><option value="ZL">ZL3b</option><option value="RF">RF1b</option><option value="IT">IT2a</option></select></label></div>
+<p>В исходном опыте мы знали место пропуска и ближайших соседей. Сначала добавили вторых соседей, затем третьих, затем отдельно первый и последний знаки слова.</p>
+<div id="bar" class="bar" aria-hidden="true"></div><div class="legend" id="legend"></div>
+<p id="share"></p><small>В битах на пропуск. Положительный выигрыш означает рост среднего геометрического вероятности правильного ответа. Чтобы длинные слова не перевешивали короткие, сначала усредняли результаты внутри каждого слова.</small>
+</section>
+<section>
+<div class="split"><h2>Что остаётся без общих краёв</h2><label>Длина исключаемого края<select id="cut"><option value="2">Два знака</option><option value="1">Один знак</option></select></label></div>
+<p>Убрали из подсчётов слова с таким же началом или таким же окончанием. Пропуск и проверяемый партнёр лежат внутри оставшейся части слова. Соседи, нужные обеим моделям, могут попадать на край.</p>
+<div id="effects" class="figure"></div>
+<small id="scale"></small>
+<p>У пары учитываем частоту двух знаков на данном расстоянии. В расширенной модели добавляем их сочетания с соседями. На каждом следующем шаге сравниваем с моделью, которая уже видит более близкие знаки.</p>
+<div class="note" id="lift"></div>
+</section>
+<section>
+<h2>Если между ними другой знак</h2>
+<p>Учитываем пару через один знак. Например, для пропуска в <code>e o □</code> в отдельном подсчёте пары берём только примеры вида <code>e x □</code>, где <code>x</code> отличается от <code>o</code>. Ближайшие соседи по-прежнему известны обеим моделям.</p>
+<div id="bridge" class="figure"></div>
+<small>Оба края по два знака. Интервалы 95% для дополнительной проверки. Масштаб графиков от −0,05 до +0,10 бита. Вертикальная черта показывает ноль.</small>
+<p id="other"></p>
+</section>
+<section id="examples">
+<h2>Проверить отдельные слова</h2>
+<p>Здесь собраны все пропуски строгого опыта с краями по два знака. Выберите пример, чтобы увидеть первый ответ модели и вероятность, которую она дала правильному знаку.</p>
+<div class="tools">
+<label>Чтение<select id="version"><option value="ZL">ZL3b</option><option value="RF">RF1b</option><option value="IT">IT2a</option></select></label>
+<label>Расстояние<select id="distance"><option value="2">Два шага</option><option value="3">Три шага</option></select></label>
+<label>Первый ответ с парой<select id="filter"><option value="all">Любой</option><option value="plus">Исправил ошибку</option><option value="minus">Внёс ошибку</option></select></label>
+<label>Слово или страница<input id="search" type="search" placeholder="qokeodair"></label>
+</div>
+<div class="split" id="nav"><button id="prev">← Назад</button><span id="counter" role="status"></span><button id="next">Вперёд →</button></div>
+<label>Слово, страница и номер пропуска<select id="word"></select></label>
+<div id="demo" style="margin-top:14px">
+<div id="where"></div>
+<div class="glyphs" id="glyphs"></div>
+<small>Пунктиром отмечены края. <b class="focus" id="answer"></b> <b class="partner" id="partners"></b></small>
+<table><thead><tr><th>Модель</th><th>Первый ответ</th><th>Вероятность верного знака</th></tr></thead><tbody id="results"></tbody></table>
+<div id="interpret"></div>
+</div>
+<p class="minor">Знаки записаны в EVA. Сочетания ch, sh, cth, ckh, cph и cfh считаются за один глиф. Номера строки и слова даны по отобранному тексту. Начальный пример выбран для иллюстрации исправления ошибки.</p>
+</section>
+<section>
+<h2>Что объясняет короткая память</h2>
+<p>На искусственном тексте, где следующий знак зависит от двух предыдущих, уже виден похожий выигрыш. Даже перенос через другой промежуточный знак там положителен.</p>
+<table><thead><tr><th>Источник</th><th>Пара и соседи</th><th>Пара с другой серединой</th></tr></thead><tbody id="controls"></tbody></table>
+<small>Строгий опыт, два шага, ZL3b. Для каждого генератора взято среднее по 12 повторам. Модели прогноза обучены на рукописи. Число и состав подходящих слов различаются. Сравнение иллюстрирует возможный механизм и не устанавливает происхождение текста.</small>
+</section>
+<section>
+<h2>Как читать результат</h2>
+<p>Для каждой из трёх частей рукописи брали слова, которых нет в двух других частях. Все страницы одного двойного листа попадали в одну часть. Использовали внутренние слова строк основного текста A и B. Пропуск закрывали по одному знаку за раз.</p>
+<p>Основной критерий требует положительной нижней границы в ZL3b и положительной оценки в двух других чтениях той же книги. Его прошли два сравнения на расстоянии двух шагов. Для трёх шагов слов меньше и интервал шире. Малый эффект остаётся возможным.</p>
+<p>Локальные зависимости подтверждаются. Ни обязательная схема слова, ни языковая природа текста из этого опыта не следуют.</p>
+</section>
+</main>
+<footer><a href="../../recheck/distant_pairs/README.md">Методика</a><a href="comparison.csv">Оценки CSV</a><a href="bridges.csv">Перенос CSV</a><a href="motifs.csv">Примеры пар CSV</a><a href="transfer.csv">Симуляции CSV</a></footer>
+<script>
+const data=%%PAYLOAD%%;
+const el=id=>document.getElementById(id);
+const fmt=(x,n=4)=>Number(x).toFixed(n).replace('.',',').replace('-','−');
+const signed=x=>(x>0?'+':'')+fmt(x);
+const pct=x=>fmt(100*x,2)+'%';
+const scale=x=>100*(+x+.05)/.15;
+function row(label,t,main=false,info=''){
+ let lo=t[main?'lo':'lo95'],hi=t[main?'hi':'hi95'];
+ return '<div class="effect"><div>'+label+'<small>'+info+'</small></div><div aria-hidden="true" class="track"><i style="left:'+scale(lo)+'%;width:'+(scale(hi)-scale(lo))+'%"></i><em style="left:'+scale(t.gain)+'%"></em></div><div><b>'+signed(t.gain)+'</b><small>'+signed(lo)+' … '+signed(hi)+'</small></div></div>'
+}
+function graph(){
+ const v=el('reading').value,k=el('cut').value;
+ const get=key=>data.stats[v+'-'+key],get0=key=>get('0-0-'+key);
+ const parts=['second','third','edge_last'].map(s=>+get0(s).gain),total=+get0('overall').gain;
+ const labels=['Два шага','Три шага','Края'],colors=['#12665e','#ba6039','#69738e'];
+ el('bar').innerHTML=parts.map((p,i)=>'<div style="width:'+100*p/total+'%;background:'+colors[i]+'"></div>').join('');
+ el('legend').innerHTML=parts.map((p,i)=>'<span style="--key:'+colors[i]+'">'+labels[i]+' <b>'+signed(p)+'</b></span>').join('');
+ el('share').textContent='Расширение до двух шагов даёт '+fmt(100*parts[0]/total,1)+'% общей прибавки в '+fmt(total,5)+' бита. Если учесть края первыми, доля составляет '+fmt(100*get0('second_after').gain/total,1)+'%.';
+ const getD=(d,tag='joint_gain')=>get(k+'-'+d+'-'+tag);
+ const rows=[[2,'pair_gain','Два шага · только пара'],[2,'joint_gain','Два шага · пара и соседи'],[3,'joint_gain','Три шага · пара и соседи']];
+ if(k==='1')rows.push([4,'joint_gain','Четыре шага · пара и соседи']);
+ el('effects').innerHTML=rows.map(([d,tag,label])=>{let t=getD(d,tag);return row(label,t,k==='2',t.n+' слов · '+t.positions+' пропусков')}).join('');
+ el('scale').textContent='Интервалы '+(k==='2'?'98,33% для трёх основных сравнений':'95% для дополнительной проверки')+'. От −0,05 до +0,10 бита. Черта отмечает ноль. Интервал, пересекающий её, допускает эффект обоих знаков.';
+ let t=getD(2);
+ el('lift').textContent='Верный первый ответ на расстоянии двух шагов получен в '+pct(t.before)+' случаев по ближайшим соседям, в '+pct(getD(2,'pair_gain').after)+' с подсказкой пары и в '+pct(t.after)+' с учётом её сочетаний с соседями.';
+ el('bridge').innerHTML=[['all','Любой промежуточный знак'],['same','Только тот же знак'],['other','Только другой знак']].map(([s,l])=>row(l,get('bridge-'+s+'_gain'))).join('');
+ t=get('bridge-other_gain');
+ el('other').textContent='При смене промежуточного знака остаётся '+fmt(100*t.gain/get('bridge-all_gain').gain,1)+'% выигрыша пары. '+(t.lo95<0?'Здесь интервал включает ноль.':'В этом чтении нижняя граница выше нуля.')+' Во всех трёх чтениях эффект слабее, чем при учёте всех пар.';
+}
+let active=[];
+function choose(init=false){
+ const v=el('version').value,d=el('distance').value,filter=el('filter').value,query=el('search').value.toLowerCase().trim();
+ active=data.samples[v+d].filter(t=>{
+   const w=t[0].split(' '),g=w[t[1]];
+   return (filter==='all'||(filter==='plus'?t[7]!==g&&t[9]===g:t[7]===g&&t[9]!==g))&&(w.join('').includes(query)||t[2].toLowerCase().includes(query))
+ });
+ const items=active.map((t,i)=>new Option(t[0].replaceAll(' ','')+' · '+t[2]+' · № '+(t[1]+1)+' · стр. '+t[3]+' / сл. '+t[4],String(i)));
+ el('word').replaceChildren(...items);
+ if(init===true)el('word').selectedIndex=active.findIndex(t=>t[0].replaceAll(' ','')==='qokeodair'&&t[1]===5);
+ show()
+}
+function show(){
+ const index=el('word').selectedIndex,t=active[index],d=+el('distance').value;
+ el('counter').textContent=t?(index+1)+' из '+active.length:'Совпадений нет';
+ el('prev').disabled=index<=0;el('next').disabled=!t||index>=active.length-1;
+ el('demo').hidden=!t;el('word').disabled=!t;
+ if(!t)return;
+ const w=t[0].split(' '),j=t[1];
+ el('where').textContent=t[2]+' · строка '+t[3]+' · слово '+t[4]+' · группа '+t[5]+' · часть '+t[6];
+ const cells=w.map((g,i)=>{const s=document.createElement('span');s.textContent=g;s.className=(i<2||i>=w.length-2)?'edge':i===j?'target':Math.abs(i-j)===d?'hint':'';return s});
+ el('glyphs').replaceChildren(...cells);
+ el('answer').textContent='Пропуск № '+(j+1)+' — '+w[j]+'.';
+ el('partners').textContent='Подсказка — '+cells.filter(s=>s.className==='hint').map(s=>s.textContent).join(' и ')+'.';
+ el('results').innerHTML=[d===2?'Соседи в одном шаге':'Все соседи до двух шагов','Добавлена пара','Пара и сочетания'].map((l,i)=>'<tr><td>'+l+'</td><td>'+t[7+i*2]+(w[j]===t[7+i*2]?' ✓':'')+'</td><td>'+pct(2**t[8+i*2])+'</td></tr>').join('');
+ el('interpret').textContent='Изменение с подсказкой пары '+signed(t[10]-t[8])+' бита.'+(d===2?' Если брать только пары с другим промежуточным знаком, вероятность верного ответа равна '+pct(2**t[13])+'.':'');
+}
+el('reading').onchange=()=>{graph();el('version').value=el('reading').value;choose()};
+el('cut').onchange=graph;
+for(const k of ['version','distance','filter'])el(k).onchange=choose;
+el('search').oninput=choose;
+el('word').onchange=show;
+el('next').onclick=()=>{el('word').selectedIndex++;show()};
+el('prev').onclick=()=>{el('word').selectedIndex--;show()};
+const z=data.stats;
+el('controls').innerHTML=[['ZL','Рукопись'],['chain1','Один предыдущий знак'],['chain2','Два предыдущих знака'],['full','Генератор full']].map(([key,l])=>'<tr><td>'+l+'</td><td>'+signed(key==='ZL'?z['ZL-2-2-joint_gain'].gain:data.controls[key+'-joint'])+'</td><td>'+signed(key==='ZL'?z['ZL-bridge-other_gain'].gain:data.controls[key+'-other'])+'</td></tr>').join('');
+graph();choose(true)
+</script></html>

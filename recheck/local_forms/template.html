@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Войнич · Откуда берутся похожие слова</title>
+<style>
+:root{--ink:#172e35;--dim:#4d6267;--teal:#08685e;--accent:#ac4820;--paper:#fbfaf7;--rule:#ccd8d4;--tint:#e7f2ef}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 system-ui,-apple-system,sans-serif}
+main{width:min(100% - 44px,900px);margin:0 auto;padding:52px 0 64px}
+header{border-top:5px solid var(--ink);padding:19px 0 22px}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px;line-height:1.55;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:var(--teal)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
+h1{font-size:clamp(38px,5.5vw,62px);margin:30px 0 22px}
+h2{font-size:clamp(28px,4vw,39px);margin:10px 0 20px}
+h3{font-size:21px;line-height:1.4;margin:25px 0 12px}
+.lead{font:clamp(21px,2.4vw,25px)/1.44 Georgia,serif;letter-spacing:-.01em;max-width:820px}
+p,li{max-width:82ch;margin:12px 0}
+.note,figcaption,footer,details{font-size:14px;color:var(--dim);line-height:1.55}
+section{padding:30px 0 26px;border-top:1px solid var(--rule)}
+a{color:var(--teal);text-underline-offset:.18em}
+code{font: .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+nav,.links{display:flex;flex-wrap:wrap;gap:6px 21px;margin:22px 0 6px;font-size:15px}
+figure,.box,.controls{margin:23px 0;padding:24px 26px;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.box{background:var(--tint);border:0;border-left:4px solid var(--teal);border-radius:0}
+.box p{margin:0}
+figcaption{margin-top:15px}
+.key{display:flex;flex-wrap:wrap;gap:6px 19px;margin:0 0 20px;color:var(--dim);font-size:14px}
+.key span:before{content:'';display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--teal)}
+.key span+span:before{background:var(--accent)}
+.bar{display:grid;grid-template-columns:30% 1fr;align-items:center;margin:15px 0;gap:9px}
+.bar strong{font-size:15px;font-weight:540}
+.bar div{margin-right:62px}
+.bar span{margin:3px 0;display:flex;align-items:center;font-size:14px;height:20px;font-variant-numeric:tabular-nums}
+.bar i{height:13px;background:var(--teal);flex-shrink:0}
+.bar span+span i{background:var(--accent);height:10px}
+.bar b{padding-left:8px;white-space:nowrap;font-weight:600}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}
+.numbers div{padding:12px 18px;font-size:15px;background:white;border-left:2px solid var(--rule)}
+.numbers div:last-child{background:var(--tint);border-color:var(--teal)}
+.numbers b{display:block;color:var(--teal);font:44px/1.2 Georgia,serif}
+.controls{display:flex;gap:24px;flex-wrap:wrap;padding:16px 21px}
+label{flex:1;min-width:145px;font-size:14px;font-weight:600}
+select{display:block;width:100%;margin:7px 0 2px;padding:10px;border:1px solid #69837c;border-radius:4px;background:white;color:var(--ink);font:16px system-ui}
+.scroll{overflow-x:auto;margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink)}
+caption{text-align:left;font-weight:650;font-size:16px;padding:0 0 9px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:9px;vertical-align:top}
+th:first-child{text-align:left;padding-left:4px}
+thead th{color:var(--teal);font-weight:650}
+tbody th{font-weight:530}
+td{white-space:nowrap}
+details{margin-top:18px;border-top:1px dashed var(--rule);padding:15px 0 0}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:16px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{padding-top:25px;border-top:2px solid var(--ink)}
+ol,ul{padding-left:1.3em}
+li::marker{font-weight:700;color:var(--teal)}
+@media(max-width:680px){
+main{width:calc(100% - 36px);padding-top:24px}body{font-size:16px}.bar{display:block}.bar strong{margin-top:20px}figure,.box,.controls{padding:17px 15px}.meta{font-size:11px}
+.numbers{grid-template-columns:1fr;gap:6px}.numbers div{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.numbers b{font-size:32px;min-width:82px}
+thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+tbody,table,caption{display:block}
+tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;border-top:1px solid var(--rule);padding:10px 5px}
+tbody th,tbody th:first-child{grid-column:1/-1;padding:0;border:0;font-size:15px;font-weight:650}
+tbody td{display:block;text-align:left;border:0;padding:0;font-size:14px;min-width:0;white-space:normal}
+tbody td:before{display:block;content:attr(data-label);font-size:12px;color:var(--dim);line-height:1.35}}
+@media print{body{font-size:11pt;background:white}main{width:100%;padding:0}nav,.links,.controls{display:none}figure,.box,.scroll,.numbers{break-inside:avoid}h2,h3,.meta{break-after:avoid}.bar i,.key span:before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.scroll{overflow:visible}table{font-size:9pt}}
+.bar{grid-template-columns:31% 1fr}.bar div{margin-right:70px}
+h3{font-size:19px}figure h3{margin-top:0}
+.hit{background:#edf5f2}.hit td:last-child{color:var(--teal);font-weight:700}
+.list{padding:0 12px}.controls label:last-child{flex-grow:1.55}.controls{gap:16px}
+#memo{min-height:44px}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:20px}
+.readout article{border-top:3px solid var(--teal);padding:8px 15px 15px;background:white}
+.readout article+article{border-color:var(--accent)}
+.readout h3{font-size:16px;margin:6px 0 15px}
+.readout p{font:15px/1.82 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;border-bottom:1px solid var(--rule);padding:0 0 10px}
+.readout p:last-child{border:0;margin:0;padding:0}
+mark{background:#d7eee5;color:#103c37;padding:.08em .12em}
+.readout article+article mark{background:#fbe2d2;color:#632c19}
+#summary th,#summary td{font-size:13px}
+@media(max-width:750px){.readout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:minmax(0,1fr)}.bar{display:block}.bar strong{display:block;margin-bottom:8px}.bar div{margin-right:62px}#summary tbody th{font-size:15px}}
+@media(min-width:681px) and (max-width:820px){th,td{padding:6px 4px}#summary td{white-space:normal}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.effect{display:grid;grid-template-columns:145px 1fr 243px;gap:14px;align-items:center;font-size:15px;min-height:44px;font-variant-numeric:tabular-nums}
+.effect small{color:var(--dim);margin-left:4px}.track{height:44px;position:relative;background:linear-gradient(to right,transparent calc(40% - 1px),#81908d 40%,transparent calc(40% + 1px))}
+.track i,.track b{position:absolute;background:var(--teal);height:3px;top:21px}
+.track b{height:11px;width:11px;border-radius:50%;top:17px;transform:translateX(-50%)}
+.track{background:linear-gradient(to right,transparent calc(50% - 1px),#84958e 50%,transparent calc(50% + 1px))}
+.effect.other i,.effect.other b{background:var(--accent)}
+.effect.real .track b{background:var(--ink);height:15px;width:15px;top:15px}.real{font-weight:690}
+.sims{margin:0 0 15px}.sims select{max-width:290px}.sims .effect{grid-template-columns:154px 1fr 240px}
+.pad{margin:20px 0 6px}.simple{padding:10px 0 4px;color:var(--dim);font-size:14px}
+mark{border-radius:3px}.readout p code{font-size:16px}.readout p:last-child{font:14px/1.5 system-ui;color:var(--dim);margin-top:12px}
+h1{max-width:810px}.lead{max-width:810px}.controls label{min-width:126px}.controls label:last-child{flex-grow:1.75}
+.small{font-size:15px}.bar strong{font-weight:600}.track b,i{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media(min-width:681px) and (max-width:820px){table{font-size:13px}th,td{padding:7px 4px}}
+@media(max-width:750px){.effect{display:block;margin:18px 0}.effect>span{display:block;font-weight:630}.track{height:36px}.effect small{font-size:13px}.readout p code{font-size:14px}}
+@media print{select{display:none}.effect,.sims{break-inside:avoid}.sims label{display:none}header{padding-top:10px}}
+</style></head>
+<body><main>
+<header>
+<div class="meta"><span>Рукопись Войнича · Порядок слов</span><span>14 декабря 2026</span></div>
+<h1>Откуда берутся похожие слова?</h1>
+<p class="lead">Похожие формы действительно стоят близко друг к другу. Но у уже написанного слова нет убедительного преимущества перед таким же словом впереди. Для прогноза особенно полезно знать, какие формы встречались на странице даже за пределами последних восьми слов.</p>
+<div class="numbers">
+<div><b>3 006</b>позиций с подходящими соседями</div>
+<div><b>122</b>похожих пары при ожидаемых 94,9</div>
+<div><b>+28,6%</b>пар сверх ожидания при перестановке</div>
+</div>
+<p class="note">Основная транскрипция ZL3b. Из 34 309 слов выбраны внутренние позиции строк, где написание отсутствует в двух других частях рукописи. Одну позицию можно проверить на нескольких расстояниях.</p>
+<nav aria-label="Разделы"><a href="#pairs">Пары слов</a><a href="#experiment">Проверка направления</a><a href="#simulations">Искусственные примеры</a><a href="#memory">Прогноз</a><a href="#limits">Выводы и данные</a></nav>
+</header>
+<section id="pairs">
+<div class="meta">01 · Постановка опыта</div>
+<h2>С какой стороны искать образец?</h2>
+<p>Если взять все пары подряд, каждое сходство можно сосчитать и слева, и справа. Чтобы получить осмысленное сравнение, мы разделили рукопись на три части по целым двойным листам. Для каждой части составили словарь по двум остальным.</p>
+<p>В центре стоит слово, отсутствующее в этом словаре. С обеих сторон на равном расстоянии должны быть словарные слова. Сходством считаем одну вставку, замену или удаление знака EVA. Полные повторы исключены.</p>
+<div class="readout">
+<article><h3>Сходство слева · f1v</h3><p><code><mark>chody</mark>　<b>schody</b>　pol</code></p><p>К слову <code>chody</code> достаточно добавить начальное <code>s</code>. Строка 10, слово 5 в отобранном тексте.</p></article>
+<article><h3>Сходство справа · f86v5</h3><p><code>shoar　<b>pshody</b>　<mark>shody</mark></code></p><p>Слово <code>shody</code> стоит после центрального. Различие в одном начальном <code>p</code>. Строка 26, слово 4.</p></article>
+</div>
+<p class="note">Примеры иллюстрируют правило. Левое и правое положения заданы порядком транскрипции. Мы не знаем, в каком порядке писец обдумывал эти формы.</p>
+</section>
+<section id="experiment">
+<div class="meta">02 · Основная проверка</div>
+<h2>Близость заметна. Направление остаётся неясным</h2>
+<p>Словарные слова переставляем только внутри страницы и только между местами с теми же первым и последним знаками. Сохраняются частоты форм, позиции центральных слов и все стыки слов. Это позволяет учесть, что сами края соседних слов связаны.</p>
+<div class="controls">
+<label>Транскрипция<select id="reading"><option value="ZL">ZL3b</option><option value="RF">RF1b</option><option value="IT">IT2a</option></select></label>
+<label>Группа текста<select id="group"><option value="AB">A и B вместе</option><option value="A">Только A</option><option value="B">Только B</option></select></label>
+<label>Условие сравнения<select id="variant">@@OPTIONS@@</select></label>
+</div>
+<figure id="chart" aria-live="polite">
+<h3 id="caption"></h3>
+<div id="size" class="note"></div>
+<div class="key pad"><span>Рукопись</span><span>Ожидание при перестановке</span></div>
+<div id="bars"></div>
+<h3>Сверх ожидания на 1 000 сравнений</h3>
+<div id="effects"></div>
+<figcaption id="detail"></figcaption>
+</figure>
+<p class="small">Точка показывает оценку, черта — интервал по двойным листам, вертикаль — ноль. Для направления положительное значение означает перевес предшествующих слов. При смене условий шкала подстраивается под данные. Обе оценки в одном графике используют общую шкалу.</p>
+<p><strong>Основной расчёт ZL3b.</strong> Слева наблюдаем 58 совпадений при ожидаемых 42,75, справа — 64 при 52,15. Избыток слева равен 15,25 пары, справа 11,85. Разность составляет лишь 3,41 пары на все 7 890 троек.</p>
+<p>В 1 000 случайных перестановках ни разу не набралось столько же сходств суммарно. По модулю разности сторон результат рукописи обычен для этих перестановок. С поправкой на конечное число повторов получаем соответственно <i>p</i> ≈ 0,001 и <i>p</i> ≈ @@PD@@.</p>
+<details><summary>Как меняется сходство с расстоянием</summary>
+@@DISTANCE@@
+<p>Каждое расстояние считается от центра в обе стороны. Границы строк не обнуляют счётчик. При удалении от центра меняются доступные страницы и тройки. Эти данные не задают жёсткую границу памяти в восемь слов.</p>
+</details>
+<details><summary>Что сохраняет контроль и сколько сравнений информативны</summary>
+<p>У каждого слова есть своя вероятность сходства при перестановке. Она равна доле подходящих форм среди всех допустимых замен, включая исходную. Поэтому у двух сторон разные ожидаемые числа. «Сходство» равно среднему избытку по двум сторонам, «Направление» — разности левого и правого избытков.</p>
+<p>В ZL3b у 7 556 из 7 890 троек возможна замена хотя бы одного соседа другим написанием. Только у 379 такая перестановка может изменить сам факт сходства хотя бы с одной стороны. Остальные оставлены в знаменателе. Всего 122 пары приходятся на 111 центральных позиций. В трёх тройках похожи оба соседа.</p>
+<p>Основные интервалы 97,5% получены из 20 000 перевыборок целых двойных листов с возвращением внутри A и B при фиксированных словарях. Заранее выделены две оценки ZL3b. Варианты условий, расстояний и подгрупп служат для проверки устойчивости.</p>
+</details>
+</section>
+<section id="simulations">
+<div class="meta">03 · Искусственные примеры</div>
+<h2>Заметили бы мы одностороннюю правку?</h2>
+<p>Берём переставленный текст и в части из 3 006 подходящих позиций создаём новое слово одной правкой. Выбираем одно из доступных расстояний случайно. Образец берём либо всегда слева, либо с равными шансами с обеих сторон, либо всегда справа.</p>
+<figure class="sims">
+<label>Доля позиций с подстановкой<select id="rate">
+<option value="0">0% · без подстановок</option><option value="1">1%</option><option selected value="1.7">1,7% · сходство как в ZL</option><option value="2.5">2,5%</option><option value="5">5%</option><option value="10">10%</option><option value="20">20%</option>
+</select></label>
+<div aria-live="polite">
+<h3 class="pad" id="simtitle"></h3>
+<div id="simplot"></div>
+<p class="simple" id="simnote"></p>
+</div>
+<figcaption>Точки в трёх опытах показывают среднее направление, линии — центральные 95% результатов отдельных симуляций. Точка рукописи фиксирована. Положительные значения означают перевес слева. Шкала меняется с долей подстановок.</figcaption>
+</figure>
+<p><strong>Почему 1,7%?</strong> При такой доле подстановок суммарный избыток сходства близок к рукописи при любом из трёх правил. У модели с образцом слева перевес составляет в среднем +3,59 на тысячу, у модели со случайной стороной +0,04. Наблюдаемые +0,43 попадают в центральные 95% второго опыта. При 1% они также попадают в диапазон одностороннего опыта.</p>
+<p class="note">Значение 1,7% подобрано после первой серии опытов, чтобы сопоставить направление при близком уровне сходства. Оценивать по нему долю копирования в книге нельзя. Перестановка сохраняет края исходных слов. Подстановки могут менять края центральных слов.</p>
+</section>
+<section id="memory">
+<div class="meta">04 · Проверка по прогнозу</div>
+<h2>Что помогает угадать точное написание?</h2>
+<p>Модель заранее знает, что искомого слова нет в словаре других листов и в нём не меньше трёх знаков. Она распределяет вероятность между возможными написаниями. Оцениваем, сколько бит в среднем экономит подсказка на настоящем слове. Чем больше выигрыш, тем точнее прогноз.</p>
+<h3>Если разрешить смотреть в обе стороны</h3>
+<p>На тех же 3 006 позициях ZL3b подсказки слева дают +0,052 бита к посимвольному прогнозу, справа +0,075. Для разности получаем −0,024 бита с интервалом от −0,054 до +0,009. У предшествующего текста нет устойчивого преимущества.</p>
+<details><summary>Сравнить прогнозы для трёх транскрипций</summary>
+@@MATCHED@@
+<p>Контроль страницы усредняет подсказки по всем вариантам перестановки. Он видит больше потенциальных написаний и использует обе стороны. Его результат нельзя напрямую переносить на чтение по порядку.</p>
+</details>
+<h3>Если видеть только уже прочитанное на странице</h3>
+<p>Здесь участвуют все 3 339 подходящих позиций ZL3b, включая случаи без пары справа. Сначала к модели по знакам добавляем все варианты одной правки известных слов с других листов с учётом группы A/B и раздела. Эта добавка уже даёт +1,108 бита на слово.</p>
+<figure id="history">
+<h3>Сколько даёт текущая страница сверх других листов</h3>
+<div class="key"><span>Вся прочитанная часть</span><span>Она же без последних восьми слов</span></div>
+@@HISTORY@@
+<figcaption>Биты на одно целевое слово. Для каждой полосы модель обучена заново. Обе сравниваются с общим словарём из других частей. Вычитание оранжевой полосы из зелёной не измеряет эффект отдельного веса недавних слов.</figcaption>
+</figure>
+<p><strong>Ранее прочитанная часть страницы даёт полезную подсказку.</strong> Даже без последних восьми слов прибавка в ZL3b составляет +0,047 бита. Если уже учтена вся прочитанная часть, дополнительное усиление недавних слов даёт лишь +0,0017 бита. Для последней оценки интервал включает ноль во всех трёх транскрипциях.</p>
+@@FORWARD@@
+<p class="note">В ячейках приведены прирост и описательный 95%-й интервал по двойным листам. Первые две строки сравниваются со словарём других листов. Последняя показывает эффект усиления недавних слов поверх всей истории страницы. Эта проверка добавлена после основного опыта.</p>
+<details><summary>Как устроен прогноз и как исключено обучение на ответах</summary>
+<p>В основе лежит посимвольный прогноз Виттена — Белла с памятью пять знаков. Для каждого известного образца перебираются формы в одной правке, отсутствующие в обучении. Вес каждой пропорционален квадратному корню вероятности её написания. Веса нормируются отдельно для каждого образца. Внутри истории каждое подходящее употребление имеет одинаковый вес.</p>
+<p>Для проверяемой трети текста смеси подбирались на двух других частях. Каждая из этих двух по очереди служила словарём и проверочной частью. Для направления использовался общий вес слева и справа. В дополнительном контроле словаря смешивались варианты с учётом частоты и с равным весом разных написаний в группе и разделе. Ни одно слово с проверяемого двойного листа не использовано для настройки коэффициентов.</p>
+</details>
+</section>
+<section id="limits">
+<div class="meta">05 · Границы вывода</div>
+<h2>Какая гипотеза выдержала проверку?</h2>
+<div class="box"><p>Лучше всего с результатами согласуется общий для участка страницы набор родственных форм. Гипотеза, что весь наблюдаемый избыток возникает через одну правку недавнего словарного слова слева, хуже воспроизводит порядок пар в этом опыте.</p></div>
+<p>Такой набор мог сложиться во время письма. Данные также допускают общую тему, особенности руки, заранее продуманные группы слов, обратимые цепочки правок и сочетание нескольких способов. Существование готового списка, значение слов и порядок работы писца здесь не установлены.</p>
+<p>Три транскрипции описывают одну книгу. Во всех трёх избыток сходства положителен, а интервалы направления включают ноль. При исключении по одному двойному листу из ZL3b избыток остаётся в пределах от +1,54 до +1,96 на тысячу. Вывод ограничен доступными позициями и принятым порядком чтения.</p>
+<details><summary>Какие слова и строки вошли в проверку</summary>
+<p>За основу взяты абзацные строки P с разметкой A или B. В ZL3b это 4 035 строк на 197 страницах и 48 двойных листах. Нечитаемые слова удаляются правилами проекта. Сомнительные разделители в основном расчёте считаются пробелами. Все сравниваемые слова находятся внутри строк и имеют длину от трёх знаков. При отсчёте расстояния учитываются все оставшиеся слова страницы, включая крайние.</p>
+<p>Для проверки в глифах сочетания cth, ckh, cph, cfh, ch и sh считаются за один знак. Вариант «Разные строки» требует, чтобы оба соседних слова находились за пределами строки центра. Вариант «Одна строка» оставляет все три слова внутри неё.</p>
+</details>
+</section>
+<footer>
+<strong>Материалы исследования</strong>
+<div class="links"><a href="comparison.csv">Сводка CSV</a><a href="direction.csv">Все сравнения</a><a href="vocabulary.csv">Прогноз по словарю</a><a href="calibration_extra.csv">Симуляции</a><a href="verification.json">Проверки</a><a href="../../recheck/local_forms/README.md">Методика</a></div>
+<p>Отчёт работает локально. Для перехода к исходным таблицам и методике сохраните структуру папок архива.</p>
+</footer></main>
+<script>
+'use strict';
+const stats=@@DATA@@,cal=@@CAL@@;
+const el=id=>document.getElementById(id);
+const label=x=>x.options[x.selectedIndex].text;
+const fmt=(x,n=2,sign=false)=> (sign&&x>=.5*Math.pow(10,-n)?'+':'')+(Math.abs(x)<.5*Math.pow(10,-n)?0:x).toLocaleString('ru-RU',{minimumFractionDigits:n,maximumFractionDigits:n}).replace('-','−');
+const dot=(name,v,lo,hi,k,css='')=>{
+ const pos=x=>50+46*x/k;
+ const interval=lo==null?'':'<i style="left:'+pos(lo)+'%;width:'+(pos(hi)-pos(lo))+'%"></i>';
+ const ends=lo==null?'':'<small>['+fmt(lo,2,true)+' … '+fmt(hi,2,true)+']</small>';
+ return '<div class="effect '+css+'"><span>'+name+'</span><div class="track" aria-hidden="true">'+interval+'<b style="left:'+pos(v)+'%"></b></div><div>'+fmt(v,2,true)+' '+ends+'</div></div>';
+};
+const fields=['reading','group','variant'].map(el);
+function showStudy(){
+ const r=stats[fields.map(x=>x.value).join('|')];
+ el('caption').textContent=fields.map(label).join(' · ');
+ el('size').textContent=fmt(r.n,0)+' троек. Число троек, где перестановка может изменить сходство, — '+fmt(r.informative,0)+'.';
+ const mx=Math.max(r.left,r.right,r.null_l,r.null_r,1);
+ function bar(name,v,w){return '<div class="bar"><strong>'+name+'</strong><div>'+[v,w].map((x,i)=>'<span><i style="width:'+100*x/mx+'%"></i><b>'+fmt(x,i?2:0)+'</b></span>').join('')+'</div></div>'}
+ el('bars').innerHTML=bar('Слева',r.left,r.null_l)+bar('Справа',r.right,r.null_r);
+ const k=Math.max(.1,...[r.excess_lo,r.direction_lo,r.excess_hi,r.direction_hi].map(Math.abs));
+ el('effects').innerHTML=dot('Сходство',r.excess,r.excess_lo,r.excess_hi,k)+dot('Направление',r.direction,r.direction_lo,r.direction_hi,k,'other');
+ el('detail').textContent='Интервалы 97,5%. '+(r.excess_lo>0?'Избыток сходства выше нуля. ':r.excess_hi<0?'Сходство ниже ожидания. ':'Сходство совместимо с фоном. ')+(r.direction_lo>0?'Перевес слева.':r.direction_hi<0?'Перевес справа.':'Направление совместимо с нулём.');
+}
+const actual=stats['ZL|AB|main'];
+function showSim(){
+ const a=cal[el('rate').value], keys=['left','balanced','right'];
+ const mx=Math.max(Math.abs(actual.direction),...keys.flatMap(q=>[Math.abs(a[q].direction_lo),Math.abs(a[q].direction_hi)]));
+ const names=['Только слева','Случайная сторона','Только справа'];
+ el('simtitle').textContent='Перевес слева на 1 000 троек при '+label(el('rate')).split(' · ')[0]+' подстановок';
+ el('simplot').innerHTML=keys.map((q,j)=>dot(names[j],a[q].direction,a[q].direction_lo,a[q].direction_hi,mx,j===1?'':'other')).join('')+dot('Рукопись ZL3b',actual.direction,null,null,mx,'real');
+ el('simnote').textContent='Число повторов для каждого правила — '+fmt(a.left.reps,0)+'. В среднем подстановок — '+fmt(a.left.draws,1)+'. Средний избыток сходства в опыте с образцом слева равен '+fmt(a.left.excess,2,true)+' на тысячу при '+fmt(actual.excess,2,true)+' в рукописи.';
+}
+fields.forEach(x=>x.addEventListener('change',showStudy));el('rate').addEventListener('change',showSim);showStudy();showSim();
+</script></body></html>

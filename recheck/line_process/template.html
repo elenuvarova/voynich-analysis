@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Войнич · Что меняется при переносе строки</title>
+<style>
+:root{--ink:#172e35;--dim:#4d6267;--teal:#08685e;--accent:#ac4820;--paper:#fbfaf7;--rule:#ccd8d4;--tint:#e7f2ef}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 system-ui,-apple-system,sans-serif}
+main{width:min(100% - 44px,900px);margin:0 auto;padding:52px 0 64px}
+header{border-top:5px solid var(--ink);padding:19px 0 22px}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:12px;line-height:1.55;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:var(--teal)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;line-height:1.1;letter-spacing:-.032em;text-wrap:balance}
+h1{font-size:clamp(38px,5.5vw,62px);margin:30px 0 22px}
+h2{font-size:clamp(28px,4vw,39px);margin:10px 0 20px}
+h3{font-size:21px;line-height:1.4;margin:25px 0 12px}
+.lead{font:clamp(21px,2.4vw,25px)/1.44 Georgia,serif;letter-spacing:-.01em;max-width:820px}
+p,li{max-width:82ch;margin:12px 0}
+.note,figcaption,footer,details{font-size:14px;color:var(--dim);line-height:1.55}
+section{padding:30px 0 26px;border-top:1px solid var(--rule)}
+a{color:var(--teal);text-underline-offset:.18em}
+code{font: .92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+nav,.links{display:flex;flex-wrap:wrap;gap:6px 21px;margin:22px 0 6px;font-size:15px}
+figure,.box,.controls{margin:23px 0;padding:24px 26px;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.box{background:var(--tint);border:0;border-left:4px solid var(--teal);border-radius:0}
+.box p{margin:0}
+figcaption{margin-top:15px}
+.key{display:flex;flex-wrap:wrap;gap:6px 19px;margin:0 0 20px;color:var(--dim);font-size:14px}
+.key span:before{content:'';display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--teal)}
+.key span+span:before{background:var(--accent)}
+.bar{display:grid;grid-template-columns:30% 1fr;align-items:center;margin:15px 0;gap:9px}
+.bar strong{font-size:15px;font-weight:540}
+.bar div{margin-right:62px}
+.bar span{margin:3px 0;display:flex;align-items:center;font-size:14px;height:20px;font-variant-numeric:tabular-nums}
+.bar i{height:13px;background:var(--teal);flex-shrink:0}
+.bar span+span i{background:var(--accent);height:10px}
+.bar b{padding-left:8px;white-space:nowrap;font-weight:600}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0}
+.numbers div{padding:12px 18px;font-size:15px;background:white;border-left:2px solid var(--rule)}
+.numbers div:last-child{background:var(--tint);border-color:var(--teal)}
+.numbers b{display:block;color:var(--teal);font:44px/1.2 Georgia,serif}
+.controls{display:flex;gap:24px;flex-wrap:wrap;padding:16px 21px}
+label{flex:1;min-width:145px;font-size:14px;font-weight:600}
+select{display:block;width:100%;margin:7px 0 2px;padding:10px;border:1px solid #69837c;border-radius:4px;background:white;color:var(--ink);font:16px system-ui}
+.scroll{overflow-x:auto;margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--ink)}
+caption{text-align:left;font-weight:650;font-size:16px;padding:0 0 9px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:9px;vertical-align:top}
+th:first-child{text-align:left;padding-left:4px}
+thead th{color:var(--teal);font-weight:650}
+tbody th{font-weight:530}
+article .scroll:first-of-type tbody tr:nth-child(3){background:var(--tint)}
+td{white-space:nowrap}
+details{margin-top:18px;border-top:1px dashed var(--rule);padding:15px 0 0}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:16px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+footer{padding-top:25px;border-top:2px solid var(--ink)}
+ol,ul{padding-left:1.3em}
+li::marker{font-weight:700;color:var(--teal)}
+@media(max-width:680px){
+main{width:calc(100% - 36px);padding-top:24px}body{font-size:16px}.bar{display:block}.bar strong{margin-top:20px}figure,.box,.controls{padding:17px 15px}.meta{font-size:11px}
+.numbers{grid-template-columns:1fr;gap:6px}.numbers div{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.numbers b{font-size:32px;min-width:82px}
+thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+tbody,table,caption{display:block}
+tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;border-top:1px solid var(--rule);padding:10px 5px}
+tbody th,tbody th:first-child{grid-column:1/-1;padding:0;border:0;font-size:15px;font-weight:650}
+tbody td{display:block;text-align:left;border:0;padding:0;font-size:14px;min-width:0;white-space:normal}
+tbody td:before{display:block;content:attr(data-label);font-size:12px;color:var(--dim);line-height:1.35}}
+@media print{body{font-size:11pt;background:white}main{width:100%;padding:0}nav,.links,.controls{display:none}figure,.box,.scroll,.numbers{break-inside:avoid}h2,h3,.meta{break-after:avoid}.bar i,.key span:before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.scroll{overflow:visible}table{font-size:9pt}}
+.example{padding:18px 22px;background:#fff;border-left:3px solid var(--teal);margin:22px 0}
+.example+.example{border-color:var(--accent)}
+.example p{font:16px/1.8 ui-monospace,Menlo,monospace;margin:0 0 12px;overflow-wrap:anywhere}
+.example span{font-size:13px;font-weight:650;color:var(--dim)}
+.example div{font-size:15px}
+mark{background:#d7eee5;color:#103c37;padding:.12em .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.example+.example mark{background:#fbe2d2;color:#632c19}
+figure h3,.example h3{margin-top:0}
+.bar{grid-template-columns:31% 1fr}.bar+.bar+.bar i{background:var(--accent)}
+.bar div{margin-right:70px}.bar i{height:16px}
+.numbers b{font-variant-numeric:tabular-nums}
+article:not([hidden]){display:block}
+@media(max-width:680px){.example p{font-size:14px}.example{padding:16px}.numbers b{min-width:110px}.bar{display:block}}
+</style></head>
+<body><main>
+<header>
+<div class="meta"><span>Рукопись Войнича · Проверка гипотезы</span><span>14 декабря 2026</span></div>
+<h1>Что меняется при переносе строки</h1>
+<p class="lead">По прочитанной части страницы можно лучше предсказать слова следующей строки. По последнему знаку слова можно лучше предсказать начало следующего. При переносе строки вторая связь резко слабеет. Признаков того, что для каждой строки заново выбирают отдельный словарь, оказалось недостаточно.</p>
+<nav aria-label="Разделы"><a href="#word">Общий прогноз</a><a href="#page">Страница</a><a href="#line">Граница строки</a><a href="#order">Порядок</a><a href="#tables">Все результаты</a><a href="#method">Проверки</a></nav>
+</header>
+<section id="word">
+<div class="meta">01 · Ответ на главный вопрос</div>
+<h2>Обе подсказки улучшают прогноз одного и того же слова</h2>
+<p>Мы сравнили прогнозы на одних и тех же 26 261 внутренних словах транскрипции ZL. Базовая модель знает частоты слов и знаков на других двойных листах, группу A или B, раздел, руку писца при наличии, длину строки и начало абзаца. Затем добавили по одной подсказке и обе сразу.</p>
+<div class="numbers">
+<div><b>0,065</b>Предыдущие строки страницы</div>
+<div><b>0,191</b>Последний знак предыдущего слова</div>
+<div><b>0,255</b>Обе подсказки вместе</div>
+</div>
+<p class="note">Здесь и далее выигрыш в битах на слово показывает, насколько возросла вероятность фактически написанных слов. Чем больше выигрыш, тем точнее прогноз. Значения округлены по отдельности.</p>
+<p>Без подсказок средняя потеря составила 10,870 бита на слово, с обеими — 10,616. Геометрическое среднее вероятности верного слова выросло примерно на <strong>19%</strong>. Это относительный прирост вероятности, по нему нельзя судить о доле прочитанного текста.</p>
+<p>Когда модель уже знает стык, страница всё равно добавляет 0,064 бита на слово. Когда известна страница, стык добавляет 0,190. Разница между совместным результатом и суммой отдельных выигрышей равна −0,00063 бита. Центральные 95% повторных выборок листов дают от −0,00139 до +0,00023. Обе подсказки сохраняют вклад. Такой результат совместим и с единым процессом последовательного письма.</p>
+[[COMPACT]]
+<p class="note">ZL, RF и IT — три чтения одной рукописи. Для A и B в таблице показана разбивка ZL. Столбец «Строка сверх окон» показывает, что добавляет информация о начале текущей строки, когда уже известны последние 3, 8 и 20 слов. «Верный порядок» — отдельный опыт с двумя предложенными вариантами.</p>
+</section>
+<section id="page">
+<div class="meta">02 · До чтения строки</div>
+<h2>У страницы есть свой словарь</h2>
+<p>Для каждой строки с внутренними словами модель заранее назвала пять форм. Мы проверили, попала ли хотя бы одна из них внутрь строки. Первое и последнее слова не использовались ни как подсказки этой строки, ни как ответы.</p>
+<div class="box"><p>По данным других листов было 1 877 попаданий из 3 964 строк, или 47,4%. С учётом уже прочитанных строк той же страницы стало 2 008, или 50,7%. Это <strong>131 дополнительная строка</strong>. Прибавка в повторных выборках листов составила от 2,0 до 4,7 процентного пункта.</p></div>
+<p>На 148 страницах мы смогли подставить такой же объём уже прочитанного текста с другого двойного листа той же группы, раздела и руки. На 16 024 словах собственная страница дала на 0,119 бита на слово больше, чем подставная. Этот контроль ограничен страницами, которым нашлась пара.</p>
+<h3>Помогают ли только повторы</h3>
+<p>Если позволить модели использовать только точные повторы ранее встреченных слов, выигрыш над базой составляет 0,036 бита. Когда доступны только похожие слова, отличающиеся на одну правку, он равен 0,035. Оба способа вместе дают 0,065. Для каждого варианта веса подобраны заново на других листах.</p>
+<p>Здесь важна разница между двумя вопросами. На всех 16 037 позициях после первой строки, где форма оказалась новой для страницы, модель с историей дала ей в среднем <strong>меньшую</strong> вероятность, чем базовая. Потеря составила 0,064 бита. Но если заранее сообщить обеим моделям, что это новая форма, и сравнить только доступные новые варианты, история уже помогает выбрать нужный. Выигрыш составляет 0,041 бита в ZL, 0,040 в RF и 0,046 в IT.</p>
+<details><summary>Как это сочетается с недооценкой повторов</summary>
+<p>Среди 24 939 внутренних слов после первой строки страницы 35,7% уже встречались в предыдущих строках. Базовая модель выделяла таким формам 23,9% вероятности, модель с историей — 29,3%. Последняя точнее на всём тексте, хотя обе недооценивают долю повторов. Если взять только случаи, когда форма действительно новая, повышение веса повторов уменьшает оставшуюся для неё вероятность. Условное сравнение среди новых слов устраняет эту разницу.</p>
+<p>Форма считается новой для страницы вплоть до конца строки, в которой она впервые появилась. Даже если слово встречается в этой строке дважды, при её прогнозировании мы ещё не видели ни одного из этих вхождений. Слова, отсутствующие в обучающем корпусе, получают вероятность через модель последовательности знаков.</p>
+</details>
+</section>
+<section id="line">
+<div class="meta">03 · Проверка отдельного набора слов</div>
+<h2>Близость слов объясняет почти весь выигрыш от знания строки</h2>
+<p>Представим два слова с одинаковыми начальным и конечным знаками в разных строках одной страницы. Если обменять их местами, ни один стык не изменится. Модели предложены два размещения. Ей нужно определить, какое из них записано в рукописи.</p>
+<p>Проверено <strong>140 097 таких обменов</strong> в ZL. Состав других слов той же строки улучшает прогноз на 0,0226 бита за выбор по сравнению с простой разметкой. Расстояния до других слов без явной границы строки дают 0,0249. Когда расстояния уже учтены, от дополнительного признака «в той же строке» остаётся −0,0008 бита, с разбросом от −0,0029 до +0,0013.</p>
+<h3>Проверка без подбора коэффициентов</h3>
+<p>В 51 864 случаях для центрального слова нашлось два внутренних соседа на одинаковом расстоянии от 3 до 9 слов. Один был в той же строке, другой за переносом. Частота сходства на одну правку составила 27,1 и 28,5 на тысячу соответственно. Разность в повторных выборках двойных листов менялась от −4,5 до +1,6 на тысячу. По точным совпадениям разность составила +1,45 на тысячу с разбросом от −0,26 до +2,98. Устойчивого преимущества своей строки в этих проверках нет.</p>
+<h3>Проверка при последовательном чтении</h3>
+<p>Мы разрешили модели после каждого слова обновлять память всей страницы. Дополнительная память от начала текущей строки дала небольшой выигрыш, 0,00198 бита на слово. Последние 3, 8 и 20 слов независимо от переносов дали 0,00545. При наличии этих окон память с начала строки добавила <strong>−0,00002 бита</strong> с разбросом от −0,00028 до +0,00019. В RF и IT результат тоже около нуля.</p>
+<details><summary>Чувствительность и ограничения сравнения</summary>
+<p>Около 90% допустимых обменов в ZL приходится на B. В A модель с большим числом весов расстояний переобучается и на отложенных листах уступает простой разметке. Поэтому особенно важны проверка без весов, повторный расчёт с меньшим числом параметров и отдельный прогноз при чтении слева направо.</p>
+<p>При изменении штрафа и числа весов добавка состава к расстоянию в ZL остаётся мала. Во всех пяти вариантах основной проверки диапазон по двойным листам содержит ноль. Вывод сохраняется при одинаковом весе страниц, при обменах соседних строк и при сопоставлении краёв по многознаковым глифам. На искусственном примере, где в строки намеренно собраны слова близкой длины, та же проверка обнаружила прибавку +0,0374 бита на выбор.</p>
+<p>Проверялись повторы, одна правка, общие фрагменты написания и длина. Набор слов, определяемый только неизвестными грамматическими или смысловыми признаками, может не проявиться в этих проверках. По ним также нельзя судить об отдельных правилах оформления первого и последнего слова.</p>
+</details>
+</section>
+<section id="order">
+<div class="meta">04 · Когда слова уже известны</div>
+<h2>Стык помогает расставить слова</h2>
+<p>Во второй задаче словарь строки не менялся. Мы брали два разных внутренних слова и сравнивали рукописный порядок с вариантом, где только эти два слова обменялись местами. Учитывалось, как часто на других листах после конечного знака одного слова встречается начальный знак следующего. При обучении совпадающие соседние слова исключались.</p>
+<p>Из 89 493 сравнений модель правильно выбрала 56 691, ошиблась в 17 015 и дала одинаковую оценку в 15 787. Если засчитать половину балла за равенство, получается <strong>72,2%</strong> против 50% при случайном выборе. Это точность выбора из двух вариантов при известном наборе слов. Задача восстановления всей строки с нуля здесь не ставилась.</p>
+<p>В группе A точность составила 65,9%, в B — 74,5%. При объединении многознаковых глифов она составила 73,1% по обеим группам. Если требовать уверенные пробелы по обе стороны каждого из двух слов, получается 70,0%. При предварительном перемешивании слов внутри строк результат снизился до 50,4%.</p>
+<details><summary>Посмотреть, где модель угадала и где ошиблась</summary>
+<p>Два примера из B с обменом соседних слов и сочетанием <code>y → q</code> в одном из вариантов. Первый и последний элементы строки оставлены на месте. Номера строк отсчитаны среди непустых абзацных строк страницы. Это иллюстрации выбора модели.</p>
+[[EXAMPLES]]
+</details>
+<h3>При переносе правило заметно слабее</h3>
+<p>Для прямой проверки мы выбрали на странице два стыка и поменяли местами только их правые части. Внутри строк модель узнала правильное сочетание в среднем в 61,7% случаев. При переходе между строками одного абзаца — в 51,2%. Разница составила 10,4 процентного пункта с разбросом от 9,1 до 11,8. В RF и IT разница близка к 10 пунктам.</p>
+<p class="note">Здесь у каждой страницы одинаковый вес. В этом опыте проверяются только два стыка. В предыдущем опыте учитывались все стыки, изменившиеся при обмене слов целиком. Сравнивать 72,2% напрямую с 51,2% нельзя.</p>
+</section>
+<section id="tables">
+<div class="meta">05 · Сравнить результаты</div>
+<h2>Три чтения и две группы</h2>
+<p>Выберите транскрипцию и группу. Знак плюс означает, что дополнительная информация улучшает прогноз. В столбце с разбросом показаны центральные 95% результатов при 5 000 повторных выборках двойных листов.</p>
+<div class="controls">
+<label>Транскрипция<select id="reading"><option value="ZL">ZL3b</option><option value="RF">RF1b</option><option value="IT">IT2a</option></select></label>
+<label>Группа<select id="group"><option value="AB">A и B вместе</option><option value="A">Только A</option><option value="B">Только B</option></select></label>
+</div>
+<div aria-live="polite">[[PANELS]]</div>
+<p class="note">Прогноз до начала строки знает только предыдущие строки и разметку. В опыте с обновлением памяти доступны также уже прочитанные слова текущей строки. Обмены местами предполагают знание обоих слов. Выигрыши в разных задачах нельзя суммировать.</p>
+</section>
+<section id="method">
+<div class="meta">06 · Надёжность и границы вывода</div>
+<h2>Что именно выдержало проверку</h2>
+<p>Оба источника информации помогают на отложенных листах. Небольшой выигрыш от выделения слов одной строки почти исчезает при учёте расстояния. Сильнее всего данные поддерживают модель, в которой словарь меняется постепенно, а при переносе ослабевает правило соседства.</p>
+<p><strong>Доказательств, что писец заранее составлял список слов строки, мы не получили.</strong> Отдельные правила письма и единый процесс с памятью могут давать похожие результаты. Этот опыт не устанавливает, есть ли за текстом язык или шифр, и не расшифровывает слова.</p>
+<details><summary>Как устроена проверка на отложенных листах</summary>
+<p>Разбиение совпадает с предыдущим опытом. Целиком откладывалась одна из трёх групп, в которые вошли 15, 16 и 17 двойных листов. Все страницы одного двойного листа всегда оставались вместе. Частоты, правила стыков и коэффициенты для каждой проверочной части получены по остальным двум. Подбор весов прогноза использует внутреннее разбиение этих двух частей. Предыдущие строки текущей страницы разрешены как наблюдаемый контекст при чтении.</p>
+<p>В ZL после фильтра A/B осталось 34 309 слов на 197 страницах. Для прогноза выбраны внутренние слова строк длиной хотя бы три слова. В 45 строках рука неизвестна. Эти строки сохранены, вместо частот по руке использован фон группы. В основном расчёте сомнительные пробелы разделяют слова по правилам проекта. Проверка уверенных пробелов относится к обменам местами.</p>
+<p>Это разведочный анализ. Основной план составлен до новых расчётов, свойства рукописи по прошлым опытам были известны. Совместное предсказание, разделение по новизне и контроль на одинаковом расстоянии добавлены после первичной проверки. Перевыборка учитывает связь страниц одного двойного листа и сохраняет число листов A и B. Коэффициенты в ней не переобучаются. Отдельные обмены перекрываются. Они не считаются независимыми наблюдениями.</p>
+</details>
+<details><summary>Что проверено в вычислениях</summary>
+<p>При проверке утечки для одной строки на каждой странице все её слова заменены, следующие строки удалены, а порядок слов в предыдущих строках обращён. Пятёрка прогнозов осталась прежней на всех страницах всех трёх транскрипций. В ZL лишь в четырёх строках в пятёрке модели страницы встретилась форма вне обучающего словаря.</p>
+<p>При проверке первого расчёта обнаружилось, что прежний алгоритм подбора весов иногда останавливался до оптимума. Все вероятностные модели пересчитаны с проверкой максимально возможной прибавки к логарифму правдоподобия. Для всех сравнений порядка результат по изменившимся стыкам сверили с полным пересчётом строки. Различия меньше 10⁻¹⁰ в логарифмах весов считаются ничьей.</p>
+</details>
+</section>
+<footer>
+<div class="meta">Данные и воспроизведение</div>
+<p>Отдельная проверка в проекте voynich-analysis. Планы, ограничения, программы и параметры находятся в каталоге <code>recheck/line_process</code>. Дата завершения — 14 декабря 2026 года.</p>
+<div class="links"><a href="summary.csv">Сводная таблица</a><a href="all_measures.csv">Все оценки по частям</a><a href="verification.json">Контрольные числа</a><a href="../../recheck/line_process/README.md">Как повторить</a></div>
+</footer></main>
+<script>
+const nameSelect=document.getElementById('reading'),groupSelect=document.getElementById('group');
+function refresh(){
+  const target=nameSelect.value+'-'+groupSelect.value;
+  document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=p.dataset.panel!==target});
+}
+nameSelect.addEventListener('change',refresh);
+groupSelect.addEventListener('change',refresh);
+refresh();
+</script>
+</body></html>
