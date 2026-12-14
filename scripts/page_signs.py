@@ -27,7 +27,9 @@ K2 families, planted: language A's words shuffled across its pages, then on ever
 members of FAM_N page families (a stem drawn from the page's words of 4+ signs; a member is the stem with one random
 edit, or the stem itself with probability 0.3): verdict 'семьи' on T1. All gates on T1; K0 also on T2.
 Description: F229, F120 (German scribes of ReF, pages as in sections 138-150) and Dante (29-line blocks).
-usage: python3 -I scripts/page_signs.py --gates | --real"""
+Supplement after the run (--near, not under the rule): controls the CTL pages nearest in the text's order, same
+language and, in the manuscript, same section; for German and Dante the nearest pages in order.
+usage: python3 -I scripts/page_signs.py --gates | --real | --near"""
 import multiprocessing  # noqa: F401  (stdlib struct before scripts/struct.py, as narrow_rule.py)
 import math
 import os
@@ -149,7 +151,7 @@ def lev_le(a, b, r):
 
 # ---------- one text ----------
 
-def score_text(pages, langs, tsets=('T1', 'T2')):
+def score_text(pages, langs, tsets=('T1', 'T2'), groups=None):
     """pages -> list of word lists (one per page); langs per page. -> {(lang, T): [(page, {r: gain})]}"""
     out = defaultdict(list)
     for L in sorted(set(langs)):
@@ -166,7 +168,11 @@ def score_text(pages, langs, tsets=('T1', 'T2')):
                 c.add(w)
             pc[i] = c
         size = {i: len(pages[i]) for i in idx}
-        ctl = {i: sorted((j for j in idx if j != i), key=lambda j: (abs(size[j] - size[i]), j))[:CTL] for i in idx}
+        if groups is None:
+            ctl = {i: sorted((j for j in idx if j != i), key=lambda j: (abs(size[j] - size[i]), j))[:CTL] for i in idx}
+        else:
+            ctl = {i: sorted((j for j in idx if j != i and groups[j] == groups[i]), key=lambda j: (abs(j - i), j))[:CTL]
+                   for i in idx}
         cache = {}
 
         def near(u, v):
@@ -176,6 +182,8 @@ def score_text(pages, langs, tsets=('T1', 'T2')):
             return cache[key]
 
         for i in idx:
+            if not ctl[i]:
+                continue
             bgc = Counts()
             bgc.t, bgc.b, bgc.u = full.t.copy(), full.b.copy(), full.u.copy()
             bgc.ht, bgc.hb, bgc.nt, bgc.nb, bgc.n = full.ht.copy(), full.hb.copy(), full.nt.copy(), full.nb.copy(), full.n
@@ -258,13 +266,16 @@ def report(name, res, seed):
 
 # ---------- texts ----------
 
-def ms_pages():
-    by, lang = {}, {}
+def ms_pages(sections=False):
+    by, lang, sec = {}, {}, {}
     for l in voy.lines(voy.load('data/pages.json')):
         if l['lang'] in ('A', 'B') and l['words']:
             by.setdefault(l['page'], []).extend(l['words'])
             lang[l['page']] = l['lang']
+            sec[l['page']] = l['section']
     keys = list(by)
+    if sections:
+        return [by[k] for k in keys], [lang[k] for k in keys], [sec[k] for k in keys]
     return [by[k] for k in keys], [lang[k] for k in keys]
 
 
@@ -391,11 +402,33 @@ def real():
         report(nm, res[nm], SEED)
 
 
+def _near_job(name):
+    if name == 'рукопись':
+        pages, langs, secs = ms_pages(sections=True)
+        return name, score_text(pages, langs, groups=secs)
+    pages, _ = OH.load_base(name)
+    pages = flat(pages)
+    return name, score_text(pages, ['-'] * len(pages), groups=['-'] * len(pages))
+
+
+def near():
+    """Supplement after the run (not under the rule): controls are the CTL pages nearest in the text's order, of the
+    same language and, in the manuscript, the same section (voy section); pages without such a page are left out."""
+    print('== Дополнение после прогона: контрольные страницы - ближайшие по порядку, тот же язык и раздел')
+    names = ['рукопись'] + list(OH.RULE_MS) + [OH.DANTE]
+    with multiprocessing.Pool(4) as pool:
+        res = dict(pool.map(_near_job, names))
+    for nm in names:
+        report(nm, res[nm], SEED)
+
+
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     if '--gates' in sys.argv:
         gates()
     elif '--real' in sys.argv:
         real()
+    elif '--near' in sys.argv:
+        near()
     else:
         print(__doc__)
