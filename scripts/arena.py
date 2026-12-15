@@ -54,7 +54,7 @@ import sandhi as sd
 MAX_BYTES = 30_000
 TIME_LIMIT = 60
 ALLOWED = {'random', 'math', 'collections', 'itertools', 'functools', 'string', 'bisect', 'heapq', 're',
-           'statistics', 'operator'}
+           'statistics'}
 FORBIDDEN_NAMES = {'open', 'exec', 'eval', 'compile', '__import__', 'globals', 'locals', 'vars', 'getattr',
                    'setattr', 'delattr', 'input', 'breakpoint', 'memoryview', '__builtins__', '__loader__', '__spec__'}
 MAX_SOURCE_WORDS = 200_000
@@ -62,7 +62,8 @@ MAX_SOURCE_WORDS = 200_000
 # are not a security boundary on their own; the child must also run under sandbox-exec with no network, no file writes
 # and no process execution other than the interpreter; without sandbox-exec the bench refuses to run candidates
 SANDBOX_EXEC = '/usr/bin/sandbox-exec'
-SANDBOX_PROFILE = '(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write-data (literal "/dev/null"))'
+SANDBOX_PROFILE = ('(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write-data (literal "/dev/null"))'
+                   f'(deny file-read* (subpath "{os.path.realpath(os.path.expanduser("~"))}"))')
 
 
 # ---------- shape and manuscript ----------
@@ -225,9 +226,16 @@ def run_candidate(path, seed, allow_read):
                 if not timer.is_alive():
                     raise subprocess.TimeoutExpired('candidate', TIME_LIMIT)
                 err = p.stderr.read()
-                return None, 'ошибка кандидата: ' + err.strip().splitlines()[-1] if err.strip() else 'нет вывода'
-            msg = json.loads(line)
+                return None, ('ошибка кандидата: ' + err.strip().splitlines()[-1][:300]) if err.strip() else 'нет вывода'
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                return None, 'кандидат печатает в stdout: так нельзя'
+            if not isinstance(msg, dict):
+                return None, 'кандидат печатает в stdout: так нельзя'
             if 'read' in msg:
+                if not allow_read or not isinstance(msg['read'], str):
+                    return None, 'чтение текстов разрешено только на арене enc'
                 try:
                     ws = read_source(msg['read'])
                 except KeyError as e:

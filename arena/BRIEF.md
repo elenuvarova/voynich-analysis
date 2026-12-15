@@ -17,8 +17,8 @@ def generate(shape, seed, read):
 
 Ограничения (стенд проверяет до запуска и отклоняет файл):
 - не больше 30 000 байт вместе со всеми таблицами;
-- импорт только `random`, `math`, `collections`, `itertools`, `functools`, `string`, `bisect`, `heapq`, `re`, `statistics`, `operator`;
-- нельзя `open`, `exec`, `eval`, `compile`, `__import__`, `getattr`, `globals` и атрибуты с двойным подчёркиванием;
+- импорт только `random`, `math`, `collections`, `itertools`, `functools`, `string`, `bisect`, `heapq`, `re`, `statistics`;
+- нельзя `open`, `exec`, `eval`, `compile`, `__import__`, `getattr`, `globals`, атрибуты, начинающиеся с `_`, и `.format`; печатать в stdout нельзя;
 - работа не дольше 60 секунд.
 
 ## Две арены
