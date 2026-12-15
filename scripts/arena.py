@@ -196,8 +196,9 @@ sys.stdout.write(json.dumps({'pages': out}) + '\n')
 '''
 
 
-def run_candidate(path, seed, allow_read):
-    """-> pages, None or None, error."""
+def run_candidate(path, seed, allow_read, info=None):
+    """-> pages, None or None, error. A candidate may return a dict with "pages" and more (section 156: "base", "align");
+    the rest goes into info, if given."""
     with open(path, encoding='utf-8') as f:
         src = f.read()
     probs = check_source(src)
@@ -246,6 +247,10 @@ def run_candidate(path, seed, allow_read):
                 p.stdin.flush()
                 continue
             pages = msg['pages']
+            if isinstance(pages, dict):
+                if info is not None:
+                    info.update({k: v for k, v in pages.items() if k != 'pages'})
+                pages = pages.get('pages')
             break
     except subprocess.TimeoutExpired:
         p.kill()
