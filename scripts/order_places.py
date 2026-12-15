@@ -11,7 +11,7 @@ D1 = PART - OTHER, D2 = LEAF - PART. Both are compared with texts drawn from one
 text: words stay on their pages, so that a difference in vocabulary is already in the comparison.
 Own share = (D1 - D1 under one set of rules) / PART.
 
-usage: python3 -I scripts/order_places.py --gates | --real"""
+usage: python3 -I scripts/order_places.py --gates | --real | --rules"""
 import multiprocessing
 import os
 import random
@@ -260,9 +260,65 @@ def real():
     print(f'\nитог (язык B по темам): {v}')
 
 
+def rules():
+    """After the result: the strongest features of the whole book and their observed / expected ratio in every part
+    and for words three places apart in the line, where a rule of neighbours does not act."""
+    rows = ms_rows()
+    for r in rows:
+        r['part'] = ('A ' if r['page'] in LANG_A else 'B ') + r['part']
+    size = Counter(r['part'] for r in rows for _ in r['words'])
+    T, rng = Text(rows), random.Random(SEEDS[0])
+
+    def count(ids):
+        c = Counter()
+        for i, j in T.links[1]:
+            if not T.like(ids[i], ids[j]):
+                for f in T.keys(ids[i], ids[j], True):
+                    c[f, rows[T.line[i]]['part']] += 1
+        for i, j in T.links[3]:
+            if not T.like(ids[i], ids[j]):
+                for f in T.keys(ids[i], ids[j], True):
+                    c[f, 'far'] += 1
+        return c
+    obs, ds = count(T.ids), [count(T.shuffle(rng)) for _ in range(300)]
+    parts = [p for p in sorted(size) if size[p] >= 2000]
+    allp = sorted(size)
+    names = {1: lambda f: f'..{T.l2n[f[1]][0] if len(T.l2n[f[1]]) > 1 else "^"}{T.l2n[f[1]][-1]} {f[2]}..',
+             2: lambda f: f'..{f[1]} {"".join(T.f2n[f[2]])}..', 3: lambda f: f'длины {f[1]} и {f[2]}',
+             4: lambda f: f'внутри {f[1] or "—"} и {f[2] or "—"}'}
+    out = []
+    for f in {k[0] for k in obs}:
+        s = [sum(d[f, p] for p in allp) for d in ds]
+        e, sd, o = statistics.mean(s), statistics.pstdev(s), sum(obs[f, p] for p in allp)
+        if e >= 40:
+            out.append(((o - e) / sd, f, o, e))
+    out.sort(reverse=True)
+    n = sum(abs(x[0]) > 4 for x in out)
+    print(f'признаков с ожиданием от 40: {len(out)}; отклонились больше чем на 4 сигмы: {n}')
+    same = tot = 0
+    near = []
+    for z, f, o, e in sorted(out, key=lambda x: -abs(x[0]))[:n]:
+        rs = []
+        for p in parts:
+            ep = statistics.mean(d[f, p] for d in ds)
+            rs.append((p, obs[f, p] / ep if ep >= 10 else None))
+            if ep >= 10:
+                tot += 1
+                same += (obs[f, p] > ep) == (z > 0)
+        fs = [d[f, 'far'] for d in ds]
+        fr, fz = obs[f, 'far'] / statistics.mean(fs), (obs[f, 'far'] - statistics.mean(fs)) / statistics.pstdev(fs)
+        near.append((fr - 1) / (o / e - 1) < 1 / 3)
+        print(f'{names[f[0]](f):<22} через два слова ×{fr:.2f} (z {fz:+.1f}){" " if near[-1] else "*"} {o:>5} при {e:>7.1f} (×{o / e:.2f}, z {z:+.1f})  ' + '  '.join(f'{p} ' + (f'{x:.2f}' if x else '—') for p, x in rs))
+    print(f'* — через два слова остаётся не меньше трети отклонения: {near.count(False)} из {len(near)} (сгущение в строке, а не правило соседей)')
+    print(f'знак отклонения в части тот же, что в книге: {same} из {tot}')
+
+
 if __name__ == '__main__':
     os.chdir(os.path.join(HERE, '..'))
     if '--gates' in sys.argv:
         gates()
     elif '--real' in sys.argv:
         real()
+    elif '--rules' in sys.argv:
+        LANG_A = {r['page'] for r in ms_rows(lang='A', by='lang')}
+        rules()
