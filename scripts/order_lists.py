@@ -122,7 +122,10 @@ def ref_de(path):
     import ref_bases_code as RB
     import sandhi
     sandhi.N = 40000
-    pages, _ = RB.load(path)
+    try:
+        pages, _ = RB.load(path)
+    except AttributeError:      # a file without a header
+        return []
     return cut([dict(page=k, words=w) for k, p in enumerate(pages) for l in p if (w := [y for x in l for y in clean(x)])])
 
 
