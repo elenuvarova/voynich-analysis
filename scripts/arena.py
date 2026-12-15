@@ -106,6 +106,8 @@ def sources():
                 out[f'{g}:{n}'] = os.path.join(g, n)
     for b in OH.RULE_MS:
         out[f'ref:{b}'] = b
+    if os.path.isdir('data/lists/corema'):      # section 165: cookery recipes (CoReMA, 11 manuscripts in a row), Antidotarium Nicolai
+        out.update({'list:recipes': 'list', 'list:antidotarium': 'list'})
     return out
 
 
@@ -113,7 +115,11 @@ def read_source(name):
     s = sources()
     if name not in s:
         raise KeyError(f'нет такого текста: {name}; список — arena.py --sources')
-    if name.startswith('ref:'):
+    if name.startswith('list:'):
+        import order_lists as OL
+        ks = ('b4', 'bs1', 'er2', 'gr1', 'k1', 'w1', 'wo1', 'wo3', 'wo7', 'wo8', 'wo9')
+        ws = [w for rows in ([OL.antidotary('la')] if 'anti' in name else [OL.corema(k) for k in ks]) for r in rows for w in r['words']]
+    elif name.startswith('ref:'):
         pages, _ = OH.load_base(s[name])
         ws = [w for p in pages for l in p for w in l]
     elif name in ('dante', 'aeneid', 'decameron'):
