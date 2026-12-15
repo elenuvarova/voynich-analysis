@@ -12,7 +12,7 @@ measured on planted texts, and so is the value C of a text with crowding only;
 S = (LINE / PAGE - C) / (R - C) is the share of order that lives inside lines, OP = (FAKE - OPEN) / PAGE the share that
 comes from what is written in first lines of paragraphs.
 
-usage: python3 -I scripts/order_scale.py --gates | --real"""
+usage: python3 -I scripts/order_scale.py --gates | --real | --own (after the result: the two ends measured for every text separately)"""
 import multiprocessing
 import json
 import math
@@ -218,9 +218,37 @@ def real():
     print(f'\nитог (рукопись): {v}; первые строки абзацев {"заметны" if op >= FIRST else "не заметны"}')
 
 
+
+def own_job(a):
+    """A planted text on the words and lines of one text, shuffled in its cells."""
+    name, k, s, seed = a
+    letters = name in O.REFS
+    rows, rng = ref(name) if letters else book(dict(A='A', B='B').get(name[-1])), random.Random(seed)
+    T = O.Text(rows, letters)
+    f, base = O.PLANTS[k]
+    ids = f(T, T.shuffle(rng), rng, base * s)
+    it = iter(ids)
+    r = measure([dict(r, words=[T.types[next(it)] for _ in r['words']]) for r in rows], seed + 1, letters)
+    return name, k, {x: r[x] / r['PAGE'] for x in KINDS}, r['PAGE']
+
+
+def own():
+    res = defaultdict(list)
+    names = ('рукопись', 'язык B', 'язык A') + O.REFS
+    jobs = [(n, k, s, 163500 + 100 * i + 10 * j + q) for i, n in enumerate(names) for j, (k, s) in enumerate((('g', 1.4), ('p', 1), ('l', 1))) for q in range(1, 5)]
+    for n, k, r, page in O.pool_map(own_job, jobs):
+        res[n, k].append((r, page))
+    for (n, k), v in res.items():
+        x = [r['LINE'] for r, _ in v]
+        print(f'{n}, {dict(g="знаки у пробела", p="пары слов", l="сгущение строки")[k]}: PAGE {1000 * statistics.mean(q for _, q in v):+.1f}; '
+              + ', '.join(f'{b} {statistics.mean(r[b] for r, _ in v):.2f}' for b in ('B8', 'B4', 'B2')) + f'; LINE/PAGE {statistics.mean(x):+.2f} ± {statistics.stdev(x):.2f}')
+
+
 if __name__ == '__main__':
     os.chdir(os.path.join(HERE, '..'))
     if '--gates' in sys.argv:
         gates()
     elif '--real' in sys.argv:
         real()
+    elif '--own' in sys.argv:
+        own()

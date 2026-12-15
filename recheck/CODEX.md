@@ -23,3 +23,5 @@
 ## Работы 15 декабря
 
 Сверены в разделе 160 [findings.md](../docs/findings.md), в `main` не влиты: ветки `outsource/known-texts` (607c0ae), `outsource/arena-gen` (c33806a), `outsource/arena-order` (785f43d, не закончена). Независимый пересчёт — [recheck_codex2.py](recheck_codex2.py), прогон генераторов на нашем стенде — [codex_book_tests.py](codex_book_tests.py).
+
+Вечером 15 декабря Codex продолжил `outsource/arena-order` (99a4cfa–5b9af9c): пары `p`/`f`, порядок и состав внутри строки (`arena/codex-order/pf.md`, `lines/README.md`). Сверено в разделе 163, все главные числа сошлись; пересчёт — [recheck_codex3.py](recheck_codex3.py). Прогноз со словарями абзаца и строки (`register/`) не закончен и не пересчитан.
