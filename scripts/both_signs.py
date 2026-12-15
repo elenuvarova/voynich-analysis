@@ -7,7 +7,8 @@ with short words have (2) (section 153, 18 samples). Here every text of the Lind
 screened for both: 294 Wikipedia samples (data/lb/wiki) and 24 historical texts (data/lb/hist).
 Each text: first 34 857 words, the template filter of section 117, lines of 9 words, pages of 29 lines (near_lb).
 Left out, with the reason printed: 'шаблон' the filter keeps less than half the words (section 117); 'мало слов' fewer
-than 15 000 words after the filter; 'нет слов' mean word length above 12 signs (scripts written without spaces).
+than 15 000 words after the filter; 'нет слов' mean word length above 12 signs (scripts written without spaces);
+'мера не определена' a measure divides by zero (no one-sign pairs at all; added after the first run stopped on it).
 Measures, unchanged: po same page / other page with its 95 % interval (near_lb.measure, no recency);
 page_chunks.score_text with the 5 nearest pages as controls, verdict per cell as in section 152.
 Properties:
@@ -75,7 +76,10 @@ def _job(a):
         return a, 'мало слов', None
     if sum(map(len, fl)) / len(fl) > MAX_MLEN:
         return a, 'нет слов', None
-    return a, None, both(NL.cut(fl))
+    try:
+        return a, None, both(NL.cut(fl))
+    except ZeroDivisionError:
+        return a, 'мера не определена', None
 
 
 def _ms(_):
@@ -149,7 +153,7 @@ def real():
     for a, why, r in res:
         out.setdefault(why, []).append((a, r))
     print(f'\n== Просев: {len(jobs)} текстов; порог F1: страница / другая ≥ {1 + NL.MIN_SHARE * ex:.3f}')
-    for why in ('шаблон', 'мало слов', 'нет слов'):
+    for why in ('шаблон', 'мало слов', 'нет слов', 'мера не определена'):
         names = [a[1] for a, _ in out.get(why, [])]
         print(f'не судится — {why} ({len(names)}): {", ".join(names)}')
     judged = out.get(None, [])
