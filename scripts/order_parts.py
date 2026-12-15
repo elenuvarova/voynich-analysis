@@ -10,7 +10,7 @@ L  line vocabulary: the same excess over null 1 for words 3-5 places apart in th
 P  = T - G - M - L: pairs of words.
 MI and the filter of similar words are those of word_order.py (top 200 words, the rest one class).
 
-usage: python3 -I scripts/order_parts.py --gates | --real"""
+usage: python3 -I scripts/order_parts.py --gates | --real | --power"""
 import multiprocessing
 import math
 import os
@@ -276,8 +276,8 @@ PLANTS = dict(g=(plant_glyphs, 1.3), m=(plant_inner, 0.5), l=(plant_lines, 0.9),
 
 
 def gate_job(a):
-    tag, kinds, seed, scale = a
-    T = Text(ms_rows())
+    tag, kinds, seed, scale = a[:4]
+    T = Text(ms_rows(*a[4:]))
     rng = random.Random(seed)
     ids = T.shuffle(rng)
     for k in kinds:
@@ -299,6 +299,16 @@ def gates():
                  (f'Г4 правило середины, {s}', 'm', 157500 + s, 1), (f'Г5 знаки и пары, {s}', 'gp', 157600 + s, 0.7)]
     for tag, r in pool_map(gate_job, jobs):
         show(tag, r)
+
+
+def power():
+    """After the result: can the measure see pairs in a text as small as language A?"""
+    for name, k, sc in (('ничего', '', 1), ('пары', 'p', 1), ('знаки', 'g', 1)):
+        for lang in 'AB':
+            rs = [r for _, r in pool_map(gate_job, [('', k, 157700 + s, sc, lang) for s in range(8)])]
+            print(f'язык {lang}, заложено: {name:<7}' + '; '.join(
+                f'{x} {statistics.mean(r[x] for r in rs):+.4f} ± {statistics.stdev(r[x] for r in rs):.4f}' for x in 'TGMLP')
+                + f'; P > 0 у {sum(r["P"] > 0 for r in rs)} из 8', flush=True)
 
 
 # ---------- the run ----------
@@ -373,5 +383,7 @@ if __name__ == '__main__':
     os.chdir(os.path.join(HERE, '..'))
     if '--gates' in sys.argv:
         gates()
+    elif '--power' in sys.argv:
+        power()
     elif '--real' in sys.argv:
         real()
