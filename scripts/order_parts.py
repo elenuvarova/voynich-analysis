@@ -59,7 +59,8 @@ class Text:
         tid = {x: k for k, x in enumerate(self.types)}
         self.ids = [tid[x] for x in w]
         f = Counter(w)
-        self.top = [x in set(sorted(f, key=lambda x: (-f[x], x))[:200]) for x in self.types]
+        top = set(sorted(f, key=lambda x: (-f[x], x))[:200])
+        self.top = [x in top for x in self.types]
         G = [WO.glyph(x, letters) for x in self.types]
         l2, f2 = sorted({g[-2:] for g in G}), sorted({g[:2] for g in G})
         self.l2n, self.f2n = l2, f2
