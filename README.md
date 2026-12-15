@@ -201,6 +201,8 @@ python3 -I scripts/order_places.py --real     # 161: одни ли правил�
 python3 -I scripts/few_rules.py --real        # 162: сводится ли порядок слов к пяти простым правилам — «частью» (Q 0,51), но в текстах по ним лишь 9 % порядка рукописи; --gates — ворота; около 20 мин
 python3 -I scripts/order_scale.py --real      # 163: порядок слов — соседство внутри строки или состав строк: пополам (S 0,54); --gates — ворота, --own — калибровка на каждом тексте; около 15 мин
 python3 -I scripts/order_lists.py --real      # 164: слабый ли порядок слов у рецептов и перечней; --shape — объёмы и подвижность, --gates — ворота; корпуса CoReMA, DBNL, DCCLT в data/lists
+python3 -I scripts/order_gloss.py --real      # 164, часть вторая: европейские списки и мера с равной долей частых слов; --cover .45 — другая доля, --gates — ворота; сканы archive.org в data/lists/gloss
+python3 -I recheck/recheck_lists.py           # 164: независимый пересчёт рукописи, рецептов и шумерских списков
 python3 -I recheck/recheck_codex3.py                # 163: свой пересчёт чисел Codex от вечера 15 декабря (пары p/f, порядок внутри строки, перенос строки); около 1 мин
 # 130: что в выводах держится на рамке «Европа, первая половина XV века» — разбор в findings.md, без скрипта
 python3 -I scripts/line_forms_time.py --real   # 131: формы края строки у немецких писцов до 1350 (ReM, ./scripts/fetch_rem.sh) и после 1450 (ReF) — оба края отмечают 1 из 69 и 4 из 20, в 1450–1500 — 0 из 18; около 5 минут (--gates)

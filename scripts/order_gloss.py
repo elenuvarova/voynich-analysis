@@ -8,7 +8,7 @@ T depends also on how much of a text its 200 frequent words cover (manuscript .5
 the fewest that cover 35 % of the text, for the text and for the manuscript alike. Everything else is as in order_lists.py.
 Gates: known texts, also with a part of the letters spoiled as a scan would.
 
-usage: python3 -I scripts/order_gloss.py --shape | --gates | --real"""
+usage: python3 -I scripts/order_gloss.py --shape | --gates | --real [--cover .45] | --few"""
 import multiprocessing
 import os
 import random
@@ -23,7 +23,8 @@ import order_lists as L
 import order_parts as O
 import order_places as P
 
-COVER, GRID, LINES, CUTS = .35, (10000, 15000, 20000, 26000, L.SIZE), L.LINES, 8
+COVER = float(sys.argv[sys.argv.index('--cover') + 1]) if '--cover' in sys.argv else .35   # other shares: a check made after the result
+GRID, LINES, CUTS = (10000, 15000, 20000, 26000, L.SIZE), L.LINES, 8
 BOOKS = {'глоссарий Альфита': ('b21463955', r'^Alphita\S*, farina ordei', r'Explicit Alphita'),
          'книга имён, Дарем': ('libervitaeeccles13surtuoft', r'END\s+OF\s+THE\s+APPENDIX', r'EXCERPT\s?A\s+EX\s+OBIT|OBITUARIO'),
          'налоговый список, Вустер': ('laysubsidyrollfo00grea', r'^De\s+Waltero\s+de\s+Clyvelade', r'INDEX\s+OF'),
@@ -166,6 +167,11 @@ if __name__ == '__main__':
     os.chdir(os.path.join(HERE, '..'))
     if '--shape' in sys.argv:
         shape()
+    elif '--few' in sys.argv:
+        for t in ['рукопись'] + list(BOOKS) + [t for t, _, _ in L.names() if 'шумер' in t or t in ('рецепты b4', 'рецепты wo8')]:
+            T = O.Text(P.ms_rows() if t == 'рукопись' else list_rows(t), t != 'рукопись')
+            f = Counter(T.w).most_common(1)[0]
+            print(f'{t}: частых слов при доле {COVER:.0%} — {sum(tops(T)["T35"])}, самое частое {f[0]} {f[1] / len(T.w):.1%}')
     elif '--gates' in sys.argv:
         gates()
     elif '--real' in sys.argv:
