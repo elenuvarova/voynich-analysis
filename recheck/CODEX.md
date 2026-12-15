@@ -19,3 +19,7 @@
 | [word_slots](word_slots/README.md) | `data/word-slots-2026-12-14` | места знаков в слове | положение помогает, шаблон раздела 10 нет |
 | [distant_pairs](distant_pairs/README.md) | `data/distant-pairs-2026-12-14` | знак через один | +0,04…0,05 бита; цепь по двум знакам даёт то же |
 | [glyph_classes](glyph_classes/README.md) | `data/glyph-classes-2026-12-14` | взаимозаменяемые знаки | оборвано; критерий с поправкой на соседей не выполнен |
+
+## Работы 15 декабря
+
+Сверены в разделе 160 [findings.md](../docs/findings.md), в `main` не влиты: ветки `outsource/known-texts` (607c0ae), `outsource/arena-gen` (c33806a), `outsource/arena-order` (785f43d, не закончена). Независимый пересчёт — [recheck_codex2.py](recheck_codex2.py), прогон генераторов на нашем стенде — [codex_book_tests.py](codex_book_tests.py).
